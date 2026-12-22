@@ -19,10 +19,34 @@ def fake_market(n=1500, rate=0.0, seed=1):
             "open": open_, "high": np.maximum(open_, close) * 1.004, "low": np.minimum(open_, close) * 0.996,
             "close": close, "adjclose": close, "dividend": np.where(np.arange(n) % 63 == 0, rng.uniform(0, 1), 0.0),
         }, index=dates)
-    return Market(raw, pd.DataFrame({"close": rate * 100.0}, index=dates), dates)
+    m = Market(raw, pd.DataFrame({"close": rate * 100.0}, index=dates), dates)
+    days = pd.date_range(dates[0] - pd.Timedelta(days=500), dates[-1])
+    m.mood = pd.Series(rng.normal(size=len(days)).cumsum(), index=days)
+    m.uncertainty = pd.Series(rng.uniform(50, 200, len(days)), index=days)
+    return m
+
+
+def fake_sp500(m, seed=2):
+    """90 stocks that join and leave the index, and release earnings at random times."""
+    rng = np.random.default_rng(seed)
+    n, names = len(m.dates), [f"S{i}" for i in range(90)]
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0.0004, 0.025, (n, 90)), axis=0)), m.dates, names)
+    close.iloc[900:, :5] = np.nan  # five companies vanish
+    open_ = close * np.exp(rng.normal(0, 0.004, close.shape))
+    tables = [open_, np.maximum(open_, close) * 1.004, np.minimum(open_, close) * 0.996, close]
+    for t, f in zip(tables, ("open", "high", "low", "close")):
+        t["SPY"] = getattr(m, f)["SPY"]
+    member = pd.DataFrame(True, m.dates, close.columns)
+    member["SPY"] = False
+    member.iloc[:600, 80:90] = False
+    when = [m.dates[d] + pd.Timedelta(hours=float(h)) for d, h in zip(rng.integers(5, n, 1500), rng.uniform(6, 21, 1500))]
+    news = pd.DataFrame({"ticker": rng.choice(names, 1500), "accepted": pd.DatetimeIndex(when).tz_localize("America/New_York")})
+    ok = member & close.notna()
+    return Market.from_tables(*tables, m.rate, member=ok, cohort=ok, earnings=news.sort_values("accepted", ignore_index=True))
 
 
 def simulate(m, strat, **kw):
+    m = m if strat.market == "funds" else fake_sp500(m)
     sig, close = strat.build(m)
     return engine.run(m, sig.shift(1), close, **kw)
 
@@ -75,16 +99,25 @@ class EngineTests(unittest.TestCase):
 class LookAheadTests(unittest.TestCase):
     def test_deleting_the_future_does_not_change_the_past(self):
         m = fake_market()
+        sp = fake_sp500(m)
         for s in STRATEGIES:
-            full = s.build(m)
+            mm = m if s.market == "funds" else sp
+            full = s.build(mm)
             for cut in (700, 1111, 1333):
-                part = s.build(m.until(cut))
+                part = s.build(mm.until(cut))
                 for a, b in zip(full, part):
                     if a is None:
                         continue
                     # The last 2 rows may differ only because the month-end calendar is unknown there.
                     with self.subTest(s.key, cut=cut):
-                        pd.testing.assert_frame_equal(a.iloc[:cut - 2], b.iloc[:cut - 2])
+                        pd.testing.assert_frame_equal(a.iloc[:cut - 2], b.reindex(columns=a.columns).iloc[:cut - 2])
+
+    def test_earnings_trade_comes_after_the_reaction_day(self):
+        m = fake_sp500(fake_market())
+        s = next(s for s in STRATEGIES if s.key == "earnings_good")
+        news = {(t, w.tz_localize(None)) for t, w in zip(m.earnings.ticker, m.earnings.accepted)}
+        for t in simulate(fake_market(), s).trades.itertuples():
+            self.assertTrue(any(k == t.ticker and w < t.entry_date for k, w in news))
 
 
 if __name__ == "__main__":

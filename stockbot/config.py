@@ -20,5 +20,7 @@ DOW_2016 = [
     "NKE", "PFE", "PG", "RTX", "TRV", "UNH", "V", "VZ", "WMT", "XOM",
 ]
 
-TICKERS = sorted({MARKET, "SSO", "AGG", *SECTORS, *GTAA, *DOW_2016})
+OTHER = ["SSO", "AGG", "TLT", "GLD", "SCZ", "UPRO", "TMF", "EEM", "LQD", "SHY", "^VIX"]
+
+TICKERS = sorted({MARKET, *OTHER, *SECTORS, *GTAA, *DOW_2016})
 TBILL = "^IRX"

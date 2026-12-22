@@ -1,6 +1,6 @@
 # stock-bot
 
-A backtester that runs 22 published trading strategies on past prices and compares each one with simply buying and holding the S&P 500.
+A backtester that runs 38 published trading strategies on past prices and news and compares each one with simply buying and holding the S&P 500.
 
 **See [RESULTS.md](RESULTS.md) for what worked and what didn't.** It shows the capital put in, profit, and trades taken for every strategy.
 
@@ -16,7 +16,7 @@ pip3 install -r requirements.txt
 python3 run.py --refresh
 ```
 
-The second command downloads the latest prices from Yahoo Finance and rebuilds `RESULTS.md` and `results/`. Without `--refresh` it reuses the prices already in `data/`.
+The second command downloads the latest data and rebuilds `RESULTS.md` and `results/`. It takes several minutes. Without `--refresh` it reuses the prices already in `data/`.
 
 | Option | What it does |
 |---|---|
@@ -32,7 +32,21 @@ Tickers and other defaults are in `stockbot/config.py`.
 - `summary.csv`: one row per strategy
 - `trades/<strategy>.csv`: every trade, with dates, prices, capital in and profit
 - `earlier_period.csv`: the same test on the years before 2017
+- `all_us_stocks.csv`: broader check on every US stock back to 2000
 - `daily_account_values.csv`: account value each day
+
+## Free data it uses
+
+| Data | Source |
+|---|---|
+| Daily prices | Yahoo Finance |
+| Who was in the S&P 500 on each date | [fja05680/sp500](https://github.com/fja05680/sp500) |
+| Every US stock, including dead ones, as ready-made portfolios | [Kenneth French data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
+| Tone of economic news | [San Francisco Fed](https://www.frbsf.org/research-and-insights/data-and-indicators/daily-news-sentiment-index/) |
+| Newspaper articles on policy uncertainty | [FRED](https://fred.stlouisfed.org/series/USEPUINDXD) |
+| Exact time of each earnings release | [SEC EDGAR](https://www.sec.gov/search-filings) |
+
+No account or key is needed. Downloads are cached in `data/`, which is not uploaded.
 
 ## Add a strategy
 

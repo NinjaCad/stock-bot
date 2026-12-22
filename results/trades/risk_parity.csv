@@ -1,0 +1,4 @@
+ticker,entry_date,exit_date,entry_price,exit_price,capital_in,profit,status,return_pct
+SPY,2017-01-03,2026-12-22,192.6877,728.7,4606.0558,7018.984,still open,152.386
+TLT,2017-01-03,2026-12-22,88.3483,79.88,13172.6901,-997.7704,still open,-7.5745
+GLD,2017-01-03,2026-12-22,109.62,329.68,5347.6951,6833.4301,still open,127.7827

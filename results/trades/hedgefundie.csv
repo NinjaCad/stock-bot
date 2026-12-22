@@ -1,0 +1,3 @@
+ticker,entry_date,exit_date,entry_price,exit_price,capital_in,profit,status,return_pct
+UPRO,2020-01-02,2026-12-22,34.0408,121.76,9045.639,11252.8777,still open,124.4011
+TMF,2020-01-02,2026-12-22,221.2111,28.21,15895.4264,-9731.1594,still open,-61.2199

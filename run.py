@@ -16,7 +16,9 @@ def main():
     p.add_argument("--start", help="judge every strategy from this date instead (YYYY-MM-DD)")
     p.add_argument("--end", help="last day to simulate (YYYY-MM-DD)")
     a = p.parse_args()
-    report.build(data.load(a.refresh), a.capital, a.cost_bps, a.start, a.end)
+    funds = data.load(a.refresh)
+    markets = {"funds": funds, "sp500": data.load_sp500(funds, a.refresh)}
+    report.build(markets, a.capital, a.cost_bps, a.start, a.end, a.refresh)
 
 
 if __name__ == "__main__":

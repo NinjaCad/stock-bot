@@ -1,159 +1,252 @@
 # Results: 2017-01-03 to 2026-12-22
 
-**4 of 22 strategies beat buying and holding SPY.** Holding SPY turned $10,000 into $37,799, a profit of $27,799 from one trade (14.3% a year, worst drop -34%, Sharpe 0.69).
+**4 of 38 strategies beat buying and holding.** Holding SPY turned $10,000 into $37,799, a profit of $27,799 from one trade (14.3% a year, worst drop -34%, Sharpe 0.69).
 
-![Profit by strategy](results/profit.png)
+![Extra profit versus SPY](results/profit.png)
 
-**"Worked" means:** more final profit than buying and holding SPY over the same dates, after trading costs. Dow stock strategies must also beat holding all 30 stocks equally ($26,684 profit). The dates come after each rule was published, and no rule was tuned on this data.
+**"Worked" means:** more final profit than buying and holding SPY over the same dates, after trading costs. Stock-picking strategies must also beat holding all the stocks they choose from equally. The dates come after each rule was published, so newer rules start later, and no rule was tuned on this data.
 
 ## Worked: beat buy and hold
 
-| Strategy | Capital in | Profit | SPY hold profit | Final value | Trades | Orders | Win rate | Per year | Worst drop | Sharpe |
+| Strategy | From | Capital in | Profit | SPY hold profit | Final value | Trades | Win rate | Per year | Worst drop | Sharpe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Stock momentum 12-1](results/trades/stock_momentum.csv) | $10,000 | **$32,334** | $27,799 | $42,334 | 218 | 1,257 | 56% | 15.6% | -33% | 0.72 |
-| [Volatility managed](results/trades/vol_managed.csv) | $10,000 | **$31,532** | $27,799 | $41,532 | 1 | 116 | n/a | 15.4% | -29% | 0.72 |
-| [2x leverage above 200-day](results/trades/leverage_rotation.csv) | $10,000 | **$30,836** | $27,799 | $40,836 | 27 | 54 | 37% | 15.2% | -36% | 0.60 |
-| [Sector momentum](results/trades/sector_momentum.csv) | $10,000 | **$29,633** | $27,799 | $39,633 | 72 | 399 | 61% | 14.8% | -30% | 0.72 |
+| [Dow stock momentum](results/trades/stock_momentum.csv) | 2017 | $10,000 | **$32,334** | $27,799 | $42,334 | 218 | 56% | 15.6% | -33% | 0.72 |
+| [Volatility managed](results/trades/vol_managed.csv) | 2017 | $10,000 | **$31,532** | $27,799 | $41,532 | 1 | n/a | 15.4% | -29% | 0.72 |
+| [2x leverage above 200-day](results/trades/leverage_rotation.csv) | 2017 | $10,000 | **$30,836** | $27,799 | $40,836 | 27 | 37% | 15.2% | -36% | 0.60 |
+| [Sector momentum](results/trades/sector_momentum.csv) | 2017 | $10,000 | **$29,633** | $27,799 | $39,633 | 72 | 61% | 14.8% | -30% | 0.72 |
 
 ## Didn't work: made money, but less than buy and hold
 
-| Strategy | Capital in | Profit | SPY hold profit | Final value | Trades | Orders | Win rate | Per year | Worst drop | Sharpe |
+| Strategy | From | Capital in | Profit | SPY hold profit | Final value | Trades | Win rate | Per year | Worst drop | Sharpe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Dogs of the Dow](results/trades/dogs_of_dow.csv) | $10,000 | **$23,380** | $27,799 | $33,380 | 28 | 115 | 94% | 12.9% | -34% | 0.67 |
-| [12-month trend](results/trades/tsmom_12m.csv) | $10,000 | **$17,526** | $27,799 | $27,526 | 4 | 7 | 67% | 10.7% | -34% | 0.55 |
-| [Low volatility stocks](results/trades/low_volatility.csv) | $10,000 | **$17,170** | $27,799 | $27,170 | 104 | 1,055 | 60% | 10.5% | -26% | 0.60 |
-| [55/20 breakout (Turtle)](results/trades/donchian.csv) | $10,000 | **$16,859** | $27,799 | $26,859 | 545 | 1,080 | 45% | 10.4% | -15% | 0.68 |
-| [200-day moving average](results/trades/sma200.csv) | $10,000 | **$16,033** | $27,799 | $26,033 | 27 | 54 | 41% | 10.1% | -19% | 0.64 |
-| [Golden cross 50/200](results/trades/golden_cross.csv) | $10,000 | **$15,879** | $27,799 | $25,879 | 5 | 9 | 75% | 10.0% | -34% | 0.53 |
-| [Dual momentum (GEM)](results/trades/dual_momentum.csv) | $10,000 | **$12,104** | $27,799 | $22,104 | 21 | 41 | 65% | 8.3% | -34% | 0.41 |
-| [Faber 10-month average](results/trades/faber_10m.csv) | $10,000 | **$11,440** | $27,799 | $21,440 | 11 | 21 | 60% | 8.0% | -24% | 0.46 |
-| [Bollinger band bounce](results/trades/bollinger.csv) | $10,000 | **$10,549** | $27,799 | $20,549 | 46 | 92 | 85% | 7.5% | -29% | 0.42 |
-| [Sell in May](results/trades/halloween.csv) | $10,000 | **$10,256** | $27,799 | $20,256 | 11 | 21 | 70% | 7.3% | -34% | 0.38 |
-| [Internal bar strength](results/trades/ibs.csv) | $10,000 | **$9,795** | $27,799 | $19,795 | 275 | 550 | 62% | 7.1% | -22% | 0.41 |
-| [RSI(2) on stocks](results/trades/stock_rsi2.csv) | $10,000 | **$8,874** | $27,799 | $18,874 | 1,953 | 3,906 | 64% | 6.6% | -12% | 0.49 |
-| [MACD crossover](results/trades/macd.csv) | $10,000 | **$8,728** | $27,799 | $18,728 | 110 | 219 | 45% | 6.5% | -15% | 0.42 |
-| [Double 7s](results/trades/double7.csv) | $10,000 | **$8,234** | $27,799 | $18,234 | 98 | 196 | 76% | 6.2% | -12% | 0.40 |
-| [Faber five-asset GTAA](results/trades/gtaa5.csv) | $10,000 | **$8,093** | $27,799 | $18,093 | 52 | 390 | 42% | 6.1% | -7% | 0.54 |
-| [RSI(2) dip buying](results/trades/rsi2.csv) | $10,000 | **$5,722** | $27,799 | $15,722 | 88 | 176 | 68% | 4.6% | -10% | 0.35 |
-| [Turn of the month](results/trades/turn_of_month.csv) | $10,000 | **$5,603** | $27,799 | $15,603 | 120 | 240 | 58% | 4.6% | -9% | 0.30 |
+| [S&P 500 momentum](results/trades/sp500_momentum.csv) | 2017 | $10,000 | **$27,169** | $27,799 | $37,169 | 1,718 | 56% | 14.1% | -37% | 0.57 |
+| [Buy good earnings news](results/trades/earnings_good.csv) | 2017 | $10,000 | **$25,297** | $27,799 | $35,297 | 1,549 | 60% | 13.5% | -39% | 0.64 |
+| [Dogs of the Dow](results/trades/dogs_of_dow.csv) | 2017 | $10,000 | **$23,380** | $27,799 | $33,380 | 28 | 94% | 12.9% | -34% | 0.67 |
+| [Buy bad earnings news](results/trades/earnings_bad.csv) | 2017 | $10,000 | **$19,445** | $27,799 | $29,445 | 1,608 | 58% | 11.4% | -39% | 0.51 |
+| [News mood: bet against it](results/trades/news_fade.csv) | 2017 | $10,000 | **$17,777** | $27,799 | $27,777 | 41 | 56% | 10.8% | -22% | 0.59 |
+| [12-month trend](results/trades/tsmom_12m.csv) | 2017 | $10,000 | **$17,526** | $27,799 | $27,526 | 4 | 67% | 10.7% | -34% | 0.55 |
+| [Low volatility stocks](results/trades/low_volatility.csv) | 2017 | $10,000 | **$17,170** | $27,799 | $27,170 | 104 | 60% | 10.5% | -26% | 0.60 |
+| [55/20 breakout (Turtle)](results/trades/donchian.csv) | 2017 | $10,000 | **$16,859** | $27,799 | $26,859 | 545 | 45% | 10.4% | -15% | 0.68 |
+| [200-day moving average](results/trades/sma200.csv) | 2017 | $10,000 | **$16,033** | $27,799 | $26,033 | 27 | 41% | 10.1% | -19% | 0.64 |
+| [Golden cross 50/200](results/trades/golden_cross.csv) | 2017 | $10,000 | **$15,879** | $27,799 | $25,879 | 5 | 75% | 10.0% | -34% | 0.53 |
+| [3x stocks and 3x bonds](results/trades/hedgefundie.csv) | 2020 | $10,000 | **$1,522** | $14,839 | $11,522 | 2 | n/a | 2.1% | -70% | 0.16 |
+| [60/40 stocks and bonds](results/trades/sixty_forty.csv) | 2017 | $10,000 | **$14,454** | $27,799 | $24,454 | 2 | n/a | 9.4% | -22% | 0.63 |
+| [S&P 500 low volatility](results/trades/sp500_low_vol.csv) | 2017 | $10,000 | **$13,939** | $27,799 | $23,939 | 639 | 62% | 9.2% | -36% | 0.49 |
+| [Accelerating dual momentum](results/trades/accelerating.csv) | 2019 | $10,000 | **$9,420** | $23,289 | $19,420 | 34 | 61% | 8.7% | -36% | 0.42 |
+| [Simple risk parity](results/trades/risk_parity.csv) | 2017 | $10,000 | **$12,855** | $27,799 | $22,855 | 3 | n/a | 8.6% | -22% | 0.65 |
+| [S&P 500 near 52-week high](results/trades/sp500_high52.csv) | 2017 | $10,000 | **$12,273** | $27,799 | $22,273 | 4,043 | 52% | 8.4% | -31% | 0.43 |
+| [Dual momentum (GEM)](results/trades/dual_momentum.csv) | 2017 | $10,000 | **$12,104** | $27,799 | $22,104 | 21 | 65% | 8.3% | -34% | 0.41 |
+| [Vigilant asset allocation](results/trades/vigilant.csv) | 2018 | $10,000 | **$4,830** | $21,153 | $14,830 | 71 | 56% | 4.5% | -20% | 0.21 |
+| [Faber 10-month average](results/trades/faber_10m.csv) | 2017 | $10,000 | **$11,440** | $27,799 | $21,440 | 11 | 60% | 8.0% | -24% | 0.46 |
+| [Bollinger band bounce](results/trades/bollinger.csv) | 2017 | $10,000 | **$10,549** | $27,799 | $20,549 | 46 | 85% | 7.5% | -29% | 0.42 |
+| [Sell in May](results/trades/halloween.csv) | 2017 | $10,000 | **$10,256** | $27,799 | $20,256 | 11 | 70% | 7.3% | -34% | 0.38 |
+| [Permanent portfolio](results/trades/permanent.csv) | 2017 | $10,000 | **$10,132** | $27,799 | $20,132 | 3 | n/a | 7.3% | -17% | 0.63 |
+| [Internal bar strength](results/trades/ibs.csv) | 2017 | $10,000 | **$9,795** | $27,799 | $19,795 | 275 | 62% | 7.1% | -22% | 0.41 |
+| [RSI(2) on stocks](results/trades/stock_rsi2.csv) | 2017 | $10,000 | **$8,874** | $27,799 | $18,874 | 1,953 | 64% | 6.6% | -12% | 0.49 |
+| [MACD crossover](results/trades/macd.csv) | 2017 | $10,000 | **$8,728** | $27,799 | $18,728 | 110 | 45% | 6.5% | -15% | 0.42 |
+| [Double 7s](results/trades/double7.csv) | 2017 | $10,000 | **$8,234** | $27,799 | $18,234 | 98 | 76% | 6.2% | -12% | 0.40 |
+| [Policy worry in the papers](results/trades/policy_calm.csv) | 2017 | $10,000 | **$8,212** | $27,799 | $18,212 | 55 | 53% | 6.2% | -22% | 0.38 |
+| [Faber five-asset GTAA](results/trades/gtaa5.csv) | 2017 | $10,000 | **$8,093** | $27,799 | $18,093 | 52 | 42% | 6.1% | -7% | 0.54 |
+| [Three down days](results/trades/three_down.csv) | 2017 | $10,000 | **$6,584** | $27,799 | $16,584 | 96 | 69% | 5.2% | -9% | 0.44 |
+| [News mood: follow it](results/trades/news_mood.csv) | 2017 | $10,000 | **$6,089** | $27,799 | $16,089 | 42 | 39% | 4.9% | -26% | 0.27 |
+| [RSI(2) dip buying](results/trades/rsi2.csv) | 2017 | $10,000 | **$5,722** | $27,799 | $15,722 | 88 | 68% | 4.6% | -10% | 0.35 |
+| [Turn of the month](results/trades/turn_of_month.csv) | 2017 | $10,000 | **$5,603** | $27,799 | $15,603 | 120 | 58% | 4.6% | -9% | 0.30 |
+| [VIX stretch](results/trades/vix_stretch.csv) | 2017 | $10,000 | **$4,928** | $27,799 | $14,928 | 74 | 62% | 4.1% | -11% | 0.27 |
 
 ## Didn't work: lost money
 
-| Strategy | Capital in | Profit | SPY hold profit | Final value | Trades | Orders | Win rate | Per year | Worst drop | Sharpe |
+| Strategy | From | Capital in | Profit | SPY hold profit | Final value | Trades | Win rate | Per year | Worst drop | Sharpe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Overnight only](results/trades/overnight.csv) | $10,000 | **-$7,657** | $27,799 | $2,343 | 2,507 | 5,013 | 48% | -13.6% | -77% | -1.40 |
+| [Overnight only](results/trades/overnight.csv) | 2017 | $10,000 | **-$7,657** | $27,799 | $2,343 | 2,507 | 48% | -13.6% | -77% | -1.40 |
 
-A trade is one position from first buy to full sale. Orders count every buy and sell, including rebalancing. Positions still open on the last day are counted at that day's price. Click a strategy for its full trade list. Sharpe is return per unit of risk (higher is better).
+A trade is one position from first buy to full sale. Positions still open on the last day are counted at that day's price. Click a strategy for its full trade list. Sharpe is return per unit of risk (higher is better).
+
+## Did tracking news help?
+
+| News strategy | From | Profit | SPY hold profit | Same stocks, equal weight | Trades | Earlier period | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Buy good earnings news | 2017 | $25,297 | $27,799 | $22,769 | 1,549 | not tested | Made money, lost to buy and hold |
+| Buy bad earnings news | 2017 | $19,445 | $27,799 | $22,769 | 1,608 | not tested | Made money, lost to buy and hold |
+| News mood: bet against it | 2017 | $17,777 | $27,799 | n/a | 41 | Made money, lost to buy and hold | Made money, lost to buy and hold |
+| Policy worry in the papers | 2017 | $8,212 | $27,799 | n/a | 55 | Made money, lost to buy and hold | Made money, lost to buy and hold |
+| News mood: follow it | 2017 | $6,089 | $27,799 | n/a | 42 | Made money, lost to buy and hold | Made money, lost to buy and hold |
+
+- **News mood** is the San Francisco Fed's daily score of US newspaper economics articles. It is used 10 days late, because it is released weekly. The Fed built the method in 2020 and can revise old values, so older results may contain some hindsight.
+- **Policy worry** counts newspaper articles about policy uncertainty. It is used 3 days late.
+- **Earnings news** uses the exact time each release reached the SEC. The trade comes at the open after the first full trading day. It covers companies in the index at the end of 2016 that still trade today, so both it and its equal-weight benchmark are flattered.
+- Individual headlines are not tested. The main free archive, GDELT, refused our requests for being too frequent, even when spaced minutes apart.
 
 ## Could the winners be luck?
 
 | Strategy | Edge t-stat | Earlier period | Average invested |
 |---|---:|---:|---:|
-| Stock momentum 12-1 | 0.5 | not tested | 100% |
+| Dow stock momentum | 0.5 | not tested | 100% |
 | Volatility managed | 0.5 | Worked | 126% |
 | 2x leverage above 200-day | 0.5 | Worked | 83% |
 | Sector momentum | 0.2 | Worked | 100% |
 
-A t-stat under about 2 means the monthly edge over SPY could easily be chance, and with 22 strategies tested, some should come out ahead by accident. Beat SPY in both periods: Volatility managed, 2x leverage above 200-day, Sector momentum.
+A t-stat under about 2 means the monthly edge over SPY could easily be chance. With 38 strategies tested, about 3 is a fairer bar, because some will come out ahead by accident. Beat buy and hold in both periods: Volatility managed, 2x leverage above 200-day, Sector momentum.
 
-Do they still beat buy and hold with slightly different settings, or from a different start year?
+Do they still win with slightly different settings, or from a different start year?
 
 | Strategy | Nearby settings that also won | Later start years that also won |
 |---|---|---|
 | Volatility managed | 1 of 3 (cap=2.0) | 5 of 6 (2018, 2020, 2021, 2022, 2023) |
 | 2x leverage above 200-day | 2 of 3 (days=100, days=150) | 2 of 6 (2020, 2021) |
 | Sector momentum | 1 of 4 (n=2) | 5 of 6 (2018, 2019, 2020, 2021, 2022) |
-| Stock momentum 12-1 | 4 of 4 (months=6, months=9, n=5, n=15) | 5 of 6 (2018, 2020, 2021, 2022, 2023) |
+| Dow stock momentum | 4 of 4 (months=6, months=9, n=5, n=15) | 5 of 6 (2018, 2020, 2021, 2022, 2023) |
 
-Two of these rules can borrow or use a 2x fund, so extra risk explains part of any win. Simply holding the 2x fund SSO made $57,797.
+## Every US stock, including dead ones, back to 2000
 
-## Smoother ride than SPY, but less profit
+Ready-made portfolios from Kenneth French's free library, which includes companies that went bust. Profit on $10,000. There are no trade lists. The costs use our rough guess of how much each portfolio trades, and small stocks cost more than this in real life.
 
-None had a better Sharpe ratio than SPY.
+| Portfolio | 2000 to 2016 | t-stat | 2017 to 2026-10-31 | t-stat | Dot-com crash | 2008 crash |
+|---|---:|---:|---:|---:|---:|---:|
+| Whole US market | $12,719 |  | $28,585 |  | -45% | -50% |
+| Momentum, top 10% | $14,272 | 0.5 | $40,382 | 0.9 | -48% | -51% |
+| Momentum, large stocks only | $13,389 | 0.1 | $27,555 | -0.0 | -40% | -48% |
+| Last month's losers | -$176 | -0.4 | $19,803 | 0.2 | -59% | -79% |
+| Cheapest 10% (value) | $28,799 | 1.5 | $30,945 | 0.5 | -10% | -68% |
+| Most profitable 10% | $22,945 | 1.3 | $41,788 | 1.6 | -27% | -41% |
+| Slowest-growing 10% | $30,803 | 2.3 | $22,040 | -0.4 | -22% | -55% |
+| Calmest 10% | $23,021 | 0.6 | $17,795 | -1.1 | -3% | -34% |
+| Highest dividend 10% | $36,700 | 1.4 | $28,231 | 0.1 | 15% | -73% |
+| Smallest 10% | $39,682 | 1.7 | $11,063 | -1.1 | -8% | -60% |
+| Industry momentum, top 3 of 12 | $26,000 | 1.2 | $36,591 | 0.7 | -23% | -43% |
 
 ## Earlier period (up to the end of 2016)
 
-Weaker evidence, because many of these rules were published using some of these years. Start dates differ because some funds are newer. Dow stock rules are left out: the end-2016 list would be hindsight.
+Weaker evidence, because many of these rules were published using some of these years. Start dates differ because some funds are newer. Rules that need the end-2016 stock list are left out, since that would be hindsight.
 
 | Strategy | From | Profit | SPY hold profit | Trades | Worst drop | Verdict |
 |---|---:|---:|---:|---:|---:|---:|
+| 3x stocks and 3x bonds | 2009-08-03 | $62,965 | $16,082 | 2 | -23% | Worked |
+| Vigilant asset allocation | 2004-06-01 | $42,828 | $15,750 | 83 | -21% | Worked |
 | Internal bar strength | 1994-01-03 | $87,016 | $63,398 | 692 | -27% | Worked |
+| S&P 500 low volatility | 2001-01-02 | $30,697 | $13,019 | 680 | -39% | Made money, lost to buy and hold |
 | 12-month trend | 1994-01-03 | $79,763 | $63,398 | 9 | -19% | Worked |
 | Golden cross 50/200 | 1994-01-03 | $78,888 | $63,398 | 12 | -20% | Worked |
 | Faber 10-month average | 1994-01-03 | $78,341 | $63,398 | 14 | -20% | Worked |
+| S&P 500 momentum | 2001-01-02 | $26,592 | $13,019 | 2,554 | -57% | Made money, lost to buy and hold |
+| Accelerating dual momentum | 2008-07-01 | $21,115 | $11,139 | 28 | -20% | Worked |
 | Volatility managed | 1995-01-03 | $70,181 | $62,882 | 1 | -44% | Worked |
+| S&P 500 near 52-week high | 2001-01-02 | $16,747 | $13,019 | 5,072 | -50% | Made money, lost to buy and hold |
+| Simple risk parity | 2005-04-01 | $17,406 | $13,942 | 3 | -14% | Worked |
+| Dual momentum (GEM) | 2004-11-01 | $17,442 | $15,302 | 18 | -23% | Worked |
+| Sector momentum | 2000-01-03 | $12,217 | $10,711 | 148 | -46% | Worked |
+| 2x leverage above 200-day | 2006-07-03 | $13,175 | $11,804 | 34 | -43% | Worked |
+| Permanent portfolio | 2005-01-03 | $11,257 | $13,456 | 3 | -15% | Made money, lost to buy and hold |
+| 60/40 stocks and bonds | 2004-01-02 | $12,478 | $16,006 | 2 | -36% | Made money, lost to buy and hold |
+| Faber five-asset GTAA | 2007-01-03 | $4,122 | $9,340 | 46 | -15% | Made money, lost to buy and hold |
 | Double 7s | 1994-01-03 | $57,571 | $63,398 | 233 | -16% | Made money, lost to buy and hold |
 | Sell in May | 1994-01-03 | $51,898 | $63,398 | 24 | -36% | Made money, lost to buy and hold |
 | 200-day moving average | 1994-01-03 | $41,783 | $63,398 | 83 | -24% | Made money, lost to buy and hold |
 | RSI(2) dip buying | 1994-01-03 | $35,533 | $63,398 | 178 | -15% | Made money, lost to buy and hold |
 | Bollinger band bounce | 1994-01-03 | $28,053 | $63,398 | 104 | -36% | Made money, lost to buy and hold |
-| Dual momentum (GEM) | 2004-11-01 | $17,442 | $15,302 | 18 | -23% | Worked |
+| News mood: follow it | 1994-01-03 | $26,038 | $63,398 | 127 | -43% | Made money, lost to buy and hold |
+| Three down days | 1994-01-03 | $23,955 | $63,398 | 189 | -15% | Made money, lost to buy and hold |
+| VIX stretch | 1994-01-03 | $23,621 | $63,398 | 124 | -14% | Made money, lost to buy and hold |
+| Policy worry in the papers | 1994-01-03 | $20,707 | $63,398 | 99 | -44% | Made money, lost to buy and hold |
+| News mood: bet against it | 1994-01-03 | $17,887 | $63,398 | 126 | -57% | Made money, lost to buy and hold |
 | Turn of the month | 1994-01-03 | $17,317 | $63,398 | 277 | -18% | Made money, lost to buy and hold |
 | MACD crossover | 1994-01-03 | $14,065 | $63,398 | 240 | -25% | Made money, lost to buy and hold |
-| 2x leverage above 200-day | 2006-07-03 | $13,175 | $11,804 | 34 | -43% | Worked |
-| Sector momentum | 2000-01-03 | $12,217 | $10,711 | 148 | -46% | Worked |
-| Faber five-asset GTAA | 2007-01-03 | $4,122 | $9,340 | 46 | -15% | Made money, lost to buy and hold |
 | Overnight only | 1994-01-03 | -$9,755 | $63,398 | 5,792 | -98% | Lost money |
 
-## Profit at different trading costs
+## Smoother ride than SPY, but less profit
+
+None had a better Sharpe ratio than SPY.
+
+## Extra profit versus SPY at different trading costs
 
 Cost is per side, in basis points (5 = 0.05%).
 
-| Strategy | 0 bps | 2 bps | 5 bps | 10 bps | 20 bps |
-|---|---:|---:|---:|---:|---:|
-| *Buy and hold SPY* | $27,818 | $27,810 | $27,799 | $27,780 | $27,742 |
-| Stock momentum 12-1 | $33,329 | $32,928 | $32,334 | $31,360 | $29,477 |
-| Volatility managed | $32,066 | $31,851 | $31,532 | $31,005 | $29,972 |
-| 2x leverage above 200-day | $31,953 | $31,503 | $30,836 | $29,748 | $27,659 |
-| Sector momentum | $30,621 | $30,221 | $29,633 | $28,673 | $26,826 |
-| Dogs of the Dow | $23,477 | $23,438 | $23,380 | $23,280 | $23,084 |
-| 12-month trend | $17,622 | $17,584 | $17,526 | $17,430 | $17,238 |
-| Low volatility stocks | $17,487 | $17,362 | $17,170 | $16,858 | $16,255 |
-| 55/20 breakout (Turtle) | $18,289 | $17,708 | $16,859 | $15,502 | $12,988 |
-| 200-day moving average | $16,745 | $16,458 | $16,033 | $15,339 | $14,007 |
-| Golden cross 50/200 | $15,996 | $15,949 | $15,879 | $15,763 | $15,532 |
-| Dual momentum (GEM) | $12,561 | $12,377 | $12,104 | $11,655 | $10,785 |
-| Faber 10-month average | $11,667 | $11,576 | $11,440 | $11,216 | $10,776 |
-| Bollinger band bounce | $11,516 | $11,124 | $10,549 | $9,625 | $7,900 |
-| Sell in May | $10,470 | $10,384 | $10,256 | $10,045 | $9,628 |
-| Internal bar strength | $16,061 | $13,346 | $9,795 | $5,036 | -$1,325 |
-| RSI(2) on stocks | $12,941 | $11,218 | $8,874 | $5,526 | $503 |
-| MACD crossover | $10,896 | $10,000 | $8,728 | $6,786 | $3,484 |
-| Double 7s | $10,111 | $9,338 | $8,234 | $6,531 | $3,589 |
-| Faber five-asset GTAA | $8,288 | $8,210 | $8,093 | $7,900 | $7,519 |
-| RSI(2) dip buying | $7,169 | $6,575 | $5,722 | $4,398 | $2,074 |
-| Turn of the month | $7,592 | $6,768 | $5,603 | $3,839 | $886 |
-| Overnight only | $18,732 | $542 | -$7,657 | -$9,809 | -$9,999 |
+| Strategy | 0 bps | 5 bps | 10 bps | 20 bps |
+|---|---:|---:|---:|---:|
+| Dow stock momentum | $5,512 | $4,535 | $3,581 | $1,734 |
+| Volatility managed | $4,248 | $3,733 | $3,225 | $2,230 |
+| 2x leverage above 200-day | $4,136 | $3,037 | $1,968 | -$84 |
+| Sector momentum | $2,803 | $1,835 | $893 | -$917 |
+| S&P 500 momentum | $681 | -$630 | -$1,896 | -$4,386 |
+| Buy good earnings news | -$1,148 | -$2,502 | -$3,809 | -$6,279 |
+| Dogs of the Dow | -$4,340 | -$4,419 | -$4,499 | -$4,658 |
+| Buy bad earnings news | -$7,193 | -$8,353 | -$9,469 | -$11,571 |
+| News mood: bet against it | -$8,878 | -$10,022 | -$11,119 | -$13,180 |
+| 12-month trend | -$10,195 | -$10,273 | -$10,350 | -$10,504 |
+| Low volatility stocks | -$10,331 | -$10,629 | -$10,922 | -$11,487 |
+| 55/20 breakout (Turtle) | -$9,529 | -$10,940 | -$12,278 | -$14,754 |
+| 200-day moving average | -$11,072 | -$11,766 | -$12,440 | -$13,735 |
+| Golden cross 50/200 | -$11,822 | -$11,920 | -$12,017 | -$12,210 |
+| 3x stocks and 3x bonds | -$13,293 | -$13,317 | -$13,341 | -$13,388 |
+| 60/40 stocks and bonds | -$13,328 | -$13,345 | -$13,362 | -$13,395 |
+| S&P 500 low volatility | -$13,578 | -$13,860 | -$14,150 | -$14,704 |
+| Accelerating dual momentum | -$13,225 | -$13,870 | -$14,493 | -$15,677 |
+| Simple risk parity | -$14,841 | -$14,944 | -$15,047 | -$15,249 |
+| S&P 500 near 52-week high | -$13,689 | -$15,526 | -$17,217 | -$20,216 |
+| Dual momentum (GEM) | -$15,256 | -$15,695 | -$16,125 | -$16,957 |
+| Vigilant asset allocation | -$15,255 | -$16,323 | -$17,316 | -$19,103 |
+| Faber 10-month average | -$16,151 | -$16,358 | -$16,563 | -$16,967 |
+| Bollinger band bounce | -$16,301 | -$17,250 | -$18,155 | -$19,842 |
+| Sell in May | -$17,348 | -$17,543 | -$17,735 | -$18,114 |
+| Permanent portfolio | -$17,655 | -$17,667 | -$17,677 | -$17,701 |
+| Internal bar strength | -$11,757 | -$18,003 | -$22,744 | -$29,067 |
+| RSI(2) on stocks | -$14,877 | -$18,925 | -$22,254 | -$27,239 |
+| MACD crossover | -$16,922 | -$19,070 | -$20,994 | -$24,258 |
+| Double 7s | -$17,707 | -$19,565 | -$21,248 | -$24,153 |
+| Policy worry in the papers | -$18,575 | -$19,586 | -$20,542 | -$22,300 |
+| Faber five-asset GTAA | -$19,530 | -$19,706 | -$19,880 | -$20,223 |
+| Three down days | -$19,563 | -$21,215 | -$22,714 | -$25,308 |
+| News mood: follow it | -$21,047 | -$21,710 | -$22,345 | -$23,537 |
+| RSI(2) dip buying | -$20,649 | -$22,076 | -$23,382 | -$25,668 |
+| Turn of the month | -$20,225 | -$22,196 | -$23,941 | -$26,856 |
+| VIX stretch | -$21,743 | -$22,871 | -$23,917 | -$25,786 |
+| Overnight only | -$9,086 | -$35,456 | -$37,589 | -$37,741 |
 
 ## The rules
 
 | Strategy | Rule | Traded | Source |
 |---|---|---|---|
-| Stock momentum 12-1 | Each month own the 10 Dow stocks with the best return over the past year, skipping the latest month. | 30 Dow stocks (end-2016 list) | Jegadeesh & Titman (1993) |
+| Dow stock momentum | Each month own the 10 Dow stocks with the best return over the past year, skipping the latest month. | 30 Dow stocks (end-2016 list) | Jegadeesh & Titman (1993) |
 | Volatility managed | Each month scale SPY by its long-run variance over last month's variance, borrowing up to 1.5x (the cap is our choice). | S&P 500 (SPY) | [link](https://alphaarchitect.com/does-portfolio-timing-based-on-volatility-signals-outperform-buy-and-hold/) |
 | 2x leverage above 200-day | Own the 2x S&P fund (SSO) while SPY is above its 200-day average, else cash. | 2x S&P 500 (SSO) | [link](https://www.cxoadvisory.com/volatility-effects/leveraging-the-u-s-stock-market-based-on-sma-rules/) |
 | Sector momentum | Each month own the 3 of 9 sector funds with the best 12-month return. | 9 sector SPDR funds | [link](https://quantpedia.com/strategies/sector-momentum-rotational-system) |
+| S&P 500 momentum | Each month own the 50 S&P 500 stocks with the best past year, skipping the latest month. | S&P 500 stocks (members on each date) | Jegadeesh & Titman (1993) |
+| Buy good earnings news | Buy a stock that beats SPY by 5% on its earnings news. Hold 60 trading days, up to 40 stocks. | S&P 500 stocks (end-2016 members) | Post-earnings drift: Bernard & Thomas (1989), Chan, Jegadeesh & Lakonishok (1996) |
 | Dogs of the Dow | Each New Year buy the 10 Dow stocks with the highest dividend yield. | 30 Dow stocks (end-2016 list) | Michael O'Higgins, Beating the Dow (1991) |
+| Buy bad earnings news | The reverse: buy a stock that trails SPY by 5% on its earnings news. Same holding period. | S&P 500 stocks (end-2016 members) | Overreaction idea, De Bondt & Thaler (1985) |
+| News mood: bet against it | Own SPY only while the tone of US economic news is worse than its 1-year average. | S&P 500 (SPY) | [link](https://www.frbsf.org/research-and-insights/data-and-indicators/daily-news-sentiment-index/) |
 | 12-month trend | Check at month end: own SPY if its 12-month return beat T-bills, else cash. | S&P 500 (SPY) | Moskowitz, Ooi & Pedersen (2012), Time Series Momentum |
 | Low volatility stocks | Each month own the 10 Dow stocks with the calmest past year. | 30 Dow stocks (end-2016 list) | Low-volatility anomaly, e.g. Baker, Bradley & Wurgler (2011) |
 | 55/20 breakout (Turtle) | Buy Dow stocks at a 55-day high, sell at a 20-day low, up to 10 positions of 10%. | 30 Dow stocks (end-2016 list) | Richard Donchian / Turtle Traders channel rule, long side only |
 | 200-day moving average | Own SPY while it is above its 200-day average, otherwise cash. | S&P 500 (SPY) | [link](https://www.cxoadvisory.com/volatility-effects/leveraging-the-u-s-stock-market-based-on-sma-rules/) |
 | Golden cross 50/200 | Own SPY while its 50-day average is above its 200-day average. | S&P 500 (SPY) | Common chart rule, no single author |
+| 3x stocks and 3x bonds | 55% in 3x stocks (UPRO) and 45% in 3x long bonds (TMF), rebalanced monthly. | UPRO, TMF | Bogleheads forum, 'Hedgefundie' (2019), so judged from 2020 |
+| 60/40 stocks and bonds | 60% SPY and 40% bonds (AGG), rebalanced monthly. | SPY, AGG | Classic balanced portfolio |
+| S&P 500 low volatility | Each month own the 50 calmest S&P 500 stocks. | S&P 500 stocks (members on each date) | Low-volatility anomaly, e.g. Baker, Bradley & Wurgler (2011) |
+| Accelerating dual momentum | Each month own SPY or small foreign stocks (SCZ), whichever is stronger over 1, 3 and 6 months, or long bonds if both are falling. | SPY, SCZ, TLT | EngineeredPortfolio.com (2018), so judged from 2019 |
+| Simple risk parity | SPY, long bonds and gold, with less money in whichever swings more. Monthly. | SPY, TLT, GLD | Inverse-volatility weighting, common simplification of risk parity |
+| S&P 500 near 52-week high | Each month own the 50 S&P 500 stocks closest to their 52-week high. | S&P 500 stocks (members on each date) | George & Hwang (2004) |
 | Dual momentum (GEM) | Each month own the 12-month winner of SPY and foreign stocks (EFA), or bonds (AGG) if SPY trails T-bills. | SPY, EFA, AGG | [link](https://files.advisorperspectives.com/articles/2019/05/06/global-equity-momentum-a-craftsmans-perspective) |
+| Vigilant asset allocation | Each month own the strongest of 4 funds if all are rising, else the strongest of 3 bond funds. | 7 stock and bond funds | Keller & Keuning (2017), so judged from 2018 |
 | Faber 10-month average | Check at month end: own SPY if above its 10-month average, else cash. | S&P 500 (SPY) | [link](https://alphaarchitect.com/are-uber-simple-asset-allocation-systems-robust/) |
 | Bollinger band bounce | Buy SPY below the lower band (20 days, 2 deviations). Sell above the 20-day average. | S&P 500 (SPY) | John Bollinger's standard settings |
 | Sell in May | Own SPY from the end of October to the end of April, otherwise cash. | S&P 500 (SPY) | [link](https://pure.eur.nl/en/publications/the-halloween-indicator-sell-in-may-and-go-away-another-puzzle/) |
+| Permanent portfolio | 25% each in SPY, long bonds (TLT), gold (GLD) and cash, rebalanced monthly. | SPY, TLT, GLD, cash | Harry Browne (1987) |
 | Internal bar strength | Buy SPY when it closes in the bottom 20% of the day's range. Sell when it closes in the top 20%. | S&P 500 (SPY) | [link](https://arxiv.org/html/2306.12434v1) |
 | RSI(2) on stocks | The RSI(2) dip rule on Dow stocks, up to 10 positions of 10%. | 30 Dow stocks (end-2016 list) | [link](https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/rsi-2) |
 | MACD crossover | Own SPY while MACD (12, 26) is above its 9-day signal line. | S&P 500 (SPY) | Gerald Appel's standard settings |
 | Double 7s | Above the 200-day average, buy SPY at a 7-day low close. Sell at a 7-day high close. | S&P 500 (SPY) | [link](https://strategyquant.com/blog/larry-connors-double-7-strategy-tested-on-spy-and-8-other-markets/) |
+| Policy worry in the papers | Own SPY while newspapers mention policy uncertainty less than usual, else cash. | S&P 500 (SPY) | [link](https://fred.stlouisfed.org/series/USEPUINDXD) |
 | Faber five-asset GTAA | 20% each in US stocks, foreign stocks, bonds, real estate and commodities, each only while above its 10-month average. | SPY, EFA, IEF, VNQ, DBC | [link](https://alphaarchitect.com/are-uber-simple-asset-allocation-systems-robust/) |
+| Three down days | Above the 200-day average, buy SPY after 3 falling days. Sell above the 5-day average. | S&P 500 (SPY) | Common short-term dip rule |
+| News mood: follow it | Own SPY while the tone of US economic news is better than its 1-year average, else cash. | S&P 500 (SPY) | [link](https://www.frbsf.org/research-and-insights/data-and-indicators/daily-news-sentiment-index/) |
 | RSI(2) dip buying | Above the 200-day average, buy SPY when 2-day RSI is under 10. Sell above the 5-day average. | S&P 500 (SPY) | [link](https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/rsi-2) |
 | Turn of the month | Own SPY only for the last trading day of each month and the first three of the next. | S&P 500 (SPY) | [link](https://quantpedia.com/Screener/Details/41) |
+| VIX stretch | Above the 200-day average, buy SPY after the VIX sits 5% over its 10-day average for 3 days. Sell when 2-day RSI tops 65. | S&P 500 (SPY) | Connors & Alvarez (2008), Short Term Trading Strategies That Work |
 | Overnight only | Buy SPY at every close and sell at the next open. | S&P 500 (SPY) | [link](https://alphaarchitect.com/2020/06/16/trading-costs-wipe-out-the-overnight-return-anomaly/) |
 
 ## Assumptions and weak spots
 
+- **Missing dead companies.** Yahoo drops most delisted stocks. Share of the real S&P 500 we have prices for: 2001: 42%, 2005: 47%, 2009: 58%, 2013: 66%, 2017: 76%, 2021: 88%, 2025: 96%. The missing ones skew towards companies that failed or were bought, so S&P 500 stock results are flattered, most of all in the early years. The table of every US stock does not have this problem.
 - $10,000 starting cash, no deposits, fractional shares, profits reinvested.
 - 5 basis points per side for spread and slippage, no commission. Taxes are ignored, which flatters frequent traders.
 - Signals use the closing price and trade at the next open. Calendar rules trade at the close.

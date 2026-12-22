@@ -4,8 +4,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config, engine
-from .strategies import DOW, STRATEGIES, buy_and_hold
+from . import academic, config, engine
+from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results"
@@ -43,57 +43,74 @@ def verdict(profit, *benchmarks):
     return PROFIT if profit > 0 else LOST
 
 
-def simulate(m, strat, start, end, capital, cost):
-    sig, close = strat.build(m)
-    return engine.run(m, sig.shift(1), close, start, end, capital, cost)
+def signals(m, build, cache={}, **kw):
+    """Signals do not depend on costs or dates, so work each one out once."""
+    key = (id(m), build, tuple(sorted(kw.items())))
+    if key not in cache:
+        sig, close = build(m, **kw)
+        cache[key] = sig.shift(1), close
+    return cache[key]
 
 
-def hold(m, start, end, capital, cost, tickers=(config.MARKET,)):
-    return engine.run(m, buy_and_hold(m, tickers)[0].shift(1), None, start, end, capital, cost)
+def play(m, build, start, end, capital, cost, **kw):
+    sig, close = signals(m, build, **kw)
+    return engine.run(m, sig, close, start, end, capital, cost)
 
 
-def evaluate(m, start, end, capital, cost, only_early=False):
+def hold(m, start, end, capital, cost):
+    return play(m, buy_and_hold, start, end, capital, cost)
+
+
+def rivals(m, s, begin, stop, capital, cost):
+    out = {"spy_profit": hold(m, begin, stop, capital, cost)}
+    if s.rival:
+        out["same_stocks_profit"] = play(m, s.rival, begin, stop, capital, cost)
+    return out
+
+
+def evaluate(markets, start, end, capital, cost, only_early=False):
     rows, runs = [], {}
     for s in STRATEGIES:
+        m = markets[s.market]
         if only_early:
             if not s.early_start:
                 continue
             begin, stop = s.early_start, pd.Timestamp(config.HOLDOUT_START) - pd.Timedelta(days=1)
         else:
-            begin, stop = start or s.holdout_start, end
-        r = simulate(m, s, begin, stop, capital, cost)
-        spy = hold(m, begin, stop, capital, cost)
-        benches = {"spy_profit": spy.equity.iloc[-1] - capital}
-        if s.universe == DOW:
-            dow = hold(m, begin, stop, capital, cost, config.DOW_2016)
-            benches["dow_profit"] = dow.equity.iloc[-1] - capital
+            begin, stop = max(start or s.holdout_start, s.holdout_start), end
+        r = play(m, s.build, begin, stop, capital, cost)
+        against = rivals(m, s, begin, stop, capital, cost)
+        benches = {k: v.equity.iloc[-1] - capital for k, v in against.items()}
         row = metrics(r, m.rate, capital)
-        rows.append({"key": s.key, "strategy": s.name, "start": r.equity.index[0].date(), "end": r.equity.index[-1].date(),
-                     "capital": capital, **row, **benches, "edge_t": edge_t(r.equity, spy.equity),
+        spy = metrics(against["spy_profit"], m.rate, capital)
+        rows.append({"key": s.key, "strategy": s.name, "news": s.news, "start": r.equity.index[0].date(),
+                     "end": r.equity.index[-1].date(), "capital": capital, **row, **benches,
+                     "vs_spy": row["profit"] - benches["spy_profit"], "spy_sharpe": spy["sharpe"],
+                     "edge_t": edge_t(r.equity, against["spy_profit"].equity),
                      "verdict": verdict(row["profit"], *benches.values())})
         runs[s.key] = r
     return pd.DataFrame(rows).set_index("key"), runs
 
 
-def robustness(m, keys, end, capital, cost, start):
+def robustness(markets, keys, end, capital, cost, start):
     """Do the winners still win with nearby settings and other start years?"""
     rows = []
     for s in (s for s in STRATEGIES if s.key in keys):
+        m = markets[s.market]
+
         def beats(begin, **kw):
-            sig, close = s.build(m, **kw)
-            mine = engine.run(m, sig.shift(1), close, begin, end, capital, cost).equity.iloc[-1]
-            marks = [hold(m, begin, end, capital, cost).equity.iloc[-1]]
-            if s.universe == DOW:
-                marks.append(hold(m, begin, end, capital, cost, config.DOW_2016).equity.iloc[-1])
-            return mine > max(marks)
-        near = [(kw, beats(start, **kw)) for kw in s.variants]
-        first = pd.Timestamp(start).year + 1
-        years = [(y, beats(f"{y}-01-01")) for y in range(first, first + 6)]
-        rows.append({"key": s.key, "strategy": s.name, "near": near, "years": years})
+            mine = play(m, s.build, begin, end, capital, cost, **kw).equity.iloc[-1]
+            return mine > max(v.equity.iloc[-1] for v in rivals(m, s, begin, end, capital, cost).values())
+        begin = max(start, s.holdout_start)
+        first = pd.Timestamp(begin).year + 1
+        rows.append({"key": s.key, "strategy": s.name, "near": [(kw, beats(begin, **kw)) for kw in s.variants],
+                     "years": [(y, beats(f"{y}-01-01")) for y in range(first, 2024)]})
     return pd.DataFrame(rows).set_index("key") if rows else pd.DataFrame()
 
 
 def tally(pairs):
+    if not pairs:
+        return "none tried"
     won = [str(k) if not isinstance(k, dict) else " ".join(f"{a}={b}" for a, b in k.items()) for k, ok in pairs if ok]
     return f"{len(won)} of {len(pairs)}" + (f" ({', '.join(won)})" if won else "")
 
@@ -108,29 +125,28 @@ def table(df, head, cells):
 
 
 def main_table(df):
-    return table(df, ["Strategy", "Capital in", "Profit", "SPY hold profit", "Final value", "Trades", "Orders", "Win rate", "Per year", "Worst drop", "Sharpe"],
-                 lambda k, r: [f"[{r.strategy}](results/trades/{k}.csv)", money(r.capital), f"**{money(r.profit)}**", money(r.spy_profit),
-                               money(r.final), f"{r.trades:,}", f"{r.orders:,}", "n/a" if pd.isna(r.win_rate_pct) else f"{r.win_rate_pct:.0f}%",
+    return table(df, ["Strategy", "From", "Capital in", "Profit", "SPY hold profit", "Final value", "Trades", "Win rate", "Per year", "Worst drop", "Sharpe"],
+                 lambda k, r: [f"[{r.strategy}](results/trades/{k}.csv)", str(r.start.year), money(r.capital), f"**{money(r.profit)}**", money(r.spy_profit),
+                               money(r.final), f"{r.trades:,}", "n/a" if pd.isna(r.win_rate_pct) else f"{r.win_rate_pct:.0f}%",
                                f"{r.cagr_pct:.1f}%", f"{r.max_drawdown_pct:.0f}%", f"{r.sharpe:.2f}"])
 
 
-def chart(df, spy_profit, span, path):
+def chart(df, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     ink, soft, grid = "#191919", "#666666", "#e6e6e6"
-    d = df.sort_values("profit")
-    fig, ax = plt.subplots(figsize=(10, 0.36 * len(d) + 1.7), facecolor="white")
-    worked = d.verdict == WORKED
-    ax.barh(d.strategy, d.profit, height=0.62, color=np.where(worked, "#257de0", "#b9bec5"))
-    ax.axvline(spy_profit, color=ink, lw=1.5)
-    ax.axvline(0, color=soft, lw=0.8)
-    top = max(d.profit.max(), spy_profit)
-    for y, v in enumerate(d.profit):
-        ax.text(max(v, 0) + top * 0.01, y, money(v), va="center", fontsize=9, color=ink,
-                bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
-    ax.text(spy_profit, len(d) - 0.35, f"Buy and hold SPY {money(spy_profit)}", ha="center", va="bottom", fontsize=9, color=ink)
-    ax.set_xlim(min(d.profit.min() * 1.1, 0), top * 1.13)
+    d = df.sort_values("vs_spy")
+    fig, ax = plt.subplots(figsize=(10, 0.3 * len(d) + 1.8), facecolor="white")
+    won = d.verdict == WORKED
+    names = d.strategy + np.where(d.news, " (news)", "")
+    ax.barh(names, d.vs_spy, height=0.62, color=np.where(won, "#257de0", "#b9bec5"))
+    ax.axvline(0, color=ink, lw=1.2)
+    span = d.vs_spy.max() - min(d.vs_spy.min(), 0)
+    for y, v in enumerate(d.vs_spy):
+        ax.text(v + (span * 0.008 if v >= 0 else -span * 0.008), y, ("+" if v > 0 else "") + money(v),
+                va="center", ha="left" if v >= 0 else "right", fontsize=8.5, color=ink)
+    ax.set_xlim(min(d.vs_spy.min(), 0) - span * 0.1, max(d.vs_spy.max(), 0) + span * 0.1)
     ax.set_ylim(-0.6, len(d) - 0.4)
     ax.xaxis.set_major_formatter(lambda v, _: money(v))
     ax.tick_params(colors=soft, length=0, labelsize=9)
@@ -138,86 +154,119 @@ def chart(df, spy_profit, span, path):
     ax.grid(axis="x", color=grid, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    n = int(worked.sum())
-    fig.suptitle(f"{n} of {len(d)} strategies beat simply holding the S&P 500 (blue = beat it)",
-                 x=0.01, ha="left", fontsize=13, color=ink, weight="bold")
-    ax.set_xlabel(f"Profit on {money(d.capital.iloc[0])}, {span}, after trading costs, before tax", color=soft, fontsize=9)
+    fig.suptitle(f"{int(won.sum())} of {len(d)} strategies beat buy and hold (blue)", x=0.01, ha="left", fontsize=13, color=ink, weight="bold")
+    ax.set_xlabel(f"Extra profit versus holding SPY over the same dates, on {money(d.capital.iloc[0])}, after trading costs, before tax", color=soft, fontsize=9)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
 
 
-def build(m, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end=None):
-    now, runs = evaluate(m, start, end, capital, cost)
-    early, _ = evaluate(m, None, None, capital, cost, only_early=True)
+def coverage(m):
+    """How much of the real index we have prices for, and how much that flatters results."""
+    from . import sources
+    all_ = sources.members()
+    out = {}
+    for y in (2001, 2005, 2009, 2013, 2017, 2021, 2025):
+        d = m.dates[m.dates.searchsorted(pd.Timestamp(f"{y}-01-01"))]
+        real = all_[(all_.start_date <= d) & (all_.end_date.isna() | (all_.end_date > d))].ticker.nunique()
+        out[y] = 100 * (m.member.loc[d].sum() - m.member.loc[d].get(config.MARKET, False)) / real
+    return out
+
+
+def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end=None, refresh=False):
+    now, runs = evaluate(markets, start, end, capital, cost)
+    early, _ = evaluate(markets, None, None, capital, cost, only_early=True)
     begin = start or config.HOLDOUT_START
-    spy = metrics(hold(m, begin, end, capital, cost), m.rate, capital)
-    dow = metrics(hold(m, begin, end, capital, cost, config.DOW_2016), m.rate, capital)
-    sso = hold(m, begin, end, capital, cost, ("SSO",)).equity.iloc[-1] - capital
-    solid = robustness(m, set(now.index[now.verdict == WORKED]), end, capital, cost, begin)
-    levels = [0, 2, 5, 10, 20]
-    by_cost = pd.DataFrame({c: evaluate(m, start, end, capital, c)[0].profit for c in levels})
-    spy_cost = {c: hold(m, begin, end, capital, c).equity.iloc[-1] - capital for c in levels}
+    funds = markets["funds"]
+    spy = metrics(hold(funds, begin, end, capital, cost), funds.rate, capital)
+    solid = robustness(markets, set(now.index[now.verdict == WORKED]), end, capital, cost, begin)
+    levels = [0, 5, 10, 20]
+    gaps = pd.DataFrame({c: evaluate(markets, start, end, capital, c)[0].vs_spy for c in levels})
+    broad = academic.table(refresh, capital, cost)
+    have = coverage(markets["sp500"])
 
     (OUT / "trades").mkdir(parents=True, exist_ok=True)
     now["early_verdict"] = early.verdict
     now.round(2).to_csv(OUT / "summary.csv")
     early.round(2).to_csv(OUT / "earlier_period.csv")
+    broad.round(2).to_csv(OUT / "all_us_stocks.csv")
     pd.DataFrame({k: r.equity for k, r in runs.items()}).round(2).to_csv(OUT / "daily_account_values.csv")
     for k, r in runs.items():
         t = r.trades.copy()
         t["entry_date"], t["exit_date"] = pd.to_datetime(t.entry_date).dt.date, pd.to_datetime(t.exit_date).dt.date
         t.round(4).to_csv(OUT / "trades" / f"{k}.csv", index=False)
     span = f"{now.start.min()} to {now.end.max()}"
-    chart(now, spy["profit"], span, OUT / "profit.png")
+    chart(now, OUT / "profit.png")
 
-    now = now.sort_values("profit", ascending=False)
+    now = now.sort_values("vs_spy", ascending=False)
     groups = {v: now[now.verdict == v] for v in (WORKED, PROFIT, LOST)}
-    safer = now[(now.sharpe > spy["sharpe"]) & (now.verdict != WORKED)]
-    both = [r.strategy for k, r in groups[WORKED].iterrows() if r.early_verdict == WORKED]
+    won = groups[WORKED]
+    safer = now[(now.sharpe > now.spy_sharpe) & (now.verdict != WORKED)]
+    both = [r.strategy for k, r in won.iterrows() if r.early_verdict == WORKED]
     info = {s.key: s for s in STRATEGIES}
+    news = now[now.news]
+    pct = lambda x: f"{x:.0f}%"
 
     md = [f"# Results: {span}", "",
-          f"**{len(groups[WORKED])} of {len(now)} strategies beat buying and holding SPY.** "
+          f"**{len(won)} of {len(now)} strategies beat buying and holding.** "
           f"Holding SPY turned {money(capital)} into {money(spy['final'])}, a profit of {money(spy['profit'])} from one trade "
           f"({spy['cagr_pct']:.1f}% a year, worst drop {spy['max_drawdown_pct']:.0f}%, Sharpe {spy['sharpe']:.2f}).", "",
-          "![Profit by strategy](results/profit.png)", "",
+          "![Extra profit versus SPY](results/profit.png)", "",
           '**"Worked" means:** more final profit than buying and holding SPY over the same dates, after trading costs. '
-          f"Dow stock strategies must also beat holding all 30 stocks equally ({money(dow['profit'])} profit). "
-          "The dates come after each rule was published, and no rule was tuned on this data.", ""]
+          "Stock-picking strategies must also beat holding all the stocks they choose from equally. "
+          "The dates come after each rule was published, so newer rules start later, and no rule was tuned on this data.", ""]
     for v, title in ((WORKED, "Worked: beat buy and hold"), (PROFIT, "Didn't work: made money, but less than buy and hold"), (LOST, "Didn't work: lost money")):
         md += [f"## {title}", "", main_table(groups[v]) if len(groups[v]) else "None.", ""]
-    md += ["A trade is one position from first buy to full sale. Orders count every buy and sell, including rebalancing. Positions still open on the last day are counted at that day's price. "
+    md += ["A trade is one position from first buy to full sale. "
+           "Positions still open on the last day are counted at that day's price. "
            "Click a strategy for its full trade list. Sharpe is return per unit of risk (higher is better).", "",
+           "## Did tracking news help?", "",
+           table(news, ["News strategy", "From", "Profit", "SPY hold profit", "Same stocks, equal weight", "Trades", "Earlier period", "Verdict"],
+                 lambda k, r: [r.strategy, str(r.start.year), money(r.profit), money(r.spy_profit),
+                               "n/a" if pd.isna(r.same_stocks_profit) else money(r.same_stocks_profit), f"{r.trades:,}",
+                               r.early_verdict if isinstance(r.early_verdict, str) else "not tested", r.verdict]), "",
+           "- **News mood** is the San Francisco Fed's daily score of US newspaper economics articles. It is used 10 days late, because it is released weekly. "
+           "The Fed built the method in 2020 and can revise old values, so older results may contain some hindsight.",
+           "- **Policy worry** counts newspaper articles about policy uncertainty. It is used 3 days late.",
+           "- **Earnings news** uses the exact time each release reached the SEC. The trade comes at the open after the first full trading day. "
+           "It covers companies in the index at the end of 2016 that still trade today, so both it and its equal-weight benchmark are flattered.",
+           "- Individual headlines are not tested. The main free archive, GDELT, refused our requests for being too frequent, even when spaced minutes apart.", "",
            "## Could the winners be luck?", "",
-           table(groups[WORKED], ["Strategy", "Edge t-stat", "Earlier period", "Average invested"],
-                 lambda k, r: [r.strategy, f"{r.edge_t:.1f}", r.early_verdict if isinstance(r.early_verdict, str) else "not tested",
-                               f"{r.avg_invested_pct:.0f}%"]) if len(groups[WORKED]) else "No winners to check.", "",
-           f"A t-stat under about 2 means the monthly edge over SPY could easily be chance, and with {len(now)} strategies tested, "
-           "some should come out ahead by accident. "
-           f"Beat SPY in both periods: {', '.join(both) if both else 'none'}.", "",
-           "Do they still beat buy and hold with slightly different settings, or from a different start year?", "",
+           table(won, ["Strategy", "Edge t-stat", "Earlier period", "Average invested"],
+                 lambda k, r: [r.strategy, f"{r.edge_t:.1f}", r.early_verdict if isinstance(r.early_verdict, str) else "not tested", pct(r.avg_invested_pct)])
+           if len(won) else "No winners to check.", "",
+           f"A t-stat under about 2 means the monthly edge over SPY could easily be chance. With {len(now)} strategies tested, "
+           "about 3 is a fairer bar, because some will come out ahead by accident. "
+           f"Beat buy and hold in both periods: {', '.join(both) if both else 'none'}.", "",
+           "Do they still win with slightly different settings, or from a different start year?", "",
            table(solid, ["Strategy", "Nearby settings that also won", "Later start years that also won"],
                  lambda k, r: [r.strategy, tally(r.near), tally(r.years)]).replace("---:", "---") if len(solid) else "", "",
-           f"Two of these rules can borrow or use a 2x fund, so extra risk explains part of any win. Simply holding the 2x fund SSO made {money(sso)}.", "",
-           "## Smoother ride than SPY, but less profit", "",
-           (table(safer, ["Strategy", "Sharpe", "Worst drop", "Profit"],
-                  lambda k, r: [r.strategy, f"{r.sharpe:.2f}", f"{r.max_drawdown_pct:.0f}%", money(r.profit)])
-            if len(safer) else "None had a better Sharpe ratio than SPY."), "",
+           "## Every US stock, including dead ones, back to 2000", "",
+           f"Ready-made portfolios from Kenneth French's free library, which includes companies that went bust. Profit on {money(capital)}. "
+           "There are no trade lists. The costs use our rough guess of how much each portfolio trades, and small stocks cost more than this in real life.", "",
+           table(broad, ["Portfolio", "2000 to 2016", "t-stat", f"2017 to {broad.end_2017.iloc[0]}", "t-stat", *academic.CRASHES],
+                 lambda k, r: [k, money(r.profit_2000), "" if pd.isna(r.t_2000) else f"{r.t_2000:.1f}", money(r.profit_2017),
+                               "" if pd.isna(r.t_2017) else f"{r.t_2017:.1f}", *[pct(r[c]) for c in academic.CRASHES]]), "",
            "## Earlier period (up to the end of 2016)", "",
            "Weaker evidence, because many of these rules were published using some of these years. "
-           "Start dates differ because some funds are newer. Dow stock rules are left out: the end-2016 list would be hindsight.", "",
-           table(early.sort_values("profit", ascending=False), ["Strategy", "From", "Profit", "SPY hold profit", "Trades", "Worst drop", "Verdict"],
-                 lambda k, r: [r.strategy, str(r.start), money(r.profit), money(r.spy_profit), f"{r.trades:,}", f"{r.max_drawdown_pct:.0f}%", r.verdict]), "",
-           "## Profit at different trading costs", "",
+           "Start dates differ because some funds are newer. Rules that need the end-2016 stock list are left out, since that would be hindsight.", "",
+           table(early.sort_values("vs_spy", ascending=False), ["Strategy", "From", "Profit", "SPY hold profit", "Trades", "Worst drop", "Verdict"],
+                 lambda k, r: [r.strategy, str(r.start), money(r.profit), money(r.spy_profit), f"{r.trades:,}", pct(r.max_drawdown_pct), r.verdict]), "",
+           "## Smoother ride than SPY, but less profit", "",
+           (table(safer, ["Strategy", "Sharpe", "SPY Sharpe", "Worst drop", "Profit"],
+                  lambda k, r: [r.strategy, f"{r.sharpe:.2f}", f"{r.spy_sharpe:.2f}", pct(r.max_drawdown_pct), money(r.profit)])
+            if len(safer) else "None had a better Sharpe ratio than SPY."), "",
+           "## Extra profit versus SPY at different trading costs", "",
            "Cost is per side, in basis points (5 = 0.05%).", "",
-           table(pd.concat([pd.DataFrame(spy_cost, index=["SPY"]), by_cost.loc[now.index]]), ["Strategy", *[f"{c} bps" for c in levels]],
-                 lambda k, r: ["*Buy and hold SPY*" if k == "SPY" else info[k].name, *[money(r[c]) for c in levels]]), "",
+           table(gaps.loc[now.index], ["Strategy", *[f"{c} bps" for c in levels]], lambda k, r: [info[k].name, *[money(r[c]) for c in levels]]), "",
            "## The rules", "",
            table(now, ["Strategy", "Rule", "Traded", "Source"],
                  lambda k, r: [r.strategy, info[k].rule, info[k].universe,
                                f"[link]({info[k].source})" if info[k].source.startswith("http") else info[k].source]).replace("---:", "---"), "",
            "## Assumptions and weak spots", "",
+           "- **Missing dead companies.** Yahoo drops most delisted stocks. Share of the real S&P 500 we have prices for: "
+           + ", ".join(f"{y}: {v:.0f}%" for y, v in have.items()) + ". The missing ones skew towards companies that failed or were bought, so S&P 500 stock results are flattered, most of all in the early years. "
+           "The table of every US stock does not have this problem.",
            f"- {money(capital)} starting cash, no deposits, fractional shares, profits reinvested.",
            f"- {cost:g} basis points per side for spread and slippage, no commission. Taxes are ignored, which flatters frequent traders.",
            "- Signals use the closing price and trade at the next open. Calendar rules trade at the close.",
@@ -227,5 +276,5 @@ def build(m, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end=None)
            "- One ten-year window dominated by a rising US market favours whatever stays invested. It says little about a long bear market.",
            "- Past results do not predict future ones. This is research, not financial advice.", ""]
     (ROOT / "RESULTS.md").write_text("\n".join(md))
-    print(now[["strategy", "profit", "trades", "win_rate_pct", "max_drawdown_pct", "sharpe", "edge_t", "early_verdict", "verdict"]].round(2).to_string(index=False))
+    print(now[["strategy", "profit", "spy_profit", "same_stocks_profit", "vs_spy", "trades", "max_drawdown_pct", "sharpe", "edge_t", "early_verdict", "verdict"]].round(2).to_string(index=False))
     print(f"\nBuy and hold SPY: {money(spy['profit'])} profit. Wrote RESULTS.md and results/.")
