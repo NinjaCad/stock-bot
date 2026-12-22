@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# Downloaded prices. Re-created by `python3 run.py`; not redistributed here.
+data/
