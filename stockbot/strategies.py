@@ -324,25 +324,31 @@ def policy_calm(m):
     return one(m, (g < 0).astype(float).where(g.notna())), None
 
 
-def earnings_reaction(m, move=0.05, hold=60, slots=40, bad=False):
-    """Trade on how the market took an earnings release. The reaction day is the first session that
-    could fully digest it, and the order goes in at the open after that."""
+def earnings_moves(m):
+    """How far each stock beat SPY on the first session that could fully digest its earnings release.
+    Blank on every other day."""
     dates = m.dates
-    ret = m.close.pct_change(fill_method=None)
-    edge = ret.sub(ret["SPY"], axis=0)
     names = [t for t in sorted(m.earnings.ticker.unique()) if t in m.close]
+    ret = m.close[["SPY", *names]].pct_change(fill_method=None)
+    x = ret[names].sub(ret["SPY"], axis=0).to_numpy()
     col = {t: j for j, t in enumerate(names)}
-    e = np.zeros((len(dates), len(names)), bool)
-    score = np.zeros(e.shape)
-    x = edge[names].to_numpy()
+    out = np.full(x.shape, np.nan)
     for t, when in zip(m.earnings.ticker, m.earnings.accepted):
         if t not in col:
             continue
         day = when.tz_localize(None).normalize()
         i = dates.searchsorted(day + pd.Timedelta(days=1) if when.hour >= 16 else day)
-        if i < len(dates) and np.isfinite(x[i, col[t]]):
-            r = -x[i, col[t]] if bad else x[i, col[t]]
-            e[i, col[t]], score[i, col[t]] = r > move, r
+        if i < len(dates):
+            out[i, col[t]] = x[i, col[t]]
+    return names, out
+
+
+def earnings_reaction(m, move=0.05, hold=60, slots=40, bad=False):
+    """Trade on how the market took an earnings release. The reaction day is the first session that
+    could fully digest it, and the order goes in at the open after that."""
+    names, x = earnings_moves(m)
+    r = -x if bad else x
+    e, score, dates = r > move, np.nan_to_num(r), m.dates
     out, held = np.full(e.shape, np.nan), {}
     for i in range(len(dates)):
         for j in [j for j, since in held.items() if i - since >= hold]:

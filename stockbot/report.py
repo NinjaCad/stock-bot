@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import academic, config, engine
+from . import academic, combos, config, engine
 from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -173,6 +173,35 @@ def coverage(m):
     return out
 
 
+def combo_section(d, capital):
+    better = lambda w: d[f"{w}_profit"] > d[f"{w}_no_news_profit"]
+    good = d[d.news_rule.str.contains("better than|less than usual|well received")]
+    good_wins = int((good.full_profit > good.full_no_news_profit).sum())
+    picks = d[d.chosen]
+    held = picks[better("check")[picks.index]]
+    before = d.dropna(subset=["before_2017_profit"])
+    steady = [k for k in before.index if better("choose")[k] and better("check")[k] and better("before_2017")[k]]
+    head = ["Strategy", "Acts only when", "News mix", "Same without news", "SPY"]
+
+    def row(w):
+        return lambda k, r: [r.strategy, r.news_rule, money(r[f"{w}_profit"]), money(r[f"{w}_no_news_profit"]), money(r[f"{w}_spy_profit"])]
+    return ["## Best strategies backed up by news", "",
+            f"We took the 4 winners plus S&P 500 momentum and let each act only when the news agreed, trying {len(d)} mixes. "
+            f"**Adding news raised profit in {int(better('full').sum())} of {len(d)}.** When we waited for good or calm news, it helped in {good_wins} of {len(good)}.", "",
+            "### The fair test: choose on 2017 to 2021, then check on 2022 onwards", "",
+            f"For each strategy we kept the news rule that earned most in 2017 to 2021. After that, {len(held)} of {len(picks)} beat the same strategy without news"
+            + (f" ({', '.join(held.strategy)})." if len(held) else "."), "",
+            "Profit from 2022 onwards:", "", table(picks, head, row("check")), "",
+            f"Mixes that beat the no-news version in all three periods (before 2017, 2017 to 2021, and since): {len(steady)} of the {len(before)} we could test that far back.", "",
+            f"### All {len(d)} mixes, 2017 onwards", "",
+            table(d.sort_values("full_profit", ascending=False),
+                  [*head[:2], "Capital in", "Profit", *head[3:], "Trades", "Worst drop", "Gain t-stat"],
+                  lambda k, r: [f"[{r.strategy}](results/trades_with_news/{k}.csv)", r.news_rule, money(capital), f"**{money(r.full_profit)}**",
+                                money(r.full_no_news_profit), money(r.full_spy_profit), f"{r.trades:,}", f"{r.max_drawdown_pct:.0f}%", f"{r.full_edge_t:.1f}"]), "",
+            "The t-stat compares each mix with its no-news version. None is convincing unless it is near 3. "
+            "The base strategies were picked because they did well since 2017, so compare each mix with its own no-news column, not only with SPY.", ""]
+
+
 def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end=None, refresh=False):
     now, runs = evaluate(markets, start, end, capital, cost)
     early, _ = evaluate(markets, None, None, capital, cost, only_early=True)
@@ -182,6 +211,12 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     solid = robustness(markets, set(now.index[now.verdict == WORKED]), end, capital, cost, begin)
     levels = [0, 5, 10, 20]
     gaps = pd.DataFrame({c: evaluate(markets, start, end, capital, c)[0].vs_spy for c in levels})
+    mixed, mixed_trades = combos.evaluate(markets, capital, cost, end)
+    (OUT / "trades_with_news").mkdir(parents=True, exist_ok=True)
+    mixed.round(2).to_csv(OUT / "with_news.csv")
+    for k, t in mixed_trades.items():
+        t = t.assign(entry_date=pd.to_datetime(t.entry_date).dt.date, exit_date=pd.to_datetime(t.exit_date).dt.date)
+        t.round(4).to_csv(OUT / "trades_with_news" / f"{k}.csv", index=False)
     broad = academic.table(refresh, capital, cost)
     have = coverage(markets["sp500"])
 
@@ -231,6 +266,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            "- **Earnings news** uses the exact time each release reached the SEC. The trade comes at the open after the first full trading day. "
            "It covers companies in the index at the end of 2016 that still trade today, so both it and its equal-weight benchmark are flattered.",
            "- Individual headlines are not tested. The main free archive, GDELT, refused our requests for being too frequent, even when spaced minutes apart.", "",
+           *combo_section(mixed, capital),
            "## Could the winners be luck?", "",
            table(won, ["Strategy", "Edge t-stat", "Earlier period", "Average invested"],
                  lambda k, r: [r.strategy, f"{r.edge_t:.1f}", r.early_verdict if isinstance(r.early_verdict, str) else "not tested", pct(r.avg_invested_pct)])

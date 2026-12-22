@@ -111,8 +111,9 @@ def load_sp500(base, refresh=False):
     news = sources.earnings_news(names, refresh)
     cohort = pd.DataFrame(False, index=days, columns=member.columns)
     cohort[sorted(news.ticker.unique())] = True
+    base.earnings = news
     return Market.from_tables(t["open"], t["high"], t["low"], t["close"], base.rate.reindex(days),
-                              member=member & t["close"].notna(), cohort=cohort & t["close"].notna(), earnings=news)
+                              mood=base.mood, uncertainty=base.uncertainty, member=member & t["close"].notna(), cohort=cohort & t["close"].notna(), earnings=news)
 
 
 def load(refresh=False):

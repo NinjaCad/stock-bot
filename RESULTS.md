@@ -76,6 +76,65 @@ A trade is one position from first buy to full sale. Positions still open on the
 - **Earnings news** uses the exact time each release reached the SEC. The trade comes at the open after the first full trading day. It covers companies in the index at the end of 2016 that still trade today, so both it and its equal-weight benchmark are flattered.
 - Individual headlines are not tested. The main free archive, GDELT, refused our requests for being too frequent, even when spaced minutes apart.
 
+## Best strategies backed up by news
+
+We took the 4 winners plus S&P 500 momentum and let each act only when the news agreed, trying 32 mixes. **Adding news raised profit in 7 of 32.** When we waited for good or calm news, it helped in 3 of 22.
+
+### The fair test: choose on 2017 to 2021, then check on 2022 onwards
+
+For each strategy we kept the news rule that earned most in 2017 to 2021. After that, 1 of 5 beat the same strategy without news (S&P 500 momentum).
+
+Profit from 2022 onwards:
+
+| Strategy | Acts only when | News mix | Same without news | SPY |
+|---|---:|---:|---:|---:|
+| Dow stock momentum | news mood is worse than its 1-year average, otherwise SPY | $10,163 | $11,574 | $6,345 |
+| Volatility managed | news mood is better than its 1-year average, otherwise SPY | $7,186 | $7,603 | $6,345 |
+| 2x leverage above 200-day | news mood is better than its 1-year average, otherwise SPY | $3,040 | $4,356 | $6,345 |
+| Sector momentum | news mood is worse than its 1-year average, otherwise SPY | $9,299 | $10,002 | $6,345 |
+| S&P 500 momentum | news mood is worse than its 1-year average, otherwise SPY | $11,252 | $9,484 | $6,345 |
+
+Mixes that beat the no-news version in all three periods (before 2017, 2017 to 2021, and since): 0 of the 24 we could test that far back.
+
+### All 32 mixes, 2017 onwards
+
+| Strategy | Acts only when | Capital in | Profit | Same without news | SPY | Trades | Worst drop | Gain t-stat |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Dow stock momentum](results/trades_with_news/stock_momentum__gloomy__spy.csv) | news mood is worse than its 1-year average, otherwise SPY | $10,000 | **$37,734** | $32,334 | $27,799 | 549 | -33% | 0.4 |
+| [S&P 500 momentum](results/trades_with_news/sp500_momentum__gloomy__spy.csv) | news mood is worse than its 1-year average, otherwise SPY | $10,000 | **$37,133** | $27,169 | $27,799 | 2,951 | -36% | 0.8 |
+| [2x leverage above 200-day](results/trades_with_news/leverage_rotation__calm__spy.csv) | papers mention policy worries less than usual, otherwise SPY | $10,000 | **$35,953** | $30,836 | $27,799 | 107 | -48% | 0.3 |
+| [Volatility managed](results/trades_with_news/vol_managed__upbeat__spy.csv) | news mood is better than its 1-year average, otherwise SPY | $10,000 | **$35,226** | $31,532 | $27,799 | 1 | -37% | 0.4 |
+| [Sector momentum](results/trades_with_news/sector_momentum__gloomy__spy.csv) | news mood is worse than its 1-year average, otherwise SPY | $10,000 | **$32,258** | $29,633 | $27,799 | 195 | -34% | 0.2 |
+| [Volatility managed](results/trades_with_news/vol_managed__calm__spy.csv) | papers mention policy worries less than usual, otherwise SPY | $10,000 | **$32,110** | $31,532 | $27,799 | 1 | -39% | 0.1 |
+| [Dow stock momentum](results/trades_with_news/stock_momentum__gloomy__cash.csv) | news mood is worse than its 1-year average, otherwise cash | $10,000 | **$28,075** | $32,334 | $27,799 | 507 | -22% | -0.5 |
+| [S&P 500 momentum](results/trades_with_news/sp500_momentum__gloomy__cash.csv) | news mood is worse than its 1-year average, otherwise cash | $10,000 | **$27,596** | $27,169 | $27,799 | 2,909 | -25% | -0.1 |
+| [2x leverage above 200-day](results/trades_with_news/leverage_rotation__upbeat__spy.csv) | news mood is better than its 1-year average, otherwise SPY | $10,000 | **$27,088** | $30,836 | $27,799 | 83 | -49% | -0.4 |
+| [2x leverage above 200-day](results/trades_with_news/leverage_rotation__gloomy__spy.csv) | news mood is worse than its 1-year average, otherwise SPY | $10,000 | **$26,037** | $30,836 | $27,799 | 89 | -29% | -0.7 |
+| [Dow stock momentum](results/trades_with_news/stock_momentum__calm__spy.csv) | papers mention policy worries less than usual, otherwise SPY | $10,000 | **$24,038** | $32,334 | $27,799 | 718 | -34% | -1.1 |
+| [Sector momentum](results/trades_with_news/sector_momentum__gloomy__cash.csv) | news mood is worse than its 1-year average, otherwise cash | $10,000 | **$23,707** | $29,633 | $27,799 | 153 | -22% | -0.7 |
+| [Volatility managed](results/trades_with_news/vol_managed__gloomy__spy.csv) | news mood is worse than its 1-year average, otherwise SPY | $10,000 | **$23,384** | $31,532 | $27,799 | 1 | -26% | -1.9 |
+| [Sector momentum](results/trades_with_news/sector_momentum__calm__spy.csv) | papers mention policy worries less than usual, otherwise SPY | $10,000 | **$22,635** | $29,633 | $27,799 | 254 | -32% | -1.2 |
+| [S&P 500 momentum](results/trades_with_news/sp500_momentum__earnings.csv) | each stock's latest earnings news was well received | $10,000 | **$20,751** | $27,169 | $27,799 | 1,942 | -35% | -1.7 |
+| [Sector momentum](results/trades_with_news/sector_momentum__upbeat__spy.csv) | news mood is better than its 1-year average, otherwise SPY | $10,000 | **$20,086** | $29,633 | $27,799 | 202 | -30% | -1.5 |
+| [Dow stock momentum](results/trades_with_news/stock_momentum__earnings.csv) | each stock's latest earnings news was well received | $10,000 | **$19,631** | $32,334 | $27,799 | 306 | -39% | -1.4 |
+| [2x leverage above 200-day](results/trades_with_news/leverage_rotation__gloomy__cash.csv) | news mood is worse than its 1-year average, otherwise cash | $10,000 | **$18,745** | $30,836 | $27,799 | 47 | -25% | -0.8 |
+| [Dow stock momentum](results/trades_with_news/stock_momentum__upbeat__spy.csv) | news mood is better than its 1-year average, otherwise SPY | $10,000 | **$18,439** | $32,334 | $27,799 | 569 | -34% | -1.8 |
+| [S&P 500 momentum](results/trades_with_news/sp500_momentum__calm__spy.csv) | papers mention policy worries less than usual, otherwise SPY | $10,000 | **$18,105** | $27,169 | $27,799 | 3,729 | -34% | -1.4 |
+| [S&P 500 momentum](results/trades_with_news/sp500_momentum__upbeat__spy.csv) | news mood is better than its 1-year average, otherwise SPY | $10,000 | **$15,296** | $27,169 | $27,799 | 2,905 | -34% | -1.8 |
+| [2x leverage above 200-day](results/trades_with_news/leverage_rotation__calm__cash.csv) | papers mention policy worries less than usual, otherwise cash | $10,000 | **$14,716** | $30,836 | $27,799 | 51 | -41% | -1.2 |
+| [Volatility managed](results/trades_with_news/vol_managed__gloomy__cash.csv) | news mood is worse than its 1-year average, otherwise cash | $10,000 | **$14,636** | $31,532 | $27,799 | 41 | -22% | -1.4 |
+| [Volatility managed](results/trades_with_news/vol_managed__calm__cash.csv) | papers mention policy worries less than usual, otherwise cash | $10,000 | **$10,472** | $31,532 | $27,799 | 55 | -24% | -2.1 |
+| [Volatility managed](results/trades_with_news/vol_managed__upbeat__cash.csv) | news mood is better than its 1-year average, otherwise cash | $10,000 | **$9,329** | $31,532 | $27,799 | 42 | -32% | -2.3 |
+| [Dow stock momentum](results/trades_with_news/stock_momentum__calm__cash.csv) | papers mention policy worries less than usual, otherwise cash | $10,000 | **$8,308** | $32,334 | $27,799 | 662 | -17% | -2.4 |
+| [Sector momentum](results/trades_with_news/sector_momentum__calm__cash.csv) | papers mention policy worries less than usual, otherwise cash | $10,000 | **$7,553** | $29,633 | $27,799 | 198 | -20% | -2.7 |
+| [2x leverage above 200-day](results/trades_with_news/leverage_rotation__upbeat__cash.csv) | news mood is better than its 1-year average, otherwise cash | $10,000 | **$7,136** | $30,836 | $27,799 | 42 | -45% | -1.9 |
+| [S&P 500 momentum](results/trades_with_news/sp500_momentum__calm__cash.csv) | papers mention policy worries less than usual, otherwise cash | $10,000 | **$5,116** | $27,169 | $27,799 | 3,673 | -25% | -2.1 |
+| [Sector momentum](results/trades_with_news/sector_momentum__upbeat__cash.csv) | news mood is better than its 1-year average, otherwise cash | $10,000 | **$3,900** | $29,633 | $27,799 | 161 | -37% | -3.2 |
+| [Dow stock momentum](results/trades_with_news/stock_momentum__upbeat__cash.csv) | news mood is better than its 1-year average, otherwise cash | $10,000 | **$3,139** | $32,334 | $27,799 | 528 | -35% | -3.5 |
+| [S&P 500 momentum](results/trades_with_news/sp500_momentum__upbeat__cash.csv) | news mood is better than its 1-year average, otherwise cash | $10,000 | **$1,687** | $27,169 | $27,799 | 2,864 | -44% | -2.8 |
+
+The t-stat compares each mix with its no-news version. None is convincing unless it is near 3. The base strategies were picked because they did well since 2017, so compare each mix with its own no-news column, not only with SPY.
+
 ## Could the winners be luck?
 
 | Strategy | Edge t-stat | Earlier period | Average invested |

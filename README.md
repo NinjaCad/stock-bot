@@ -32,6 +32,7 @@ Tickers and other defaults are in `stockbot/config.py`.
 - `summary.csv`: one row per strategy
 - `trades/<strategy>.csv`: every trade, with dates, prices, capital in and profit
 - `earlier_period.csv`: the same test on the years before 2017
+- `with_news.csv` and `trades_with_news/`: the best strategies acting only when the news agrees
 - `all_us_stocks.csv`: broader check on every US stock back to 2000
 - `daily_account_values.csv`: account value each day
 

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from stockbot import config, engine
+from stockbot import combos, config, engine
 from stockbot.data import Market
 from stockbot.strategies import STRATEGIES, buy_and_hold
 
@@ -42,7 +42,8 @@ def fake_sp500(m, seed=2):
     when = [m.dates[d] + pd.Timedelta(hours=float(h)) for d, h in zip(rng.integers(5, n, 1500), rng.uniform(6, 21, 1500))]
     news = pd.DataFrame({"ticker": rng.choice(names, 1500), "accepted": pd.DatetimeIndex(when).tz_localize("America/New_York")})
     ok = member & close.notna()
-    return Market.from_tables(*tables, m.rate, member=ok, cohort=ok, earnings=news.sort_values("accepted", ignore_index=True))
+    m.earnings = news.assign(ticker=rng.choice(config.DOW_2016, len(news))).sort_values("accepted", ignore_index=True)
+    return Market.from_tables(*tables, m.rate, mood=m.mood, uncertainty=m.uncertainty, member=ok, cohort=ok, earnings=news.sort_values("accepted", ignore_index=True))
 
 
 def simulate(m, strat, **kw):
@@ -111,6 +112,15 @@ class LookAheadTests(unittest.TestCase):
                     # The last 2 rows may differ only because the month-end calendar is unknown there.
                     with self.subTest(s.key, cut=cut):
                         pd.testing.assert_frame_equal(a.iloc[:cut - 2], b.reindex(columns=a.columns).iloc[:cut - 2])
+
+    def test_news_mixes_do_not_look_ahead_either(self):
+        m = fake_market()
+        sp = fake_sp500(m)
+        for key, s, _, build in combos.mixes():
+            mm = m if s.market == "funds" else sp
+            full, part = build(mm), build(mm.until(1111))
+            with self.subTest(key):
+                pd.testing.assert_frame_equal(full.iloc[:1109], part.reindex(columns=full.columns).iloc[:1109])
 
     def test_earnings_trade_comes_after_the_reaction_day(self):
         m = fake_sp500(fake_market())
