@@ -89,7 +89,7 @@ def _mixes(base):
     return out
 
 
-FUTURES = "Futures and options"
+FUTURES = ("Futures and options", "futures", "options")   # group names that are not plain funds
 
 
 def _futures(early=False):
@@ -104,7 +104,7 @@ def _futures(early=False):
         done = trades(r["key"], None)["rows"]
         done = [t["profit"] > 0 for t in done if t["status"] == "closed"]
         out.append({
-            "key": r["key"], "kind": "deriv" if r.get("group", FUTURES) == FUTURES else "fund", "group": r.get("group"), "name": r["strategy"], "rule": r["rule"], "data": r["kind"], "capital": r["capital"],
+            "key": r["key"], "kind": "deriv" if r.get("group", FUTURES[0]) in FUTURES else "fund", "group": r.get("group"), "name": r["strategy"], "rule": r["rule"], "data": r["kind"], "capital": r["capital"],
             "from": r[f"{p}start"], "to": r[f"{p}end"], "profit": r[f"{p}profit"], "final": r[f"{p}final"], "spy": r[f"{p}spy_profit"], "sameStocks": None,
             "drop": r[f"{p}max_drawdown_pct"], "sharpe": r[f"{p}sharpe"], "yearly": r[f"{p}cagr_pct"], "t": None if early else r["edge_t"],
             "trades": None if early else r["trades"], "win": 100 * sum(done) / len(done) if done and not early else None,

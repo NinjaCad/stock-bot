@@ -173,7 +173,7 @@ const DATA = {
   'real futures prices': ['Futures, real prices', 'Uses real daily settlement prices of VIX futures.'],
   'real fund': ['Real fund', 'A real fund that could be bought. Holding it is one trade.'],
 };
-const about = r => r.kind === 'mix' ? `Only when ${r.newsRule}` : r.kind === 'deriv' ? DATA[r.data]?.[0] ?? r.data : r.kind === 'fund' ? r.group : KIND[r.kind];
+const about = r => r.kind === 'mix' ? `Only when ${r.newsRule}` : r.kind === 'deriv' ? DATA[r.data]?.[0] ?? r.data : r.kind === 'fund' ? (r.group === 'fund' ? 'Real fund' : r.group) : KIND[r.kind];
 const COLS = [
   ['name', 'Strategy', r => h('div', {}, h('button', { class: 'link', type: 'button' }, title(r)), h('small', {}, [about(r), r.from > '2017-12-31' && view.period === 'now' && `, since ${r.from.slice(0, 4)}`, r.leverage && h('span', { class: 'lev' }, ', uses leverage'), tooSmall(r) && h('span', { class: 'lev' }, `, needs about ${about1(r.need)}`)]))],
   ['outcome', 'Outcome', r => r.put == null ? 'n/a' : badge(r), 'l'],
