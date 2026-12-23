@@ -104,6 +104,8 @@ dt { color: var(--ink-2); } dd { text-align: right; }
 .amounts input { font: inherit; font-size: 17px; font-weight: 620; color: var(--ink); background: var(--ring); border: 1px solid var(--base); border-radius: 12px; padding: 8px 12px 8px 26px; width: 170px; }
 .amounts input[aria-invalid=true] { border-color: var(--neg); }
 .amounts .close { align-self: flex-end; padding: 10px 14px; } .amounts .sub { flex: 1 1 320px; margin: 0; }
+.onestock { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 18px; } .onestock h3 { margin: 0; }
+.onestock select { font: inherit; font-size: 14px; color: var(--ink); background: var(--ring); border: 1px solid var(--base); border-radius: 12px; padding: 8px 12px; max-width: 100%; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .seg { display: inline-flex; padding: 4px; border-radius: 16px; }
 .seg button, .btn { font: inherit; font-size: 14px; border: 0; background: none; color: inherit; padding: 7px 13px; border-radius: 12px; cursor: pointer; }

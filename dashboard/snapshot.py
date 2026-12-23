@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 import feeds
+import history
 import paper
 import paper_rules
 import results
@@ -112,6 +113,8 @@ def strategies():
     first = min((s for s in found["now"] if s["kind"] in LIVE), key=lambda s: s["from"])
     held = ((read_signals() or {}).get("spyHold") or {}).get(first["from"])
     risk = results.risk(pd.Series(held), first["capital"]) if held else {"drop": None, "swing": None}
+    for t, s in ((found["single"] or {}).get("by") or {}).items():
+        s["name"] = history.STOCKS.get(t, t).split(" (since")[0]
     return found | {"spyRisk": risk | {"sharpe": first["spySharpe"]}}
 
 

@@ -6,6 +6,7 @@
 - **Strategies:** every strategy, news mix, futures and options test tried, with capital in, profit, trades, risk and outcome.
   Type a starting amount and a monthly amount to see each result with your numbers. Deposits go in at the close of each month's first trading day, from the second month. The amounts are kept in your browser only.
   After-tax profit and the chance of luck come from `results/after_tax.csv` and `results/luck.csv`.
+  The single stock table comes from `results/single_stocks.csv` and `results/single_stocks_by_rule.csv`.
 - **History:** how the whole US market (since 1926) and 68 well-known stocks did over different periods and in every big crash.
 - **Paper trading:** a pretend $10,000 in each of the 4 leading strategies and in SPY, from now on.
 

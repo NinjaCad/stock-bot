@@ -132,7 +132,30 @@ def load():
         "early": (_single(early.name, known) if early.exists() else []) + _futures(True),
         "borrow": rows(pd.read_csv(borrow)) if borrow.exists() else [],
         "broad": rows(pd.read_csv(broad)) if broad.exists() else [],
+        "single": single_stocks(),
     }
+
+
+def single_stocks():
+    """Each timing rule tried on one stock at a time: totals, one row per rule, and every rule for each stock."""
+    d, by_rule = _table("single_stocks.csv"), _table("single_stocks_by_rule.csv")
+    if d is None or by_rule is None:
+        return None
+    by_rule = by_rule.sort_values("beat_hold", ascending=False, kind="stable")
+    order = {k: i for i, k in enumerate(by_rule.rule)}
+    stocks = {}
+    for t, g in d.groupby("ticker"):
+        g = g.sort_values("rule", key=lambda s: s.map(order))
+        one = g.iloc[0]
+        stocks[t] = {"from": one.start, "hold": float(one.hold_profit), "holdDrop": float(one.hold_max_drawdown_pct),
+                     "rules": [[order[r.rule], round(r.profit), round(r.max_drawdown_pct, 1), int(r.trades), bool(r.beat_hold)] for r in g.itertuples()]}
+    again = re.search(r"S&P futures at 2x, to (\d+)%", (ROOT / "RESULTS.md").read_text())   # only written down there
+    return {"tests": len(d), "beat": int(d.beat_hold.sum()), "beatTax": int((d.after_tax_profit > d.hold_after_tax_profit).sum()),
+            "capital": float(d.capital.iloc[0]), "to": d.end.max(), "allTests": int(d.tests_counted.max()),
+            "bestLuck": float(d.luck_all_tests_pct.min()), "mainLuck": int(again[1]) if again else None,
+            "wonBoth": [int(by_rule.winners_that_also_won_early.sum()), int(by_rule.winners_with_early.sum())],
+            "rules": rows(by_rule[["strategy", "stocks", "beat_hold", "beat_hold_after_tax", "smaller_drop", "median_profit", "median_hold_profit", "early_beat_hold", "early_stocks"]]),
+            "by": stocks}
 
 
 def version():

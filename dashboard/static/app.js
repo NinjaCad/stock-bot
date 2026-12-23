@@ -241,7 +241,7 @@ function drawTable() {
     : h('p', { class: 'empty' }, mixEmpty ? 'Results before 2017 for news mixes are inside each mix. Choose "2017 to now" and open one.' : 'Nothing matches these filters.'));
 }
 function drawAmounts() { drawCounts(); drawTable(); drawBorrow(); amountNote(); }
-function drawStrategies() { $('method').textContent = `${TAX} ${LUCK}`; drawFilters(); drawAmounts(); drawBroad(); }
+function drawStrategies() { $('method').textContent = `${TAX} ${LUCK}`; drawFilters(); drawAmounts(); drawSingle(); drawBroad(); }
 function drawCounts() {
   const now = all.now.map(r => fit(r)).map((r, i) => r.put == null ? { ...all.now[i], put: null } : r), solo = now.filter(r => r.kind === 'price' || r.kind === 'news'), funds = now.filter(r => r.kind === 'fund'), derivs = now.filter(r => r.kind === 'deriv'), mixes = now.filter(r => r.kind === 'mix'), is = (l, o) => l.filter(r => r.outcome === o).length;
   const first = solo.reduce((a, b) => a.from <= b.from ? a : b);
@@ -257,7 +257,7 @@ function drawCounts() {
   const lucky = now.filter(r => r.luck).sort((a, b) => a.luck.all - b.luck.all)[0], taxed = now.filter(r => r.after != null), won = taxed.filter(r => r.after > r.spyAfter).length;
   const helped = all.now.filter(r => r.kind === 'mix' && r.profit > r.noNews).length;
   const picks = mixes.filter(r => r.chosen).map(r => r.periods.find(p => p.label === '2022 onwards')).filter(Boolean), kept = picks.filter(p => p.profit > p.noNews).length;
-  $('proof').textContent = (lucky ? `Beating SPY here is not proof. Counting all ${lucky.luck.tests} tests, even the strongest result, ${title(lucky)}, has a ${chance(lucky.luck.all)} chance of being luck${lucky.luck.all > 5 ? ', and 5% is the usual limit' : ''}. ` : 'Beating SPY here is not proof. ') +
+  $('proof').textContent = (lucky ? `Beating SPY here is not proof. Counting all ${lucky.luck.tests} tests, even the strongest result, ${title(lucky)}, has a ${chance(lucky.luck.all)} chance of being luck${lucky.luck.all > 5 ? ', and 5% is the usual limit' : ''}. ${all.single?.mainLuck && lucky.key === 'sp_2x' ? `Counting the ${num(all.single.tests)} single stock tests too, it is ${all.single.mainLuck}%. ` : ''}` : 'Beating SPY here is not proof. ') +
     (taxed.length ? `After tax, ${won} of ${taxed.length} beat SPY. ` : '') +
     (mixes.length ? `Adding news raised profit in ${helped} of ${mixes.length} mixes. Of the ${picks.length} mixes picked on 2017 to 2021, ${kept} still beat ${picks.length === 1 ? 'its' : 'their'} no-news version from 2022.` : '') +
     (derivs.some(r => r.outcome === 'worked') ? ` ${is(derivs, 'worked')} of ${derivs.length} futures and options tests beat SPY${derivs.filter(r => r.outcome === 'worked').every(r => r.leverage) ? ', using borrowed exposure that also makes crashes worse' : ''}.` : '');
@@ -271,6 +271,29 @@ function drawBorrow() {
     h('thead', {}, h('tr', {}, ['Plan', 'Typical result', 'Worst result', 'Made money', 'Beat SPY', 'Margin call', 'Lost 90% or more'].map(x => h('th', { scope: 'col' }, x)))),
     h('tbody', {}, all.borrow.map(b => h('tr', { class: /^Hold SPY/.test(b.plan) ? 'bench' : null }, h('td', {}, b.plan, catch_(b.plan) && h('small', { class: catch_(b.plan) === 'Modelled option prices' ? null : 'lev' }, catch_(b.plan))), h('td', { class: 'profit' }, usd(x * b.typical_final)), h('td', {}, usd(x * b.worst_final)),
       ...['made_money_pct', 'beat_spy_pct', 'margin_call_pct', 'wiped_out_pct'].map(k => h('td', {}, b[k] == null ? 'n/a' : `${Math.round(b[k])}%`)))))));
+}
+function drawSingle() {
+  const s = all.single;
+  $('singlecard').hidden = !s;
+  if (!s) return;
+  const n = Object.keys(s.by).length, of = (a, b) => `${a} of ${b}`, table = (heads, rows) => h('table', { class: 'data' }, h('thead', {}, h('tr', {}, heads.map(x => h('th', { scope: 'col' }, x)))), h('tbody', {}, rows));
+  const ruleName = r => [r.strategy, r.strategy === 'Volatility managed' && h('small', { class: 'lev' }, 'can borrow up to half the account')];
+  $('singlenote').replaceChildren(h('b', {}, `Mostly not. ${s.beat} of ${s.tests} tests (${Math.round(100 * s.beat / s.tests)}%) beat simply holding the same stock. `),
+    `We tried ${s.rules.length} timing rules on each of the ${n} stocks from the History page, with ${usd(s.capital)} put in once. After tax, ${s.beatTax} did. ` +
+    `Of the ${s.wonBoth[1]} wins we could also test before 2017, only ${s.wonBoth[0]} had won back then too. Counting all ${num(s.allTests)} tests we have run, even the strongest win has a ${chance(s.bestLuck)} chance of being luck. ` +
+    `The ${n} were picked because people know them today, so companies that failed are missing.`);
+  $('single').replaceChildren(table(['Rule', 'Beat holding', 'After tax', 'Before 2017', 'Smaller worst drop', 'Typical profit', 'Typical if held'], s.rules.map(r => h('tr', {}, h('td', {}, ruleName(r)),
+    h('td', { class: 'profit' }, of(r.beat_hold, r.stocks)), h('td', {}, of(r.beat_hold_after_tax, r.stocks)), h('td', {}, of(r.early_beat_hold, r.early_stocks)), h('td', {}, of(r.smaller_drop, r.stocks)), h('td', {}, usd(r.median_profit)), h('td', {}, usd(r.median_hold_profit))))));
+  const pick = $('singlepick'), was = pick.value;
+  pick.replaceChildren(...Object.entries(s.by).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([t, x]) => h('option', { value: t, selected: t === was }, `${x.name} (${t})`)));
+  pick.onchange = () => {
+    const x = s.by[pick.value], won = x.rules.filter(r => r[4]).length;
+    $('onenote').textContent = `${won} of ${x.rules.length} rules beat holding ${x.name}. ${usd(s.capital)} from ${longDay(fromIso(x.from))} to ${longDay(fromIso(s.to))}, after trading costs and before tax. A win here could easily be luck.`;
+    $('one').replaceChildren(table(['Rule', 'Profit', 'Versus holding it', 'Worst drop', 'Trades'], [
+      h('tr', { class: 'bench' }, h('td', {}, `Holding ${x.name}`), h('td', {}, usd(x.hold)), h('td', {}, ''), h('td', {}, pct(x.holdDrop, 0)), h('td', {}, '1')),
+      ...x.rules.map(([i, profit, drop, trades]) => h('tr', {}, h('td', {}, ruleName(s.rules[i])), h('td', { class: 'profit' }, usd(profit)), h('td', {}, signed(profit - x.hold)), h('td', {}, pct(drop, 0)), h('td', {}, num(trades))))]));
+  };
+  pick.onchange();
 }
 function drawBroad() {
   $('broadcard').hidden = !all.broad.length;

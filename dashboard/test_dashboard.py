@@ -80,6 +80,16 @@ class Results(unittest.TestCase):
         self.assertIn(f"{float(rates['TAX_LONG']):.0%} on longer gains", page)
 
 
+    def test_single_stock_summary_matches_every_row(self):
+        s = results.single_stocks()
+        self.assertEqual(s["tests"], sum(len(x["rules"]) for x in s["by"].values()))
+        self.assertEqual(s["beat"], sum(r[4] for x in s["by"].values() for r in x["rules"]))
+        for i, rule in enumerate(s["rules"]):   # each stock's rows point at the right rule
+            self.assertEqual(rule["beat_hold"], sum(r[4] for x in s["by"].values() for r in x["rules"] if r[0] == i))
+        self.assertIsNotNone(s["mainLuck"])
+        self.assertEqual(set(s["by"]), set(history.STOCKS))
+
+
 class Signals(unittest.TestCase):
     def test_market_calendar(self):
         def last(*t):
