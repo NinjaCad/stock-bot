@@ -4,6 +4,7 @@
 
 - **Live:** market prices, what the leading strategies would hold now, and headlines.
 - **Strategies:** every strategy, news mix, futures and options test tried, with capital in, profit, trades, risk and outcome.
+  Type a starting amount and a monthly amount to see each result with your numbers. Deposits go in at the close of each month's first trading day, from the second month. The amounts are kept in your browser only.
 - **History:** how the whole US market (since 1926) and 68 well-known stocks did over different periods and in every big crash.
 - **Paper trading:** a pretend $10,000 in each of the 4 leading strategies and in SPY, from now on.
 

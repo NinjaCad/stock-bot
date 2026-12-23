@@ -51,6 +51,15 @@ class Results(unittest.TestCase):
                 self.assertNotIn(bad, text, name)
 
 
+    def test_deposits_match_adding_money_by_hand(self):
+        days = [f"2027-0{m}-{d:02d}" for m in (1, 2, 3) for d in (4, 11, 18)]
+        v = pd.Series([100, 110, 90, 120, 130, 100, 80, 160, 200.0], days)
+        got, n = results.deposits(v)
+        self.assertEqual(n, 2)   # none in the first month
+        self.assertAlmostEqual(got.iloc[-1], 200 / 120 + 200 / 80)
+        self.assertEqual(list(got.iloc[:4]), [0, 0, 0, 1])
+
+
 class Signals(unittest.TestCase):
     def test_market_calendar(self):
         def last(*t):

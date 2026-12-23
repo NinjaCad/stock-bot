@@ -89,6 +89,9 @@ def _mixes(base):
     return out
 
 
+FUTURES = "Futures and options"
+
+
 def _futures(early=False):
     """futures_options.csv: tests of options and futures. `data` says how real the prices behind each one are."""
     path, daily = OUT / "futures_options.csv", OUT / "futures_options_daily.csv"
@@ -101,12 +104,12 @@ def _futures(early=False):
         done = trades(r["key"], None)["rows"]
         done = [t["profit"] > 0 for t in done if t["status"] == "closed"]
         out.append({
-            "key": r["key"], "kind": "deriv", "name": r["strategy"], "rule": r["rule"], "data": r["kind"], "capital": r["capital"],
+            "key": r["key"], "kind": "deriv" if r.get("group", FUTURES) == FUTURES else "fund", "group": r.get("group"), "name": r["strategy"], "rule": r["rule"], "data": r["kind"], "capital": r["capital"],
             "from": r[f"{p}start"], "to": r[f"{p}end"], "profit": r[f"{p}profit"], "final": r[f"{p}final"], "spy": r[f"{p}spy_profit"], "sameStocks": None,
             "drop": r[f"{p}max_drawdown_pct"], "sharpe": r[f"{p}sharpe"], "yearly": r[f"{p}cagr_pct"], "t": None if early else r["edge_t"],
             "trades": None if early else r["trades"], "win": 100 * sum(done) / len(done) if done and not early else None,
             "swing": risk(values[r["key"]].dropna(), r["capital"])["swing"] if not early and r["key"] in values else None,
-            "leverage": (r["exposure"] or 0) > 1.005 or "2x" in r["strategy"], "outcome": outcome(r[f"{p}profit"], r[f"{p}spy_profit"]),
+            "leverage": (r["exposure"] or 0) > 1.005 or bool(re.search(r"\b[23]x\b", r["strategy"])), "outcome": outcome(r[f"{p}profit"], r[f"{p}spy_profit"]),
         })
     return out
 
@@ -156,12 +159,21 @@ def still_open(key):
     return sorted(t[t.status == "still open"].ticker.unique())
 
 
-def curve(key):
-    """Account value about once a week, plus the last day."""
-    files = [OUT / "daily_account_values.csv", OUT / "futures_options_daily.csv"]
-    d = next((d for f in files if f.exists() and key in (d := pd.read_csv(f, index_col="date"))), None)
-    if d is None:
-        return {}
-    s = d[key].dropna()
-    pick = s.iloc[sorted({*range(0, len(s), 5), len(s) - 1})]
-    return {day: float(v) for day, v in pick.items()}
+def daily():
+    """Account value after every close for each strategy that has one, starting from its capital."""
+    files = [OUT / n for n in ("daily_account_values.csv", "with_news_daily.csv", "futures_options_daily.csv")]
+    return {k: d[k].dropna() for f in files if f.exists() for d in [pd.read_csv(f, index_col="date")] for k in d}
+
+
+def weekly(s):
+    """About one value a week, plus the last day."""
+    return s.iloc[sorted({*range(0, len(s), 5), len(s) - 1})]
+
+
+def deposits(s):
+    """What $1 added every month is worth on each day. It goes in at the close of each month's first trading day,
+    from the month after the start. Buying costs on each deposit (about 0.05%) are left out. Also returns how many there were."""
+    month = s.index.str[:7]
+    first = (month != month.to_series().shift().to_numpy()) & (month != month[0])
+    bought = (first / s).cumsum()   # units of the account each $1 buys
+    return bought * s, int(first.sum())

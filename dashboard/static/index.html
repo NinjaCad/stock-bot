@@ -43,12 +43,18 @@
   </section>
   <section id="strategies" hidden>
     <header><h1>Strategies</h1><p class="status" id="range"></p></header>
+    <form class="glass card amounts" id="amounts">
+      <label>Starting amount<span class="money"><input id="amtstart" inputmode="decimal" autocomplete="off" aria-describedby="amtnote"></span></label>
+      <label>Added every month<span class="money"><input id="amtmonth" inputmode="decimal" autocomplete="off" aria-describedby="amtnote"></span></label>
+      <button class="close" type="button" id="amtreset">Reset</button>
+      <p class="sub" id="amtnote" role="status"></p>
+    </form>
     <div id="counts" class="tiles"></div>
     <p class="note" id="proof"></p>
     <div class="filters" id="filters"></div>
     <article class="glass card flush"><div class="scroll" id="table" tabindex="0" role="region" aria-label="Strategy outcomes"></div></article>
     <article class="glass card" id="borrowcard"><h2>What if you borrowed to buy more?</h2>
-      <p class="sub">$10,000 held for 5 years, tried from every month since 2000. The starts overlap, so the percentages are rough. Funds are modelled for the years before they launched.</p>
+      <p class="sub"><span id="borrowamt">$10,000</span> held for 5 years, with nothing added, tried from every month since 2000. The starts overlap, so the percentages are rough. Funds are modelled for the years before they launched.</p>
       <div class="scroll" id="borrow" tabindex="0" role="region" aria-label="Borrowing plans"></div></article>
     <article class="glass card" id="broadcard"><h2>Wider check: every US stock since 2000</h2>
       <p class="sub">Ready-made academic portfolios that include companies that went bust. Profit on $10,000. These have no trade lists.</p>

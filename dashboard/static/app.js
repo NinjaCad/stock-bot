@@ -118,15 +118,54 @@ async function pollNews() {
 
 // ---------- strategies ----------
 let all;
+// ----- typed amounts -----
+const USUAL = { start: 10000, month: 100 }, MOST = 1e8;
+const money = { ...USUAL };
+try { const kept = JSON.parse(localStorage.getItem('amounts')); for (const k in USUAL) if (kept?.[k] >= 0 && kept[k] <= MOST) money[k] = kept[k]; if (!money.start && !money.month) Object.assign(money, USUAL); } catch { /* private window: use the usual amounts */ }
+const parse = text => { const t = text.replace(/[$,\s]/g, ''); return /^\d*\.?\d*$/.test(t) && +t <= MOST ? +t : null; };   // an empty box counts as 0
+// Results scale with the money put in. `monthly` says what $1 added each month became, in the strategy and in SPY.
+function fit(r, early = false) {
+  const months = early ? 0 : money.month, lump = money.start / r.capital, m = r.monthly;
+  if (months && !m) return { ...r, put: null, profit: null, final: null, spy: null, noNews: null, sameStocks: null, gap: null };
+  const put = money.start + (months ? months * m.n : 0), final = lump * r.final + (months ? months * m.grew : 0);
+  const spy = lump * (r.capital + r.spy) + (months ? months * m.spy : 0) - put, profit = final - put;
+  const own = r.outcome === 'less' && r.profit > r.spy;   // beat SPY but not simply holding its own stocks
+  return { ...r, put, final, profit, spy, gap: profit - spy, outcome: profit <= 0 ? 'lost' : profit > spy && !own ? 'worked' : 'less', own,
+    noNews: r.noNews == null || months ? null : lump * r.noNews, sameStocks: r.sameStocks == null || months ? null : lump * r.sameStocks };
+}
+const tooSmall = r => r.need && money.start < r.need;
+const about1 = v => `$${(+v.toPrecision(2)).toLocaleString('en-US')}`;
+function amountNote() {
+  const small = all.now.filter(tooSmall).length, waiting = money.month ? all.now.filter(r => !r.monthly).length : 0;
+  $('amtnote').textContent = `The results below update to match. ${money.month ? '"Before 2017" uses only the starting amount. ' : ''}` +
+    (small ? `${small} futures and options results are marked because one contract is bigger than your starting amount could hold, so you could not have copied them. ` : '') +
+    (waiting ? `${waiting} results show n/a because they have no monthly history yet. ` : '') + 'Assumes you can buy part of a share.';
+}
+function setupAmounts() {
+  const boxes = { start: $('amtstart'), month: $('amtmonth') }, show = () => { for (const k in boxes) { boxes[k].value = money[k].toLocaleString('en-US'); boxes[k].removeAttribute('aria-invalid'); } };
+  const change = () => {
+    const got = { start: parse(boxes.start.value), month: parse(boxes.month.value) };
+    for (const k in boxes) got[k] == null ? boxes[k].setAttribute('aria-invalid', 'true') : boxes[k].removeAttribute('aria-invalid');
+    if (got.start == null || got.month == null) { $('amtnote').textContent = 'Type a plain dollar amount up to $100 million, such as 2500.'; return; }
+    if (!got.start && !got.month) { $('amtnote').textContent = 'Type an amount above 0 in at least one box.'; return; }
+    Object.assign(money, got);
+    try { localStorage.setItem('amounts', JSON.stringify(money)); } catch { /* not saved in a private window */ }
+    if (all) drawAmounts();
+  };
+  for (const k in boxes) { boxes[k].addEventListener('input', change); boxes[k].addEventListener('change', () => { if (parse(boxes[k].value) === money[k]) boxes[k].value = money[k].toLocaleString('en-US'); }); }
+  $('amounts').addEventListener('submit', e => e.preventDefault());
+  $('amtreset').addEventListener('click', () => { Object.assign(money, USUAL); show(); change(); });
+  show();
+}
 const view = { period: 'now', outcome: 'all', kind: 'all', find: '', sort: 'profit', down: true };
 const OUTCOME = { worked: ['Beat SPY', 'M4 12l5 5L20 6', 'up'], less: ['Made less than SPY', 'M5 12h14', ''], lost: ['Lost money', 'M6 6l12 12M18 6L6 18', 'down'] };
 function badge(r) {
   const [text, d, cls] = OUTCOME[r.outcome];
-  const words = r.outcome === 'less' && r.profit > r.spy ? 'Behind its own stocks' : text;
+  const words = r.outcome === 'less' && (r.own ?? r.profit > r.spy) ? 'Behind its own stocks' : text;
   return h('span', { class: `verdict ${cls}` }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d })), words);
 }
 const title = r => r.kind === 'mix' ? `${r.name} + news` : r.name;
-const KIND = { price: 'Price rule', news: 'News rule', mix: 'With news', deriv: 'Futures or options' };
+const KIND = { price: 'Price rule', news: 'News rule', mix: 'With news', deriv: 'Futures or options', fund: 'Fund' };
 // How real the prices behind each futures and options test are
 const DATA = {
   'options index': ['Options, from a Cboe index', 'Uses real option prices, as a paper portfolio run by Cboe. It has no single trades to list, so trades counts how often the option was replaced.'],
@@ -134,11 +173,11 @@ const DATA = {
   'real futures prices': ['Futures, real prices', 'Uses real daily settlement prices of VIX futures.'],
   'real fund': ['Real fund', 'A real fund that could be bought. Holding it is one trade.'],
 };
-const about = r => r.kind === 'mix' ? `Only when ${r.newsRule}` : r.kind === 'deriv' ? DATA[r.data]?.[0] ?? r.data : KIND[r.kind];
+const about = r => r.kind === 'mix' ? `Only when ${r.newsRule}` : r.kind === 'deriv' ? DATA[r.data]?.[0] ?? r.data : r.kind === 'fund' ? r.group : KIND[r.kind];
 const COLS = [
-  ['name', 'Strategy', r => h('div', {}, h('button', { class: 'link', type: 'button' }, title(r)), h('small', {}, [about(r), r.kind === 'deriv' && r.from > '2017-01-31' && `, since ${r.from.slice(0, 4)}`, r.leverage && h('span', { class: 'lev' }, ', uses leverage')]))],
-  ['outcome', 'Outcome', badge, 'l'],
-  ['capital', 'Capital in', r => usd(r.capital)],
+  ['name', 'Strategy', r => h('div', {}, h('button', { class: 'link', type: 'button' }, title(r)), h('small', {}, [about(r), r.from > '2017-12-31' && view.period === 'now' && `, since ${r.from.slice(0, 4)}`, r.leverage && h('span', { class: 'lev' }, ', uses leverage'), tooSmall(r) && h('span', { class: 'lev' }, `, needs about ${about1(r.need)}`)]))],
+  ['outcome', 'Outcome', r => r.put == null ? 'n/a' : badge(r), 'l'],
+  ['put', 'You put in', r => usd(r.put)],
   ['profit', 'Profit', r => h('span', { class: 'profit' }, usd(r.profit))],
   ['drop', 'Worst drop', r => pct(r.drop, 0)],
   ['gap', 'Versus holding SPY', gapCell],
@@ -149,6 +188,7 @@ const COLS = [
 ];
 let span = [0, 1];
 function gapCell(r) {
+  if (r.gap == null) return 'n/a';
   const [lo, hi] = span, z = -lo / (hi - lo) * 100, w = Math.abs(r.gap) / (hi - lo) * 100;
   const bar = h('i', { class: r.gap >= 0 ? 'p' : 'n' }); bar.style.width = `${w}%`; bar.style.left = `${r.gap >= 0 ? z : z - w}%`;
   return h('span', { class: 'gap' }, signed(r.gap), h('span', { class: 'track', vars: { '--z': `${z}%` } }, bar));
@@ -165,16 +205,16 @@ function drawFilters() {
   $('filters').replaceChildren(
     seg('period', [['now', '2017 to now'], ['early', 'Before 2017']], 'Period'),
     seg('outcome', [['all', 'All outcomes'], ['worked', 'Beat SPY'], ['less', 'Made less'], ['lost', 'Lost money']], 'Outcome'),
-    seg('kind', [['all', 'All types'], ['price', 'Price rules'], ['news', 'News rules'], ['mix', 'With news'], ['deriv', 'Futures and options']], 'Type'),
+    seg('kind', [['all', 'All types'], ['price', 'Price rules'], ['news', 'News rules'], ['mix', 'With news'], ['deriv', 'Futures and options'], ['fund', 'Other funds']], 'Type'),
     h('input', { class: 'glass dark-glass', type: 'search', placeholder: 'Find a strategy', 'aria-label': 'Find a strategy', value: view.find, oninput: e => { view.find = e.target.value; drawTable(); } }));
 }
 function benchRow() {
-  const b = all.now.find(r => r.kind !== 'mix' && r.from === all.now.reduce((a, r) => r.from < a ? r.from : a, '9')), k = all.spyRisk;
-  const cells = ['Holding SPY', '', usd(b.capital), usd(b.spy), pct(k.drop, 0), '', '1', '', k.swing == null ? 'n/a' : `${k.swing.toFixed(0)}%`, k.sharpe.toFixed(2)];
+  const b = all.now.find(r => r.kind === 'price' && r.from === all.now.reduce((a, r) => r.from < a ? r.from : a, '9')), k = all.spyRisk, f = fit(b);
+  const cells = ['Holding SPY', '', usd(f.put), usd(f.spy), pct(k.drop, 0), '', money.month ? '' : '1', '', k.swing == null ? 'n/a' : `${k.swing.toFixed(0)}%`, k.sharpe.toFixed(2)];
   return h('tr', { class: 'bench' }, cells.map(c => h('td', {}, c)));
 }
 function drawTable() {
-  const rows = (view.period === 'now' ? all.now : all.early).map(r => ({ ...r, gap: r.profit - r.spy }));
+  const rows = view.period === 'now' ? all.now.map(r => fit(r)) : all.early.map(r => fit(r, true));
   span = [Math.min(0, ...rows.map(r => r.gap)), Math.max(0, ...rows.map(r => r.gap))];
   const find = view.find.trim().toLowerCase(), order = { worked: 2, less: 1, lost: 0 };
   const val = r => view.sort === 'outcome' ? order[r.outcome] : r[view.sort];
@@ -195,30 +235,38 @@ function drawTable() {
     h('tbody', {}, view.period === 'now' && benchRow(), shown.map(r => h('tr', { 'data-key': r.key, onclick: () => openDetail(r) }, COLS.map(([, , cell, cls]) => h('td', { class: cls }, cell(r)))))))
     : h('p', { class: 'empty' }, mixEmpty ? 'Results before 2017 for news mixes are inside each mix. Choose "2017 to now" and open one.' : 'Nothing matches these filters.'));
 }
-function drawStrategies() {
-  const now = all.now, solo = now.filter(r => r.kind !== 'mix' && r.kind !== 'deriv'), derivs = now.filter(r => r.kind === 'deriv'), mixes = now.filter(r => r.kind === 'mix'), is = (l, o) => l.filter(r => r.outcome === o).length;
+function drawAmounts() { drawCounts(); drawTable(); drawBorrow(); amountNote(); }
+function drawStrategies() { drawFilters(); drawAmounts(); drawBroad(); }
+function drawCounts() {
+  const now = all.now.map(r => fit(r)).map((r, i) => r.put == null ? { ...all.now[i], put: null } : r), solo = now.filter(r => r.kind === 'price' || r.kind === 'news'), funds = now.filter(r => r.kind === 'fund'), derivs = now.filter(r => r.kind === 'deriv'), mixes = now.filter(r => r.kind === 'mix'), is = (l, o) => l.filter(r => r.outcome === o).length;
   const first = solo.reduce((a, b) => a.from <= b.from ? a : b);
   $('range').textContent = `Tested on ${longDay(fromIso(first.from))} to ${longDay(fromIso(first.to))}`;
-  const split = o => h('p', { class: 'sub' }, `${many(is(solo, o), 'strategy', 'strategies')}, ${many(is(mixes, o), 'news mix', 'news mixes')}${derivs.length ? `, ${is(derivs, o)} futures or options` : ''}`);
+  const split = o => h('p', { class: 'sub' }, `${many(is(solo, o), 'strategy', 'strategies')}, ${many(is(mixes, o), 'news mix', 'news mixes')}${derivs.length ? `, ${is(derivs, o)} futures or options` : ''}${funds.length ? `, ${many(is(funds, o), 'other fund', 'other funds')}` : ''}`);
   setTiles($('counts'), [
-    tile('Tried', num(now.length), h('p', { class: 'sub' }, `${solo.length} strategies, ${mixes.length} news mixes${derivs.length ? `, ${derivs.length} futures or options` : ''}`)),
+    tile('Tried', num(now.length), h('p', { class: 'sub' }, `${solo.length} strategies, ${mixes.length} news mixes${derivs.length ? `, ${derivs.length} futures or options` : ''}${funds.length ? `, ${funds.length} other funds` : ''}`)),
     tile('Beat holding SPY', num(is(now, 'worked')), split('worked')),
     tile('Made money, but less', num(is(now, 'less')), split('less')),
     tile('Lost money', num(is(now, 'lost')), split('lost')),
-    tile('Just holding SPY', signed(first.spy), h('p', { class: 'sub' }, `Profit on ${usd(first.capital)}, one trade`)),
+    tile('Just holding SPY', signed(first.spy), h('p', { class: 'sub' }, `Profit on ${usd(first.put)} put in${money.month ? ` over ${first.monthly.n} months` : ''}`)),
   ]);
-  const t = Math.max(...solo.concat(derivs).map(r => r.t)), helped = mixes.filter(r => r.profit > r.noNews).length;
+  const t = Math.max(...solo.concat(derivs, funds).map(r => r.t)), helped = all.now.filter(r => r.kind === 'mix' && r.profit > r.noNews).length;
   const picks = mixes.filter(r => r.chosen).map(r => r.periods.find(p => p.label === '2022 onwards')).filter(Boolean), kept = picks.filter(p => p.profit > p.noNews).length;
   $('proof').textContent = (t < 3 ? `Beating SPY here is not proof. The best edge score is ${t.toFixed(1)}, and with ${now.length} things tried it should be near 3 before you rule out luck. `
     : `The best edge score is ${t.toFixed(1)}. Near 3 is the bar when this many things are tried, but past results may not repeat. `) +
     (mixes.length ? `Adding news raised profit in ${helped} of ${mixes.length} mixes. Of the ${picks.length} mixes picked on 2017 to 2021, ${kept} still beat ${picks.length === 1 ? 'its' : 'their'} no-news version from 2022.` : '') +
     (derivs.some(r => r.outcome === 'worked') ? ` ${is(derivs, 'worked')} of ${derivs.length} futures and options tests beat SPY${derivs.filter(r => r.outcome === 'worked').every(r => r.leverage) ? ', using borrowed exposure that also makes crashes worse' : ''}.` : '');
-  drawFilters(); drawTable();
-  $('borrowcard').hidden = !all.borrow.length;
+}
+function drawBorrow() {
+  const x = money.start / 10000, slice = p => (p.match(/(\d+)% of account/)?.[1] ?? 100) / 100;
+  const catch_ = p => /^Margin loan/.test(p) && money.start < 2000 ? 'Not allowed: a margin loan needs at least $2,000' : /^Calls/.test(p) && money.start * slice(p) < 2342 ? 'Modelled option prices. Your slice may be too small for one contract, which cost about $2,300 in November 2026' : /call/i.test(p) ? 'Modelled option prices' : '';
+  $('borrowamt').textContent = usd(money.start);
+  $('borrowcard').hidden = !all.borrow.length || !money.start;
   if (all.borrow.length) $('borrow').replaceChildren(h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, ['Plan', 'Typical result', 'Worst result', 'Made money', 'Beat SPY', 'Margin call', 'Lost 90% or more'].map(x => h('th', { scope: 'col' }, x)))),
-    h('tbody', {}, all.borrow.map(b => h('tr', { class: /^Hold SPY/.test(b.plan) ? 'bench' : null }, h('td', {}, b.plan, /call/i.test(b.plan) && h('small', {}, 'Modelled option prices')), h('td', { class: 'profit' }, usd(b.typical_final)), h('td', {}, usd(b.worst_final)),
+    h('tbody', {}, all.borrow.map(b => h('tr', { class: /^Hold SPY/.test(b.plan) ? 'bench' : null }, h('td', {}, b.plan, catch_(b.plan) && h('small', { class: catch_(b.plan) === 'Modelled option prices' ? null : 'lev' }, catch_(b.plan))), h('td', { class: 'profit' }, usd(x * b.typical_final)), h('td', {}, usd(x * b.worst_final)),
       ...['made_money_pct', 'beat_spy_pct', 'margin_call_pct', 'wiped_out_pct'].map(k => h('td', {}, b[k] == null ? 'n/a' : `${Math.round(b[k])}%`)))))));
+}
+function drawBroad() {
   $('broadcard').hidden = !all.broad.length;
   if (all.broad.length) $('broad').replaceChildren(h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, ['Portfolio', '2000 to 2016', '2017 onwards', 'Dot-com crash', '2008 crash'].map(x => h('th', { scope: 'col' }, x)))),
@@ -233,12 +281,12 @@ async function openDetail(r) {
       h('button', { class: 'close', type: 'button', onclick: () => box.close() }, 'Close')),
     r.kind === 'deriv' ? h('p', {}, r.rule, ' ', h('span', { class: 'sub' }, DATA[r.data]?.[1] ?? '')) : r.rule ? h('p', {}, r.rule, ' ', h('span', { class: 'sub' }, `Trades: ${r.universe}. Source: `, link ? h('a', { href: r.source, target: '_blank', rel: 'noopener noreferrer' }, new URL(r.source).hostname.replace('www.', '')) : r.source, '.')) : '',
     h('p', {}, badge(r)),
-    h('dl', { class: 'facts' }, fact('Capital in', usd(r.capital)), fact('Profit', usd(r.profit)), fact('Final value', usd(r.final)), fact('Holding SPY', usd(r.spy)),
+    h('dl', { class: 'facts' }, fact('You put in', usd(r.put)), fact('Profit', usd(r.profit)), fact('Final value', usd(r.final)), fact('Holding SPY', usd(r.spy)),
       r.noNews != null && fact('Same without news', usd(r.noNews)), r.sameStocks != null && fact('Holding its stocks', usd(r.sameStocks)), fact('Trades', num(r.trades)),
       fact('Win rate', r.win == null ? 'n/a' : `${Math.round(r.win)}%`), r.yearly != null && fact('Per year', pct(r.yearly, 1)), fact('Worst drop', pct(r.drop, 0)), r.swing != null && fact('Yearly swing', `${r.swing.toFixed(0)}%`), fact('Return for risk', r.sharpe.toFixed(2).replace('-', '−')),
       r.t != null && fact(r.kind === 'mix' ? 'Gain from news, t-stat' : 'Edge score, t-stat', r.t.toFixed(1))),
-    h('p', { class: 'sub' }, `${longDay(fromIso(r.from))} to ${longDay(fromIso(r.to))}, after trading costs.${r.leverage ? ' This one uses leverage, so losses are magnified too.' : ''} Yearly swing is how much the value moves around in a typical year. Return for risk is the Sharpe ratio, and higher is better. A t-stat under about 3 could be luck, given how many we tried.`), chart, more);
-  if (r.periods) chart.replaceWith(h('div', {}, h('h3', {}, 'Did it hold up in each period?'), h('table', { class: 'data' },
+    h('p', { class: 'sub' }, `${longDay(fromIso(r.from))} to ${longDay(fromIso(r.to))}, ${money.month && !early ? `${usd(money.start)} at the start plus ${usd(money.month)} a month, ` : ''}after trading costs.${tooSmall(r) ? ` It needs whole contracts, so an account under about ${about1(r.need)} could not have copied it.` : ''}${r.leverage ? ' This one uses leverage, so losses are magnified too.' : ''} Yearly swing is how much the value moves around in a typical year. Return for risk is the Sharpe ratio, and higher is better. A t-stat under about 3 could be luck, given how many we tried.`), chart, more);
+  if (r.periods) chart.replaceWith(h('div', {}, h('h3', {}, 'Did it hold up in each period?'), h('p', { class: 'sub' }, `Profit on ${usd(r.capital)} put in once.`), h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, ['Period', 'Profit with news', 'Without news', 'Holding SPY'].map(x => h('th', {}, x)))),
     h('tbody', {}, r.periods.map(p => h('tr', {}, h('td', {}, p.label), h('td', { class: 'profit' }, usd(p.profit)), h('td', {}, usd(p.noNews)), h('td', {}, usd(p.spy))))))));
   box.dataset.key = key; if (!box.open) box.showModal(); box.scrollTop = 0;
@@ -246,20 +294,20 @@ async function openDetail(r) {
   try {
     const d = await get('strategy', key);
     if (box.dataset.key !== key || !box.open) return;
-    if (!r.periods && d.curve.length) {
-      const pts = d.curve.map(([x, v, spy]) => [fromIso(x), v, spy]), years = [];
+    if (!r.periods && d.curve.length && r.put != null) {
+      const pts = d.curve.map(([x, v, spy, dep, spyDep]) => [fromIso(x), money.start * v / r.capital + money.month * (dep ?? 0), spy == null ? null : money.start * spy / r.capital + money.month * (spyDep ?? 0)]), years = [];
       for (let y = +r.from.slice(0, 4) + 1; y <= +r.to.slice(0, 4); y++) years.push(Date.UTC(y, 0, 1) / 1000);
       const both = [{ name: r.name, color: 'var(--s1)', points: pts.map(p => [p[0], p[1]]) }];
       if (pts.some(p => p[2] != null)) both.push({ name: 'Holding SPY', color: 'var(--ink)', points: pts.map(p => [p[0], p[2]]) });
       const plot = h('div', { class: 'chart' });
-      chart.replaceChildren(h('h3', {}, `Value of ${usd(r.capital)}`), h('div', { class: 'legend' }, both.map(b => h('span', {}, h('i', { class: 'key', vars: { '--c': b.color } }), b.name))), plot);
+      chart.replaceChildren(h('h3', {}, money.month ? 'Account value' : `Value of ${usd(money.start)}`), h('div', { class: 'legend' }, both.map(b => h('span', {}, h('i', { class: 'key', vars: { '--c': b.color } }), b.name))), plot);
       lineChart(plot, both, { height: 240, xTicks: years, label: 'Account value over time against holding SPY. Use the arrow keys to read values.',
-        fmtX: (t, full) => full ? longDay(t) : new Date(t * 1000).getUTCFullYear(), fmtY: v => `$${Math.round(v / 100) / 10}K`, fmtTip: v => usd(v) });
+        fmtX: (t, full) => full ? longDay(t) : new Date(t * 1000).getUTCFullYear(), fmtY: short, fmtTip: v => usd(v) });
     }
     const p = d.position, t = d.trades;
     more.replaceChildren(
       r.kind === 'deriv' ? '' : h('p', {}, h('b', {}, 'Holding now: '), p ? `${words(p.weights)}, since ${longDay(p.since)}.` : r.kind === 'mix' ? 'not worked out live for news mixes.' : d.lastHeld.length ? `not worked out live. On ${r.to} the backtest held ${d.lastHeld.join(', ')}.` : `not worked out live. The backtest held nothing on ${r.to}.`),
-      !t.total ? '' : h('h3', { style: 'margin:18px 0 4px' }, t.total > t.rows.length ? `Newest ${t.rows.length} of ${num(t.total)} trades` : `${num(t.total)} ${t.total === 1 ? 'trade' : 'trades'}`),
+      !t.total ? '' : h('h3', { style: 'margin:18px 0 4px' }, t.total > t.rows.length ? `Newest ${t.rows.length} of ${num(t.total)} trades` : `${num(t.total)} ${t.total === 1 ? 'trade' : 'trades'}`), !t.total ? '' : h('p', { class: 'sub' }, `As tested with ${usd(r.capital)} and nothing added.`),
       !t.total ? '' : h('div', { class: 'scroll' }, h('table', { class: 'data' }, h('thead', {}, h('tr', {}, r.kind === 'deriv' ? ['Market', 'Opened', 'Closed', 'Capital in', 'Profit', 'Return'].map(x => h('th', { scope: 'col' }, x)) : ['Ticker', 'Bought', 'Sold', 'Capital in', 'Profit', 'Return'].map(x => h('th', { scope: 'col' }, x)))),
         h('tbody', {}, t.rows.map(x => h('tr', {}, h('td', {}, x.ticker, x.direction && h('small', {}, x.direction === 'short' ? 'Bet on a fall' : 'Bet on a rise')), h('td', {}, x.entry_date), h('td', {}, x.status === 'closed' ? x.exit_date : 'still open'), h('td', {}, usd(x.capital_in)),
           h('td', { class: 'profit' }, usd(x.profit)), h('td', {}, pct(x.return_pct, 1))))))));
@@ -420,6 +468,6 @@ function page() {
 }
 addEventListener('hashchange', page);
 $('detail').addEventListener('click', e => { if (e.target === $('detail')) $('detail').close(); });
-page(); lens(document.querySelector('.side'));
+page(); setupAmounts(); lens(document.querySelector('.side'));
 pollLive(); pollNews(); pollStrategies(); pollPaper(); pollHistory();
 setInterval(drawStatus, 5000);

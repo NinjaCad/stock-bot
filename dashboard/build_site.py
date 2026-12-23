@@ -58,6 +58,7 @@ def main(out):
     if error:
         print("::warning::Holdings could not be updated")
     restore()
+    feeds.quotes(tuple(t for t, _ in snapshot.INDEXES))
     found = snapshot.strategies()
     save(out / "data/strategies.json", found)
     save(out / "data/live.json", snapshot.live(found, error))
