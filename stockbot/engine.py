@@ -5,7 +5,7 @@ A strategy hands over two tables of target weights (fraction of the account per 
   at_close - traded at that day's close. Only for rules known in advance from the calendar.
 A blank (NaN) cell means "leave this holding alone".
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -22,6 +22,8 @@ class Result:
     orders: int
     costs: float
     exposure: float
+    fills: list = field(default_factory=list)  # (day number, ticker, units, price, fee), for the tax estimate
+    interest: np.ndarray = None                # interest earned each day, for the tax estimate
 
 
 def _starting_weights(at_open, at_close, start):
@@ -48,7 +50,7 @@ def run(market, at_open, at_close=None, start=None, end=None, capital=config.CAP
     shares, cash = np.zeros(len(tickers)), float(capital)
     live, closed = {}, []
     stats = {"orders": 0, "costs": 0.0}
-    equity, invested = [], []
+    equity, invested, fills, interest = [], [], [], np.zeros(i1 - i0)
 
     def trade(i, price, target):
         nonlocal cash
@@ -75,6 +77,7 @@ def run(market, at_open, at_close=None, start=None, end=None, capital=config.CAP
                                     "entry_price": price[j], "exit_price": None, "net": 0.0, "peak": 0.0})
             t["net"] += amount + fee
             t["peak"] = max(t["peak"], t["net"])
+            fills.append((i - i0, tickers[j], -shares[j] if exits[j] else amount / price[j], price[j], fee))
             shares[j] = 0.0 if exits[j] else shares[j] + amount / price[j]
             if exits[j]:
                 t["exit_date"], t["exit_price"] = dates[i], price[j]
@@ -83,7 +86,8 @@ def run(market, at_open, at_close=None, start=None, end=None, capital=config.CAP
     for i in range(i0, i1):
         if i > i0:
             yearly = rate[i - 1] + (config.BORROW_SPREAD if cash < 0 else 0)
-            cash *= 1 + yearly * days[i] / 365
+            interest[i - i0] = cash * yearly * days[i] / 365
+            cash += interest[i - i0]
         target = t_open[i]
         if i == i0:
             target = np.where(np.isnan(target), first, target)
@@ -104,4 +108,4 @@ def run(market, at_open, at_close=None, start=None, end=None, capital=config.CAP
                                          "peak", "profit", "status"]).rename(columns={"peak": "capital_in"})
     trades["return_pct"] = 100 * trades["profit"] / trades["capital_in"]
     return Result(pd.Series(equity, index=dates[i0:i1]), trades.sort_values("entry_date", kind="stable"),
-                  stats["orders"], stats["costs"], float(np.mean(invested)))
+                  stats["orders"], stats["costs"], float(np.mean(invested)), fills, interest)

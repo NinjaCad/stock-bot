@@ -77,6 +77,22 @@ def sp500_prices(refresh=False, since="2000-01-01"):
     return _cached("sp500_prices.pkl", make, refresh)
 
 
+def sp500_payouts(tickers, refresh=False):
+    """Each dividend as a share of the previous close, for the tax estimate."""
+    def one(t):
+        try:
+            d = _download(t).loc["1998":]
+            return t, (d["dividend"] / d["close"].shift()).where(d["dividend"] > 0).dropna()
+        except (requests.RequestException, KeyError, TypeError, IndexError, ValueError):
+            return t, None
+
+    def make():
+        with ThreadPoolExecutor(8) as pool:
+            got = {t: d for t, d in pool.map(one, tickers) if d is not None}
+        return pd.concat(got, axis=1, sort=True)
+    return _cached("sp500_payouts.pkl", make, refresh)
+
+
 def membership_table(dates, tickers):
     """True where a ticker was in the index on that date."""
     m = members()

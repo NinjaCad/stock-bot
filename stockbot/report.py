@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import academic, borrow, combos, config, derivatives, engine
+from . import academic, borrow, combos, config, derivatives, engine, luck as chance, taxes
 from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -211,7 +211,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     solid = robustness(markets, set(now.index[now.verdict == WORKED]), end, capital, cost, begin)
     levels = [0, 5, 10, 20]
     gaps = pd.DataFrame({c: evaluate(markets, start, end, capital, c)[0].vs_spy for c in levels})
-    mixed, mixed_trades = combos.evaluate(markets, capital, cost, end)
+    mixed, mixed_trades, mixed_runs = combos.evaluate(markets, capital, cost, end)
     (OUT / "trades_with_news").mkdir(parents=True, exist_ok=True)
     mixed.round(2).to_csv(OUT / "with_news.csv")
     for k, t in mixed_trades.items():
@@ -227,6 +227,15 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     loans, luck, loan_facts, _ = borrow.evaluate(funds, end)
     loans.drop(columns="asked").round(2).to_csv(OUT / "borrowing.csv", index=False)
     luck.round(2).to_csv(OUT / "borrowing_every_start.csv")
+    taxes.add_stock_payouts(markets["sp500"], funds, refresh)
+    taxed = taxes.table(markets, runs, mixed_runs, deriv, deriv_curves, deriv_extra, cost, capital)
+    taxed.round(2).to_csv(OUT / "after_tax.csv")
+    curves = {k: r.equity for k, r in {**runs, **mixed_runs}.items()} | deriv_curves
+    pd.DataFrame({k: r.equity for k, r in mixed_runs.items()}).round(2).to_csv(OUT / "with_news_daily.csv", index_label="date")
+    market = hold(funds, begin, end, capital, cost).equity
+    odds = chance.score(chance.leads(curves, market))
+    odds["beta"] = chance.beta(curves, market)
+    odds.round(3).rename_axis("key").to_csv(OUT / "luck.csv")
     broad = academic.table(refresh, capital, cost)
     have = coverage(markets["sp500"])
 
@@ -281,6 +290,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            *derivatives.section(deriv, deriv_extra, capital),
            *derivatives.other_section(deriv),
            *borrow.section(loans, luck, loan_facts),
+           *taxes.section(taxed, odds, {**now.strategy, **{k: f"{r.strategy} + news ({r.news_rule})" for k, r in mixed.iterrows()}, **deriv.strategy}, capital),
            "## Could the winners be luck?", "",
            table(won, ["Strategy", "Edge t-stat", "Earlier period", "Average invested"],
                  lambda k, r: [r.strategy, f"{r.edge_t:.1f}", r.early_verdict if isinstance(r.early_verdict, str) else "not tested", pct(r.avg_invested_pct)])
@@ -317,8 +327,8 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            "- **Missing dead companies.** Yahoo drops most delisted stocks. Share of the real S&P 500 we have prices for: "
            + ", ".join(f"{y}: {v:.0f}%" for y, v in have.items()) + ". The missing ones skew towards companies that failed or were bought, so S&P 500 stock results are flattered, most of all in the early years. "
            "The table of every US stock does not have this problem.",
-           f"- {money(capital)} starting cash, no deposits, fractional shares, profits reinvested.",
-           f"- {cost:g} basis points per side for spread and slippage, no commission. Taxes are ignored, which flatters frequent traders.",
+           f"- {money(capital)} starting cash, no deposits except in the after-tax section, fractional shares, profits reinvested.",
+           f"- {cost:g} basis points per side for spread and slippage, no commission. Taxes are left out except in [the after-tax section](#after-tax-with-monthly-deposits-and-luck).",
            "- Signals use the closing price and trade at the next open. Calendar rules trade at the close.",
            f"- Idle cash earns the 3-month T-bill rate. Borrowing costs T-bills plus {config.BORROW_SPREAD:.0%}.",
            "- Prices are Yahoo Finance daily bars, adjusted for dividends and splits. They have not been checked against a second source.",

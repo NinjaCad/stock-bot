@@ -82,7 +82,7 @@ def mixes():
 def evaluate(markets, capital, cost, end=None):
     from .report import edge_t, hold, metrics, play
     windows = {"full": (CHOOSE[0], end), "choose": CHOOSE, "check": (CHECK[0], end)}
-    rows, trades = [], {}
+    rows, trades, runs = [], {}, {}
     for key, s, words, build in mixes():
         m = markets[s.market]
         sig = build(m).shift(1)
@@ -101,8 +101,8 @@ def evaluate(markets, capital, cost, end=None):
                 x, p = metrics(r, m.rate, capital), metrics(plain, m.rate, capital)
                 row |= {"trades": x["trades"], "max_drawdown_pct": x["max_drawdown_pct"], "sharpe": x["sharpe"],
                         "no_news_max_drawdown_pct": p["max_drawdown_pct"], "no_news_sharpe": p["sharpe"]}
-                trades[key] = r.trades
+                trades[key], runs[key] = r.trades, r
         rows.append(row)
     d = pd.DataFrame(rows).set_index("key")
     d["chosen"] = d.groupby("base")["choose_profit"].transform("max") == d["choose_profit"]
-    return d, trades
+    return d, trades, runs

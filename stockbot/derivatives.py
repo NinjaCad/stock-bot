@@ -56,6 +56,7 @@ OTHER_FUNDS = {
     "PSQ": ("Bets against the market", "Inverse Nasdaq fund (PSQ)", "Real fund: aims to move 1% up on a day the Nasdaq-100 falls 1%."),
     "SQQQ": ("Bets against the market", "3x inverse Nasdaq fund (SQQQ)", "Real fund: aims to move 3% up on a day the Nasdaq-100 falls 1%."),
 }
+OPTION_FUNDS = ("xyld", "qyld", "jepi", "tail")
 # fund used for returns: (futures price on Yahoo, dollars per point of the smallest contract, name, rolls a year)
 FUTURES = {
     "SPY": ("ES=F", 5, "Micro S&P 500", 4), "QQQ": ("NQ=F", 2, "Micro Nasdaq-100", 4), "IWM": ("RTY=F", 5, "Micro Russell 2000", 4),
@@ -374,7 +375,8 @@ def evaluate(base, capital=config.CAPITAL, cost=config.COST_BPS, end=None, refre
     extra = {"sizes": pd.DataFrame(sizes), "one": pd.DataFrame(one), "contracts": now, "spy": base.close["SPY"].iloc[-1],
              "vix": table.iloc[-1].dropna().iloc[0], "spy_level_date": base.dates[-1].date()}
     for row in rows:
-        row["group"] = OTHER_FUNDS.get(row["key"].upper(), ("Futures and options",))[0]
+        k = row["key"]
+        row["group"] = "fund" if k.upper() in OTHER_FUNDS else "options" if row["kind"] == "options index" or k in OPTION_FUNDS else "futures"
     return pd.DataFrame(rows).set_index("key"), logs, curves, extra
 
 
@@ -382,8 +384,8 @@ def section(d, x, capital):
     """The futures and options part of RESULTS.md."""
     from .report import money, table
     pct = lambda v: "n/a" if pd.isna(v) else f"{v:.0f}%"
-    d = d[d.group == "Futures and options"].sort_values("profit", ascending=False)
-    opt, fut = d[d.kind.isin(["options index"]) | d.index.isin(["xyld", "qyld", "jepi", "tail"])], d[d.kind.isin(["modelled futures", "real futures prices"]) | d.index.isin(["dbmf", "svxy"])]
+    d = d[d.group != "fund"].sort_values("profit", ascending=False)
+    opt, fut = d[d.group == "options"], d[d.group == "futures"]
     head = ["Strategy", "Data", "From", "Capital in", "Profit", "SPY profit", "Worst drop", "SPY worst drop", "Sharpe", "SPY Sharpe", "Trades"]
 
     def row(k, r):
@@ -430,13 +432,14 @@ def other_section(d):
     """Convertibles, preferred stock, IPOs and inverse funds, for RESULTS.md."""
     from .report import money, table
     pct = lambda v: "n/a" if pd.isna(v) else f"{v:.0f}%"
-    d = d[d.group != "Futures and options"]
+    d = d[d.group == "fund"]
+    of = d.index.map(lambda k: OTHER_FUNDS[k.upper()][0])
     won = d[d.verdict == "Worked"]
     out = ["## Convertibles, preferred stock, IPOs and inverse funds", "",
            f"**{len(won)} of {len(d)} beat holding SPY over the same dates{': ' + ', '.join(won.strategy) if len(won) else ''}.** "
            "These are real funds, so their fees are included. Each is bought once with $10,000 and held, with dividends reinvested.", ""]
     for group in dict.fromkeys(v[0] for v in OTHER_FUNDS.values()):
-        out += [f"### {group}", "", table(d[d.group == group], ["Fund", "Bought", "Profit", "SPY profit", "Worst drop", "SPY worst drop", "Sharpe", "SPY Sharpe", "Result"],
+        out += [f"### {group}", "", table(d[of == group], ["Fund", "Bought", "Profit", "SPY profit", "Worst drop", "SPY worst drop", "Sharpe", "SPY Sharpe", "Result"],
                 lambda k, r: [r.strategy, str(r.start), f"**{money(r.profit)}**", money(r.spy_profit), pct(r.max_drawdown_pct), pct(r.spy_max_drawdown_pct),
                               f"{r.sharpe:.2f}", f"{r.spy_sharpe:.2f}", r.verdict]), ""]
     old = d.dropna(subset=["early_profit"])

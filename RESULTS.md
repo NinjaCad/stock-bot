@@ -415,6 +415,36 @@ One test for each starting month since 2000 (264 starts). They overlap, so treat
 - For call plans, the account is checked once a month at expiry, so their real worst drops were deeper than shown.
 - Taxes are not included. Monthly options are normally taxed every year.
 
+## After tax, with monthly deposits, and luck
+
+**13 of 102 tests ended ahead of SPY before tax, and 9 of the 96 we could tax ended ahead after tax.** Allowing for all 102 tests, none pass the usual 5% bar for ruling out luck.
+
+These are ending values, not profits. The $100 a month columns are the deposits alone, 119 of them for a test that starts in January 2017. Holding SPY from then ends with $37,799 from $10,000, or $33,339 after tax. The deposits end as $24,906, or $22,868 after tax. The tests that beat SPY before tax:
+
+| Test | From | $10,000 once | After tax | SPY after tax | $100 a month | After tax | SPY after tax | Chance of luck, alone | Chance of luck, all tests | Moves with SPY |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| S&P futures at 2x | 2017 | $77,774 | **$55,715** | $33,339 | $38,516 | **$31,065** | $22,868 | 0% | 36% | 2.0x |
+| S&P futures at 2x above the 200-day | 2017 | $49,548 | **$37,967** | $33,339 | $29,419 | **$24,867** | $22,868 | 17% | 99% | 1.2x |
+| Dow stock momentum + news (news mood is worse than its 1-year average, otherwise SPY) | 2017 | $47,734 | **$35,404** | $33,339 | $28,482 | **$23,745** | $22,868 | 16% | 97% | 0.9x |
+| 2x leverage above 200-day + news (papers mention policy worries less than usual, otherwise SPY) | 2017 | $45,953 | **$35,338** | $33,339 | $28,859 | **$24,353** | $22,868 | 21% | 99% | 1.3x |
+| S&P 500 momentum + news (news mood is worse than its 1-year average, otherwise SPY) | 2017 | $47,133 | **$34,985** | $33,339 | $30,263 | **$24,928** | $22,868 | 14% | 96% | 1.0x |
+| Volatility managed + news (news mood is better than its 1-year average, otherwise SPY) | 2017 | $45,226 | **$34,442** | $33,339 | $27,031 | **$23,044** | $22,868 | 3% | 76% | 1.1x |
+| Dow stock momentum | 2017 | $42,334 | **$34,102** | $33,339 | $27,039 | **$23,695** | $22,868 | 33% | 100% | 0.8x |
+| Volatility managed | 2017 | $41,532 | **$34,006** | $33,339 | $26,177 | **$23,193** | $22,868 | 34% | 100% | 1.0x |
+| 2x leverage above 200-day | 2017 | $40,836 | **$33,839** | $33,339 | $24,908 | **$22,230** | $22,868 | 30% | 100% | 1.2x |
+| Volatility managed + news (papers mention policy worries less than usual, otherwise SPY) | 2017 | $42,110 | **$32,326** | $33,339 | $26,089 | **$22,352** | $22,868 | 16% | 97% | 1.1x |
+| Sector momentum + news (news mood is worse than its 1-year average, otherwise SPY) | 2017 | $42,258 | **$32,049** | $33,339 | $27,332 | **$22,928** | $22,868 | 31% | 100% | 0.9x |
+| Sector momentum | 2017 | $39,633 | **$31,827** | $33,339 | $27,364 | **$23,628** | $22,868 | 39% | 100% | 0.8x |
+| Dow stock momentum + news (news mood is worse than its 1-year average, otherwise cash) | 2017 | $38,075 | **$29,058** | $33,339 | $26,365 | **$22,185** | $22,868 | 54% | 100% | 0.4x |
+
+- **Tax rates are a guess:** 22% on interest, bond payouts and gains held a year or less, and 15% on longer gains and most stock dividends. That fits a single person with about $50,400 to $105,700 of taxable income in 2026. State tax is not included. Everything is sold and taxed on the last day. Change the rates in `stockbot/config.py`.
+- Futures and pure option tests use the 60% long-term, 40% short-term rule for index contracts. Tests that mix stock and options are not estimated.
+- Losses only cancel gains. The yearly $3,000 deduction against wages, wash sales and tax-deductible interest are left out. This keeps results in proportion, so you can scale them to any amount.
+- A retirement account such as an IRA would not pay these taxes each year.
+- **Chance of luck** is how often a strategy with no real edge would look this good. We remove each strategy's average monthly lead over SPY, shuffle history in blocks of about six months 10,000 times, and count. "All tests" asks how often the best of all 102 would look this good. This is White's Reality Check. The borrowing plans and the ready-made portfolios of every US stock are not counted, so the true chance is a little higher.
+- **Moves with SPY** above 1x means the lead came with extra market risk, which the luck score does not penalise.
+- Every test, including the news mixes, is in `results/after_tax.csv` and `results/luck.csv`.
+
 ## Could the winners be luck?
 
 | Strategy | Edge t-stat | Earlier period | Average invested |
@@ -586,8 +616,8 @@ Cost is per side, in basis points (5 = 0.05%).
 ## Assumptions and weak spots
 
 - **Missing dead companies.** Yahoo drops most delisted stocks. Share of the real S&P 500 we have prices for: 2001: 42%, 2005: 47%, 2009: 58%, 2013: 66%, 2017: 76%, 2021: 88%, 2025: 96%. The missing ones skew towards companies that failed or were bought, so S&P 500 stock results are flattered, most of all in the early years. The table of every US stock does not have this problem.
-- $10,000 starting cash, no deposits, fractional shares, profits reinvested.
-- 5 basis points per side for spread and slippage, no commission. Taxes are ignored, which flatters frequent traders.
+- $10,000 starting cash, no deposits except in the after-tax section, fractional shares, profits reinvested.
+- 5 basis points per side for spread and slippage, no commission. Taxes are left out except in [the after-tax section](#after-tax-with-monthly-deposits-and-luck).
 - Signals use the closing price and trade at the next open. Calendar rules trade at the close.
 - Idle cash earns the 3-month T-bill rate. Borrowing costs T-bills plus 1%.
 - Prices are Yahoo Finance daily bars, adjusted for dividends and splits. They have not been checked against a second source.

@@ -37,6 +37,9 @@ Tickers and other defaults are in `stockbot/config.py`.
 - `with_news.csv` and `trades_with_news/`: the best strategies acting only when the news agrees
 - `futures_options.csv` and `trades_futures/`: futures and options tests, plus convertible bond, preferred stock, IPO and inverse funds (see the `group` column)
 - `borrowing.csv` and `borrowing_every_start.csv`: margin loans, 2x and 3x funds and call options, compared with SPY
+- `after_tax.csv`: ending value of every test before and after tax, for a lump sum and for monthly deposits
+- `luck.csv`: chance that each result is luck, alone and after counting every test
+- `with_news_daily.csv`: daily account values of the news mixes
 - `all_us_stocks.csv`: broader check on every US stock back to 2000
 - `daily_account_values.csv`: account value each day
 
