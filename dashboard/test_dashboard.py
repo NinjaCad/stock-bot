@@ -1,12 +1,15 @@
 """python3 -m unittest discover dashboard      (no internet needed)"""
 from datetime import datetime
+import sys
 import unittest
 
+import numpy as np
 import pandas as pd
 
+import paper
 import results
-import serve
 import signals
+import snapshot
 
 
 class Results(unittest.TestCase):
@@ -31,9 +34,6 @@ class Results(unittest.TestCase):
             for bad in ('href="/', 'src="/', "from '/", "'/api", "`/api"):
                 self.assertNotIn(bad, text, name)
 
-    def test_unknown_key_cannot_reach_other_files(self):
-        self.assertIsNone(serve.detail("../../README"))
-
 
 class Signals(unittest.TestCase):
     def test_market_calendar(self):
@@ -52,8 +52,58 @@ class Signals(unittest.TestCase):
 
     def test_day_line_weights_each_holding(self):
         q = {"A": {"before": 100, "points": [[1, 110]]}, "B": {"before": 50, "points": [[1, 50], [2, 45]]}}
-        self.assertEqual(serve.day_line({"A": .5, "B": .5}, q, [1, 2]), [[1, 5.0], [2, 0.0]])
-        self.assertIsNone(serve.day_line({"C": 1.0}, q, [1]))   # never guess a missing price
+        self.assertEqual(snapshot.day_line({"A": .5, "B": .5}, q, [1, 2]), [[1, 5.0], [2, 0.0]])
+        self.assertIsNone(snapshot.day_line({"C": 1.0}, q, [1]))   # never guess a missing price
+
+
+class Paper(unittest.TestCase):
+    COST, SPREAD, MIN = .0005, .01, .001
+
+    def setUp(self):
+        sys.path.insert(0, str(results.ROOT))
+        from stockbot.data import Market
+        rng, days = np.random.default_rng(1), pd.date_range("2027-01-04", periods=60, freq=signals.SESSION)
+        close = pd.DataFrame(100 * np.exp(rng.normal(0, .02, (60, 3)).cumsum(0)), days, ["SPY", "A", "B"])
+        open_ = close.shift(1).fillna(100) * np.exp(rng.normal(0, .01, (60, 3)))
+        self.m = Market.from_tables(open_, close, close, close, pd.Series(.04, days))
+        sig = pd.DataFrame(np.nan, days, ["SPY", "A", "B"])
+        for i, w in ((0, (0, .5, .5)), (9, (1.5, 0, 0)), (20, (0, 0, 0)), (31, (.2, .3, .5)), (44, (.2, .3, .5))):
+            sig.iloc[i] = w
+        self.sig = sig
+
+    def record(self, days, late=(), upto=None):
+        lines = []
+        for i in days:
+            day = self.m.dates[i]
+            now = signals.at(day, 18) if i not in late else signals.at(self.m.dates[i + 1], 11)
+            line = paper.next_line(lines, self.m.until(i + 1) if upto is None else self.m, day, {"X": lambda m: self.sig.loc[:m.dates[-1]], "SPY": None},
+                                   now, self.COST, self.SPREAD, self.MIN)
+            lines.append(line)
+        return lines
+
+    def test_day_by_day_record_matches_the_backtester(self):
+        from stockbot import engine
+        lines = self.record(range(60))
+        r = engine.run(self.m, self.sig.shift(1), None, self.m.dates[1], None, paper.CAPITAL, 5.0)
+        mine = [x["accounts"]["X"]["value"] for x in lines[1:]]
+        idle = paper.CAPITAL * .04 / 365   # the record earns one night of interest before the first trade
+        np.testing.assert_allclose(mine, r.equity, rtol=2 * idle / paper.CAPITAL)
+        self.assertAlmostEqual(sum(len(x["accounts"]["X"]["filled"]) for x in lines), r.orders)
+
+    def test_a_late_order_waits_for_the_next_open(self):
+        lines = self.record(range(3), late=(0,))
+        self.assertEqual(lines[1]["accounts"]["X"]["filled"], [])
+        self.assertEqual({f["session"] for f in lines[2]["accounts"]["X"]["filled"]}, {str(self.m.dates[2].date())})
+
+    def test_missed_days_fill_no_new_orders(self):
+        lines = self.record([0, 1, 15])   # the order decided on day 9 was never saved
+        x = lines[-1]["accounts"]["X"]
+        self.assertEqual((x["filled"], set(x["hold"])), ([], {"A", "B"}))
+        self.assertEqual(x["order"]["weights"]["SPY"], 1.5)
+
+    def test_a_recorded_day_is_never_written_again(self):
+        lines = self.record([0, 1])
+        self.assertIsNone(paper.next_line(lines, self.m.until(2), self.m.dates[1], {"X": None, "SPY": None}, 9e9, self.COST, self.SPREAD, self.MIN))
 
 
 if __name__ == "__main__":

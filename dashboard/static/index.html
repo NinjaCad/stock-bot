@@ -22,6 +22,7 @@
   <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-7 4 4 8-9"/></svg>Stock Bot</p>
   <a href="#live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</a>
   <a href="#strategies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Strategies</a>
+  <a href="#paper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-3.5-2-3.5 2-3.5-2L5 20zM9 9h6M9 13h4"/></svg>Paper trading</a>
   <p class="foot">Watching only. No broker is connected and no trades are placed. Not financial advice.</p>
 </nav>
 <main>
@@ -48,6 +49,16 @@
     <article class="glass card" id="broadcard"><h2>Wider check: every US stock since 2000</h2>
       <p class="sub">Ready-made academic portfolios that include companies that went bust. Profit on $10,000. These have no trade lists.</p>
       <div class="scroll" id="broad" tabindex="0" role="region" aria-label="Wider check"></div></article>
+  </section>
+  <section id="paper" hidden>
+    <header><h1>Paper trading</h1><p class="status" id="paperstatus">Loading the record</p></header>
+    <div id="papertiles" class="tiles"></div>
+    <p class="note" id="papernote"></p>
+    <article class="glass card" id="papercard"><h2>Pretend account values</h2><p class="sub">At each market close, after trading costs</p>
+      <div id="paperlegend" class="legend"></div><div id="paperchart" class="chart"></div></article>
+    <article class="glass card"><h2>Accounts</h2><div class="scroll" id="paperaccounts" tabindex="0" role="region" aria-label="Paper accounts"></div></article>
+    <article class="glass card" id="papertradescard"><h2>Pretend trades</h2><div class="scroll" id="papertrades" tabindex="0" role="region" aria-label="Pretend trades"></div></article>
+    <p class="fine">Each day's record is saved to <a href="https://github.com/NinjaCad/stock-bot/commits/paper-trading">its own branch on GitHub</a>, where you can check that old days never change. Orders are saved before the market opens and filled at that day's opening price.</p>
   </section>
 </main>
 <dialog id="detail" class="glass" aria-labelledby="dname"></dialog>

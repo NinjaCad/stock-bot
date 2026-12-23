@@ -13,10 +13,9 @@ const day = t => new Date(t * 1000).toLocaleDateString([], { weekday: 'short', m
 const longDay = t => new Date(t * 1000).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 const fromIso = d => Date.parse(d + 'T12:00:00Z') / 1000;
 const move = (v, d = 2) => (v = +v.toFixed(d), h('span', { class: `move ${v > 0 ? 'up' : v < 0 ? 'down' : ''}` }, `${v > 0 ? '▲ ' : v < 0 ? '▼ ' : ''}${pct(v, d)}`));
-// On GitHub Pages there is no server: the same answers are files, rewritten on a schedule by build_site.py.
-const WEB = 'web' in document.documentElement.dataset;
+// There is no server: these are files that build_site.py rewrites on a schedule.
 const get = async (name, key) => {
-  const r = await fetch(WEB ? `data/${name}${key ? `/${encodeURIComponent(key)}` : ''}.json` : `api/${name}${key ? `?key=${encodeURIComponent(key)}` : ''}`, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json();
+  const r = await fetch(`data/${name}${key ? `/${encodeURIComponent(key)}` : ''}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json();
 };
 const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
 
@@ -35,16 +34,15 @@ function ago(sec) {
   if (sec < 5400) return `${Math.round(sec / 60)} minutes ago`;
   return sec < 172800 ? `${Math.round(sec / 3600)} hours ago` : `${Math.round(sec / 86400)} days ago`;
 }
-let clockSkew = 0;
 function drawStatus() {
   const el = $('status');
   if (!live) return;
-  const now = Date.now() / 1000 - clockSkew, q = live.quotes, x = live.session;
+  const now = Date.now() / 1000, q = live.quotes, x = live.session;
   if (!x) { el.replaceChildren(h('b', {}, 'Prices are unavailable.'), ' Yahoo Finance did not answer. Trying again.'); return; }
-  const open = WEB ? now >= x.open && now < x.close && now - x.last < 3 * 3600 : live.open, late = WEB && open && now - q.at > 45 * 60;
+  const open = now >= x.open && now < x.close && now - x.last < 3 * 3600, late = open && now - q.at > 45 * 60;
   const state = open ? 'Market open' : 'Market closed';
   const last = `Last SPY trade ${sameDay(x.last, now) ? 'today' : day(x.last)} at ${time(x.last)} ${zone(x.last)}`;
-  el.replaceChildren(h('b', {}, `${state}. `), `${last}. Prices ${WEB ? 'saved' : 'checked'} ${ago(now - q.at)}.`, late ? ' Updates are running late.' : '', q.error ? ' The latest check failed, so these prices are older.' : '');
+  el.replaceChildren(h('b', {}, `${state}. `), `${last}. Prices saved ${ago(now - q.at)}.`, late ? ' Updates are running late.' : '', q.error ? ' The latest check failed, so these prices are older.' : '');
 }
 function words(w) {
   const t = Object.entries(w);
@@ -72,6 +70,9 @@ function leader(l) {
     h('dl', {}, l.since && [h('dt', {}, 'Held since'), h('dd', {}, longDay(l.since))],
       l.weights && [h('dt', {}, 'Next'), h('dd', {}, nextWords(l))],
       h('dt', {}, 'Past test'), h('dd', {}, `${signed(l.profit)} on ${usd(l.capital)}, SPY ${signed(l.spy)}`),
+      l.drop != null && [h('dt', {}, 'Worst drop'), h('dd', {}, `${pct(l.drop, 0)}${all?.spyRisk.drop != null ? `, SPY ${pct(all.spyRisk.drop, 0)}` : ''}`)],
+      l.swing != null && [h('dt', {}, 'Yearly swing'), h('dd', {}, `${l.swing.toFixed(0)}%${all?.spyRisk.swing != null ? `, SPY ${all.spyRisk.swing.toFixed(0)}%` : ''}`)],
+      l.leverage && [h('dt', {}, 'Leverage'), h('dd', { class: 'lev' }, 'Yes, losses grow too')],
       h('dt', {}, 'Edge score'), h('dd', {}, `${l.t.toFixed(1)} (${l.t >= 3 ? 'strong' : 'could be luck'})`)));
 }
 function drawLive() {
@@ -93,15 +94,15 @@ function drawLive() {
     `${n === 1 ? 'This one' : `These ${n}`} made more than holding SPY in the past test. ${best < 3 ? 'None is proven: we tried ' + live.tested + ' rules and mixes, and the gains are small enough to be luck.' : 'That is past data and may not repeat.'}`;
   $('leaders').replaceChildren(...live.leaders.map(leader));
   const g = live.signals;
-  $('source').textContent = (WEB ? 'This web copy is saved by GitHub about every 15 minutes in market hours and about once an hour otherwise. GitHub sometimes runs late, so check the time at the top. ' : '') +
+  $('source').textContent = ('This page is saved by GitHub about every 15 minutes in market hours and about once an hour otherwise. GitHub sometimes runs late, so check the time at the top. ') +
     `Prices come from Yahoo Finance's free feed. US prices are often close to real time, but some can be 15 minutes late or more. ` +
-    (g.asOf ? `Holdings use closing prices through ${longDay(fromIso(g.asOf))}, and are worked out again after each close. Percentages are what each rule bought at its last trade, so they ignore drift since then.` : 'Holdings are still being worked out. The first run takes about a minute.') +
+    (g.asOf ? `Holdings use closing prices through ${longDay(fromIso(g.asOf))}, and are worked out again after each close. Percentages are what each rule bought at its last trade, so they ignore drift since then.` : 'Holdings are not available yet.') +
     (g.asOf && g.asOf < g.expected ? ` A newer close (${g.expected}) is not in yet.` : '') + (g.error ? ` ${g.error}, so holdings may be out of date.` : '');
 }
 async function pollLive() {
-  try { live = await get('live'); clockSkew = WEB ? 0 : Date.now() / 1000 - live.now; drawLive(); }
-  catch (e) { console.error(e); $('status').replaceChildren(h('b', {}, 'Not updating.'), WEB ? ' The page could not load its data. Trying again.' : ' The dashboard program on this computer is not answering. Start it again to continue.'); }
-  setTimeout(pollLive, WEB ? 120000 : !live || live.open || !live.signals.asOf ? 30000 : 120000);
+  try { live = await get('live'); drawLive(); }
+  catch (e) { console.error(e); $('status').replaceChildren(h('b', {}, 'Not updating.'), ' The page could not load its data. Trying again.'); }
+  setTimeout(pollLive, 120000);
 }
 async function pollNews() {
   try {
@@ -127,15 +128,16 @@ function badge(r) {
 const title = r => r.kind === 'mix' ? `${r.name} + news` : r.name;
 const KIND = { price: 'Price rule', news: 'News rule', mix: 'With news' };
 const COLS = [
-  ['name', 'Strategy', r => h('div', {}, h('button', { class: 'link', type: 'button' }, title(r)), h('small', {}, r.kind === 'mix' ? `Only when ${r.newsRule}` : KIND[r.kind]))],
+  ['name', 'Strategy', r => h('div', {}, h('button', { class: 'link', type: 'button' }, title(r)), h('small', {}, [r.kind === 'mix' ? `Only when ${r.newsRule}` : KIND[r.kind], r.leverage && h('span', { class: 'lev' }, ', uses leverage')]))],
   ['outcome', 'Outcome', badge, 'l'],
   ['capital', 'Capital in', r => usd(r.capital)],
   ['profit', 'Profit', r => h('span', { class: 'profit' }, usd(r.profit))],
   ['gap', 'Versus holding SPY', gapCell],
   ['trades', 'Trades', r => num(r.trades)],
   ['win', 'Win rate', r => r.win == null ? 'n/a' : `${Math.round(r.win)}%`],
-  ['drop', 'Worst drop', r => `${r.drop.toFixed(0).replace('-', '−')}%`],
-  ['from', 'Tested from', r => r.from.slice(0, 4)],
+  ['drop', 'Worst drop', r => pct(r.drop, 0)],
+  ['swing', 'Yearly swing', r => r.swing == null ? 'n/a' : `${r.swing.toFixed(0)}%`],
+  ['sharpe', 'Return for risk', r => r.sharpe.toFixed(2).replace('-', '−')],
 ];
 let span = [0, 1];
 function gapCell(r) {
@@ -158,6 +160,11 @@ function drawFilters() {
     seg('kind', [['all', 'All types'], ['price', 'Price rules'], ['news', 'News rules'], ['mix', 'With news']], 'Type'),
     h('input', { class: 'glass dark-glass', type: 'search', placeholder: 'Find a strategy', 'aria-label': 'Find a strategy', value: view.find, oninput: e => { view.find = e.target.value; drawTable(); } }));
 }
+function benchRow() {
+  const b = all.now.find(r => r.kind !== 'mix' && r.from === all.now.reduce((a, r) => r.from < a ? r.from : a, '9')), k = all.spyRisk;
+  const cells = ['Holding SPY', '', usd(b.capital), usd(b.spy), '', '1', '', pct(k.drop, 0), k.swing == null ? 'n/a' : `${k.swing.toFixed(0)}%`, k.sharpe.toFixed(2)];
+  return h('tr', { class: 'bench' }, cells.map(c => h('td', {}, c)));
+}
 function drawTable() {
   const rows = (view.period === 'now' ? all.now : all.early).map(r => ({ ...r, gap: r.profit - r.spy }));
   span = [Math.min(0, ...rows.map(r => r.gap)), Math.max(0, ...rows.map(r => r.gap))];
@@ -172,12 +179,12 @@ function drawTable() {
   });
   const head = COLS.map(([k, label, , cls]) => h('th', { class: cls, scope: 'col', 'aria-sort': view.sort === k ? (view.down ? 'descending' : 'ascending') : null },
     h('button', { type: 'button', 'data-sort': k, onclick: () => {
-      view.down = view.sort === k ? !view.down : !['name', 'from'].includes(k); view.sort = k; drawTable();
+      view.down = view.sort === k ? !view.down : !['name', 'swing'].includes(k); view.sort = k; drawTable();
       document.querySelector(`[data-sort=${k}]`).focus();
     } }, label + (view.sort === k ? (view.down ? ' ↓' : ' ↑') : ''))));
   const mixEmpty = view.period === 'early' && view.kind === 'mix';
   $('table').replaceChildren(shown.length ? h('table', { class: 'data' }, h('thead', {}, h('tr', {}, head)),
-    h('tbody', {}, shown.map(r => h('tr', { 'data-key': r.key, onclick: () => openDetail(r) }, COLS.map(([, , cell, cls]) => h('td', { class: cls }, cell(r)))))))
+    h('tbody', {}, view.period === 'now' && benchRow(), shown.map(r => h('tr', { 'data-key': r.key, onclick: () => openDetail(r) }, COLS.map(([, , cell, cls]) => h('td', { class: cls }, cell(r)))))))
     : h('p', { class: 'empty' }, mixEmpty ? 'Results before 2017 for news mixes are inside each mix. Choose "2017 to now" and open one.' : 'Nothing matches these filters.'));
 }
 function drawStrategies() {
@@ -214,9 +221,9 @@ async function openDetail(r) {
     h('p', {}, badge(r)),
     h('dl', { class: 'facts' }, fact('Capital in', usd(r.capital)), fact('Profit', usd(r.profit)), fact('Final value', usd(r.final)), fact('Holding SPY', usd(r.spy)),
       r.noNews != null && fact('Same without news', usd(r.noNews)), r.sameStocks != null && fact('Holding its stocks', usd(r.sameStocks)), fact('Trades', num(r.trades)),
-      fact('Win rate', r.win == null ? 'n/a' : `${Math.round(r.win)}%`), r.yearly != null && fact('Per year', pct(r.yearly, 1)), fact('Worst drop', pct(r.drop, 0)),
+      fact('Win rate', r.win == null ? 'n/a' : `${Math.round(r.win)}%`), r.yearly != null && fact('Per year', pct(r.yearly, 1)), fact('Worst drop', pct(r.drop, 0)), r.swing != null && fact('Yearly swing', `${r.swing.toFixed(0)}%`), fact('Return for risk', r.sharpe.toFixed(2).replace('-', '−')),
       fact(r.kind === 'mix' ? 'Gain from news, t-stat' : 'Edge score, t-stat', r.t.toFixed(1))),
-    h('p', { class: 'sub' }, `${longDay(fromIso(r.from))} to ${longDay(fromIso(r.to))}, after trading costs. A t-stat under about 3 could be luck, given how many we tried.`), chart, more);
+    h('p', { class: 'sub' }, `${longDay(fromIso(r.from))} to ${longDay(fromIso(r.to))}, after trading costs.${r.leverage ? ' This one uses leverage, so losses are magnified too.' : ''} Yearly swing is how much the value moves around in a typical year. Return for risk is the Sharpe ratio, and higher is better. A t-stat under about 3 could be luck, given how many we tried.`), chart, more);
   if (r.periods) chart.replaceWith(h('div', {}, h('h3', {}, 'Did it hold up in each period?'), h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, ['Period', 'Profit with news', 'Without news', 'Holding SPY'].map(x => h('th', {}, x)))),
     h('tbody', {}, r.periods.map(p => h('tr', {}, h('td', {}, p.label), h('td', { class: 'profit' }, usd(p.profit)), h('td', {}, usd(p.noNews)), h('td', {}, usd(p.spy))))))));
@@ -245,21 +252,58 @@ async function openDetail(r) {
   } catch (e) { console.error(e); more.replaceChildren(h('p', {}, 'Could not load the trades. Close this and try again.')); }
 }
 async function pollStrategies() {
-  try { const d = await get('strategies'); if (d.version !== all?.version) { all = d; drawStrategies(); } }
+  try { const d = await get('strategies'); if (d.version !== all?.version) { all = d; drawStrategies(); if (live) drawLive(); } }
   catch (e) { console.error(e); if (!all) $('range').textContent = 'Could not read the results files. Trying again.'; }
   setTimeout(pollStrategies, 60000);
 }
 
+// ---------- paper trading ----------
+let paper;
+const PAPER_COLORS = {};
+function drawPaper() {
+  const p = paper, on = p.accounts.length > 0;
+  $('papercard').hidden = p.days.length < 2; $('papertradescard').hidden = !p.trades.length; $('papertiles').hidden = !on;
+  $('papernote').textContent = 'This is pretend money. It tests the strategies on days that had not happened yet, so nobody could tune them to fit. Expect it to take many months before it says much.';
+  if (!on) {
+    $('paperstatus').textContent = 'Not started yet';
+    $('paperaccounts').replaceChildren(h('p', { class: 'empty' }, 'The first record is saved the next time GitHub updates this page.'));
+    return;
+  }
+  const last = p.days.at(-1).session, spy = p.accounts.find(a => a.key === 'SPY'), rest = p.accounts.filter(a => a.key !== 'SPY').sort((a, b) => b.value - a.value);
+  p.accounts.filter(a => a.key !== 'SPY').map(a => a.key).sort().forEach((k, i) => { PAPER_COLORS[k] = COLORS[i % 4]; }); PAPER_COLORS.SPY = 'var(--ink)';
+  $('paperstatus').textContent = `Started after the ${longDay(fromIso(p.started))} close. ` + (p.days.length > 1 ? `Recorded through ${longDay(fromIso(last))}, ${many(p.days.length - 1, 'trading day', 'trading days')} so far.` : 'First orders go in at the next open.') + (last < p.expected ? ' The newest close is not recorded yet.' : '');
+  const gain = a => 100 * (a.value / p.capital - 1);
+  setTiles($('papertiles'), [spy, ...rest].map(a => tile(a.name, usd(a.value), h('p', {}, move(gain(a)), h('span', { class: 'sub' }, a === spy ? ' since the start' : ` ${signed(Math.round(a.value - spy.value))} vs SPY`)))));
+  if (p.days.length > 1) {
+    const lines = [...rest, spy].map(a => ({ name: a.name, color: PAPER_COLORS[a.key], points: p.days.map(d => [fromIso(d.session), d.values[a.key]]), now: a.value })), xs = p.days.map(d => fromIso(d.session));
+    $('paperlegend').replaceChildren(...lines.map(l => h('span', {}, h('i', { class: 'key', vars: { '--c': l.color } }), l.name, h('b', {}, usd(l.now)))));
+    lineChart($('paperchart'), lines, { zero: p.capital, xTicks: xs, label: 'Pretend account values at each close. Use the arrow keys to read values.',
+      fmtX: (t, full) => full ? longDay(t) : new Date(t * 1000).toLocaleDateString([], { month: 'short', day: 'numeric' }), fmtY: v => usd(v), fmtTip: v => usd(v, 2) });
+  }
+  const orders = a => a.order ? `Buy or keep ${words(Object.fromEntries(Object.entries(a.order.weights).filter(([, w]) => w)))}` : 'None';
+  const holds = a => words(Object.fromEntries(Object.entries(a.hold).map(([k, v]) => [k, v / a.value])));
+  $('paperaccounts').replaceChildren(h('table', { class: 'data' }, h('thead', {}, h('tr', {}, ['Account', 'Started with', 'Value', 'Profit', 'Versus SPY', 'Worst drop', 'Trades', 'Costs', 'Holds', 'Next order'].map((x, i) => h('th', { scope: 'col', class: i > 7 ? 'l' : null }, x)))),
+    h('tbody', {}, [spy, ...rest].map(a => h('tr', { class: a === spy ? 'bench' : null }, h('td', {}, a.name), h('td', {}, usd(p.capital)), h('td', {}, usd(a.value, 2)), h('td', { class: 'profit' }, usd(a.value - p.capital, 2)),
+      h('td', {}, a === spy ? '' : usd(a.value - spy.value, 2)), h('td', {}, pct(a.drop, 1)), h('td', {}, num(a.trades)), h('td', {}, usd(a.costs, 2)), h('td', { class: 'l wrap' }, holds(a)), h('td', { class: 'l wrap' }, orders(a)))))));
+  $('papertrades').replaceChildren(h('table', { class: 'data' }, h('thead', {}, h('tr', {}, ['Account', 'Day', 'Ticker', 'Action', 'Amount', 'Opening price', 'Cost'].map(x => h('th', { scope: 'col' }, x)))),
+    h('tbody', {}, p.trades.map(t => h('tr', {}, h('td', {}, t.account), h('td', {}, t.session), h('td', {}, t.ticker), h('td', {}, t.amount > 0 ? 'Bought' : 'Sold'), h('td', {}, usd(Math.abs(t.amount), 2)), h('td', {}, usd(t.price, 2)), h('td', {}, usd(t.fee, 2)))))));
+}
+async function pollPaper() {
+  try { paper = await get('paper'); drawPaper(); }
+  catch (e) { console.error(e); if (!paper) $('paperstatus').textContent = 'Could not load the record. Trying again.'; }
+  setTimeout(pollPaper, 600000);
+}
+
 // ---------- pages ----------
 function page() {
-  const name = location.hash === '#strategies' ? 'strategies' : 'live';
-  for (const id of ['live', 'strategies']) $(id).hidden = id !== name;
+  const pages = { live: 'Live', strategies: 'Strategies', paper: 'Paper trading' }, name = location.hash.slice(1) in pages ? location.hash.slice(1) : 'live';
+  for (const id in pages) $(id).hidden = id !== name;
   for (const a of document.querySelectorAll('.side a')) a.getAttribute('href') === `#${name}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  document.title = `${name === 'live' ? 'Live' : 'Strategies'} · Stock Bot`;
+  document.title = `${pages[name]} · Stock Bot`;
   scrollTo(0, 0);
 }
 addEventListener('hashchange', page);
 $('detail').addEventListener('click', e => { if (e.target === $('detail')) $('detail').close(); });
 page(); lens(document.querySelector('.side'));
-pollLive(); pollNews(); pollStrategies();
+pollLive(); pollNews(); pollStrategies(); pollPaper();
 setInterval(drawStatus, 5000);

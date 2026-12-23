@@ -1,6 +1,6 @@
 """Works out what each strategy holds now, using the backtester's own rules on fresh daily prices.
 
-Run by serve.py in its own process, so edits to stockbot/ are picked up and a crash cannot take the page down.
+Run by build_site.py in its own process, so a crash here cannot stop the page from being built.
 Downloads go to dashboard/.cache, never to the backtester's data/ folder.
 """
 import json
@@ -65,10 +65,10 @@ def steps(sig, close, dates, last):
     return out
 
 
-def main():
+def load_market():
+    """Fresh daily prices in the backtester's own format, with a few future dates added. Returns (market, last settled day)."""
     sys.path.insert(0, str(HERE.parent))
-    from stockbot import config, data, report, sources
-    from stockbot.strategies import STRATEGIES
+    from stockbot import config, data, sources
     CACHE.mkdir(exist_ok=True)
     data.DATA = sources.DATA = CACHE
 
@@ -88,7 +88,13 @@ def main():
             setattr(m, name, get(not fresh))
         except Exception as e:  # only the news strategies need these
             print(f"{name}: {e}", file=sys.stderr)
+    return m, last
 
+
+def main():
+    m, last = load_market()
+    from stockbot import config, report
+    from stockbot.strategies import STRATEGIES
     found, now = {}, datetime.now(NY).timestamp()
     for s in STRATEGIES:
         if s.market != "funds":   # needs 500+ stocks; the page shows the backtest's last holdings instead

@@ -41,17 +41,26 @@ def rules():
     return out
 
 
-def _single(name, known):
+def risk(values, capital):
+    """Worst fall from a high, and how much a typical year swings, both in percent."""
+    v = pd.concat([pd.Series([capital]), values], ignore_index=True)
+    return {"drop": 100 * float((v / v.cummax() - 1).min()), "swing": 100 * float(v.pct_change().std() * 252 ** 0.5)}
+
+
+def _single(name, known, daily=None):
     """summary.csv or earlier_period.csv, one row per strategy."""
     out = []
     for r in rows(pd.read_csv(OUT / name)):
         benches = [r["spy_profit"]] + [r[k] for k in ("same_stocks_profit",) if r.get(k) is not None]
+        about = known.get(r["strategy"], {})
         out.append({
+            "swing": risk(daily[r["key"]].dropna(), r["capital"])["swing"] if daily is not None and r["key"] in daily else None,
+            "leverage": r["avg_invested_pct"] > 100.5 or bool(re.search(r"\b[23]x\b", f"{r['strategy']} {about.get('universe')}")), "spySharpe": r["spy_sharpe"],
             "key": r["key"], "kind": "news" if r["news"] else "price", "name": r["strategy"],
             "from": r["start"], "to": r["end"], "capital": r["capital"], "profit": r["profit"], "final": r["final"],
             "spy": r["spy_profit"], "sameStocks": r.get("same_stocks_profit"), "trades": r["trades"], "win": r["win_rate_pct"],
             "yearly": r["cagr_pct"], "drop": r["max_drawdown_pct"], "sharpe": r["sharpe"], "t": r["edge_t"],
-            "early": r.get("early_verdict"), "outcome": outcome(r["profit"], *benches), **known.get(r["strategy"], {}),
+            "early": r.get("early_verdict"), "outcome": outcome(r["profit"], *benches), **about,
         })
     return out
 
@@ -70,7 +79,7 @@ def _mixes(base):
             "from": parent["from"], "to": parent["to"], "capital": r["capital"], "profit": r["full_profit"],
             "final": r["capital"] + r["full_profit"], "spy": r["full_spy_profit"], "noNews": r["full_no_news_profit"],
             "trades": r["trades"], "win": None, "yearly": None, "drop": r["max_drawdown_pct"], "sharpe": r["sharpe"],
-            "t": r["full_edge_t"], "outcome": outcome(r["full_profit"], r["full_spy_profit"]),
+            "t": r["full_edge_t"], "swing": None, "leverage": parent["leverage"], "outcome": outcome(r["full_profit"], r["full_spy_profit"]),
             "rule": parent.get("rule"), "universe": parent.get("universe"), "source": parent.get("source"),
             "chosen": bool(r["chosen"]),
             "periods": [{"label": label, "profit": r[f"{w}_profit"], "noNews": r[f"{w}_no_news_profit"], "spy": r[f"{w}_spy_profit"]}
@@ -82,7 +91,7 @@ def _mixes(base):
 
 def load():
     known = rules()
-    now = _single("summary.csv", known)
+    now = _single("summary.csv", known, pd.read_csv(OUT / "daily_account_values.csv", index_col="date"))
     # A mix trades a different number of times to its parent, so work its win rate out from its own trade list.
     mixes = _mixes(now)
     for m in mixes:

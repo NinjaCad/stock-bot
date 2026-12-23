@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # only to add each day to the paper-trading branch
   pages: write
   id-token: write
 
@@ -38,6 +38,9 @@ jobs:
           key: dashboard-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: dashboard-
       - run: python -m unittest discover dashboard
+      - name: Record paper trading
+        continue-on-error: true   # the page still updates, showing the last saved day
+        run: bash dashboard/save_paper.sh
       - run: python dashboard/build_site.py site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

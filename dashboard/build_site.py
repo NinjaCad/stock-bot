@@ -1,4 +1,4 @@
-"""Writes a copy of the dashboard that needs no server, for GitHub Pages.
+"""Builds the dashboard as plain files for GitHub Pages.
 
     python3 dashboard/build_site.py site
 
@@ -13,9 +13,8 @@ import time
 from pathlib import Path
 
 import feeds
-import results
-import serve
 import signals
+import snapshot
 
 LAST = signals.CACHE / "last_feeds.json"
 FEEDS = {"quotes": feeds.quotes, "headlines": feeds.headlines}
@@ -37,28 +36,23 @@ def main(out):
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(signals.HERE / "static", out)
-    page = out / "index.html"
-    html = page.read_text()
-    marked = html.replace('<html lang="en">', '<html lang="en" data-web>')
-    assert marked != html
-    page.write_text(marked)
-
     p = subprocess.run([sys.executable, str(signals.HERE / "signals.py")])
-    if p.returncode:
-        serve.SIGNALS.error = "The signal update failed"
+    error = "The signal update failed" if p.returncode else None
+    if error:
         print("::warning::Holdings could not be updated")
     restore()
-    save(out / "data/live.json", serve.live())
-    save(out / "data/news.json", serve.news())
+    found = snapshot.strategies()
+    save(out / "data/strategies.json", found)
+    save(out / "data/live.json", snapshot.live(found, error))
+    save(out / "data/news.json", snapshot.news(found))
+    save(out / "data/paper.json", snapshot.paper_page(found))
     for name, feed in FEEDS.items():
         if feed.error:
             print(f"::warning::{name}: {feed.error}")
     save(LAST, {n: {"data": f.value, "at": f.at} for n, f in FEEDS.items() if f.value})
 
-    found = results.load()
-    save(out / "data/strategies.json", found)
     for r in found["now"]:
-        save(out / "data/strategy" / f"{r['key']}.json", serve.detail(r["key"]))
+        save(out / "data/strategy" / f"{r['key']}.json", snapshot.detail(r))
     print(f"Built {out} at {time.strftime('%Y-%m-%d %H:%M:%S %Z')}")
 
 
