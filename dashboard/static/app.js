@@ -274,10 +274,24 @@ async function pollStrategies() {
 // ---------- paper trading ----------
 let paper;
 const PAPER_COLORS = {};
+function drawRule(p) {
+  const r = p.rule, j = p.judged, begun = Object.keys(j.accounts).length > 0, names = Object.fromEntries(p.accounts.map(a => [a.key, a.name]));
+  $('ruletitle').textContent = j.final ? 'Pass or fail result' : 'Pass or fail rule';
+  $('ruledates').textContent = `Set on ${longDay(fromIso(r.set))}, before the first pretend trade. ${j.final ? `Judged on the ${longDay(fromIso(j.asOf))} close.` : `Judged on ${longDay(fromIso(r.check))}.`} It will not be changed.`;
+  $('ruletext').textContent = r.text;
+  const mark = (ok, yes, no) => h('span', { class: `verdict ${ok ? 'up' : 'down'}` }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: OUTCOME[ok ? 'worked' : 'lost'][1] })), ok ? yes : no);
+  $('rulerows').replaceChildren(h('table', { class: 'data' }, h('thead', {}, h('tr', {}, ['Strategy', 'Versus SPY', 'Worst drop', "SPY's worst drop", j.final ? 'Result' : 'If judged today', 'Chance of passing by luck'].map(x => h('th', { scope: 'col' }, x)))),
+    h('tbody', {}, Object.entries(r.luck.each).map(([k, luck]) => { const a = j.accounts[k]; return h('tr', {}, h('td', {}, names[k] ?? k),
+      h('td', {}, a ? signed(Math.round(a.gap)) : 'n/a'), h('td', {}, a ? pct(a.drop, 1) : 'n/a'), h('td', {}, a ? pct(j.spyDrop, 1) : 'n/a'),
+      h('td', {}, !a ? 'No trades yet' : j.final ? mark(a.pass, 'Pass', 'Fail') : a.pass ? 'Would pass' : 'Would fail'), h('td', {}, `about ${luck}%`)); }))));
+  $('ruleluck').replaceChildren(h('b', {}, '12 months is too short to rule out luck. '), `If none of the 4 had any real edge, there would still be about a ${r.luck.any}% chance that at least one passes. So a pass means "keep watching", not "proven" and not "use real money".`);
+  $('rulehow').textContent = `${r.how} The luck figures are our estimates from how these strategies moved against SPY since 2017.`;
+}
 function drawPaper() {
   const p = paper, on = p.accounts.length > 0;
   $('papercard').hidden = p.days.length < 2; $('papertradescard').hidden = !p.trades.length; $('papertiles').hidden = !on;
   $('papernote').textContent = 'This is pretend money. It tests the strategies on days that had not happened yet, so nobody could tune them to fit. Expect it to take many months before it says much.';
+  drawRule(p);
   if (!on) {
     $('paperstatus').textContent = 'Not started yet';
     $('paperaccounts').replaceChildren(h('p', { class: 'empty' }, 'The first record is saved the next time GitHub updates this page.'));

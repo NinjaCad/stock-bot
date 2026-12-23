@@ -7,6 +7,7 @@ import pandas as pd
 
 import feeds
 import paper
+import paper_rules
 import results
 import signals
 
@@ -111,7 +112,8 @@ def detail(s):
 def paper_page(found):
     lines = paper.read(signals.CACHE / "paper.jsonl")
     names = {s["key"]: s["name"] for s in found["now"]} | {"SPY": "Holding SPY"}
-    out = {"expected": str(signals.last_final_session().date()), "capital": paper.CAPITAL, "days": [], "accounts": [], "trades": []}
+    out = {"expected": str(signals.last_final_session().date()), "capital": paper.CAPITAL, "days": [], "accounts": [], "trades": [],
+           "rule": paper_rules.RULE, "judged": paper_rules.judge(lines)}
     if not lines:
         return out
     out["days"] = [{"session": x["session"], "values": {k: a["value"] for k, a in x["accounts"].items()}} for x in lines]

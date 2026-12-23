@@ -1,5 +1,7 @@
 """python3 -m unittest discover dashboard      (no internet needed)"""
 from datetime import datetime
+import hashlib
+import json
 from pathlib import Path
 import shutil
 import sys
@@ -12,6 +14,7 @@ import pandas as pd
 import build_site
 import history
 import paper
+import paper_rules
 import results
 import signals
 import snapshot
@@ -117,6 +120,27 @@ class Paper(unittest.TestCase):
     def test_a_recorded_day_is_never_written_again(self):
         lines = self.record([0, 1])
         self.assertIsNone(paper.next_line(lines, self.m.until(2), self.m.dates[1], {"X": None, "SPY": None}, 9e9, self.COST, self.SPREAD, self.MIN))
+
+
+class Rules(unittest.TestCase):
+    def test_rule_is_never_changed(self):
+        # Fixed before the first pretend trade. If this fails, put the rule back; do not update the number.
+        now = hashlib.sha256(json.dumps(paper_rules.RULE, sort_keys=True).encode()).hexdigest()
+        self.assertEqual(now, "55dff6ccc082e63be60df22aae7f99f73e6bd7391a1dc5971bd2d67adf9d0f4b")
+        self.assertEqual(set(paper_rules.RULE["luck"]["each"]), set(paper.KEYS))
+
+    def test_needs_both_parts_and_is_judged_once(self):
+        def day(d, **v):
+            return {"session": d, "accounts": {k: {"value": x} for k, x in v.items()}}
+        lines = [day("2026-12-22", SPY=100, A=100, B=100, C=100, D=100), day("2027-06-01", SPY=90, A=91, B=80, C=95, D=90),
+                 day("2027-12-23", SPY=110, A=111, B=150, C=110, D=111)]
+        early = paper_rules.judge(lines[:2])
+        self.assertFalse(early["final"])
+        self.assertEqual(paper_rules.judge(lines[:1])["accounts"], {})
+        done = paper_rules.judge(lines)
+        self.assertTrue(done["final"])
+        self.assertEqual({k: a["pass"] for k, a in done["accounts"].items()}, {"A": True, "B": False, "C": False, "D": True})
+        self.assertEqual(paper_rules.judge([*lines, day("2027-12-24", SPY=10, A=1, B=99, C=99, D=1)]), done)
 
 
 class History(unittest.TestCase):

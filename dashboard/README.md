@@ -29,6 +29,7 @@ No key or account is needed. Downloads go to `dashboard/.cache`, which is not up
 - Each trading day adds one line to `record.jsonl` on the [`paper-trading` branch](https://github.com/NinjaCad/stock-bot/tree/paper-trading). Old lines are never changed, and the branch history shows it.
 - Orders are decided on closing prices, saved, and filled at the next market open after they were saved. Late orders wait for a later open.
 - Costs, interest and order sizes match the backtester.
+- The pass or fail rule in `paper_rules.py` was set on Dec 22, 2026, before the first pretend trade, and is judged on Dec 22, 2027. Don't change it.
 - The 4 strategies were fixed at the start, so losers can't be swapped out.
 
 Don't delete or edit that branch. Doing so would end the test.

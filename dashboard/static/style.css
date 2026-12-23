@@ -107,6 +107,7 @@ dt { color: var(--ink-2); } dd { text-align: right; }
 .filters input::placeholder { color: #dbe5ff; opacity: 1; }
 .filters select { font: inherit; font-size: 14px; color: #fff; border: 0; border-radius: 16px; padding: 11px 15px; max-width: 100%; }
 .filters select option { color: #0f1a3a; background: #fff; }
+.rule { margin: 10px 0; max-width: 92ch; }
 .scroll { overflow-x: auto; }
 table.data { border-collapse: collapse; width: 100%; font-size: 14px; }
 .data th { text-align: right; font-weight: 560; color: var(--ink-2); font-size: 13px; padding: 9px; white-space: nowrap; }
