@@ -3,6 +3,7 @@ from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 import tempfile
@@ -58,6 +59,25 @@ class Results(unittest.TestCase):
         self.assertEqual(n, 2)   # none in the first month
         self.assertAlmostEqual(got.iloc[-1], 200 / 120 + 200 / 80)
         self.assertEqual(list(got.iloc[:4]), [0, 0, 0, 1])
+
+
+    def test_tax_factors_match_the_file_and_the_right_spy_dates(self):
+        d = pd.read_csv(results.OUT / "after_tax.csv")
+        got = results.taxes()
+        self.assertEqual(set(got), set(d.key) - {"SPY"})
+        jepi, spy = d[d.key == "jepi"].iloc[0], d[(d.key == "SPY") & (d.start == "2020-05-21")].iloc[0]
+        x = got["jepi"][0]
+        self.assertAlmostEqual(x["start"] * 10_000, jepi.after_tax_final_start)
+        self.assertAlmostEqual(x["spyMonth"] * 100, spy.after_tax_final_monthly)
+        self.assertIsNone(got["bxm"][0])   # not estimated stays blank, never 0
+
+
+    def test_page_states_the_tax_rates_the_backtester_used(self):
+        root = Path(__file__).parent
+        rates = dict(re.findall(r"^(TAX_\w+) = ([\d.]+)", (root.parent / "stockbot/config.py").read_text(), re.M))
+        page = (root / "static/app.js").read_text()
+        self.assertIn(f"{float(rates['TAX_ORDINARY']):.0%} on interest", page)
+        self.assertIn(f"{float(rates['TAX_LONG']):.0%} on longer gains", page)
 
 
 class Signals(unittest.TestCase):

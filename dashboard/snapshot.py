@@ -91,19 +91,6 @@ def news(found):
     return feeds.headlines(tuple(dict.fromkeys(["SPY", *ordered]))[:16])
 
 
-# Roughly the smallest account that could hold one contract, for tests that need whole contracts. Index options and
-# SPY options cover 100 shares, a Micro S&P future about 51, and a Mini VIX future 100 times the VIX at 25% of the account.
-def smallest(prices):
-    spy, vix = prices.get("SPY"), prices.get("^VIX")
-    out = {"trend": 100_000, "turtle": 100_000}   # below this, RESULTS.md finds not all 12 markets fit
-    if spy:
-        out |= dict.fromkeys(("put", "wput", "bxm", "bxy", "bxmd", "cll", "pput", "cndr", "bfly", "vxth"), 100 * spy)
-        out |= dict.fromkeys(("sp_2x", "sp_2x_trend"), 51 * spy / 2)
-    if vix:
-        out |= dict.fromkeys(("vix_short", "vix_both"), 100 * vix / 0.25)
-    return out
-
-
 def spy_values():
     held = (read_signals() or {}).get("spyHold") or {}
     return pd.Series(held.get(min(held)), dtype=float) if held else pd.Series(dtype=float)
@@ -113,10 +100,11 @@ def strategies():
     """Every result, plus the same risk numbers for simply holding SPY."""
     found = results.load()
     values, spy = results.daily(), spy_values()
-    q = feeds.quotes.value or {}
-    need = smallest({t: q[t]["price"] for t in ("SPY", "^VIX") if t in q})
+    tax, luck = results.taxes(), results.luck()
     for s in found["now"]:
-        s["need"], v = need.get(s["key"]), values.get(s["key"])
+        v = values.get(s["key"])
+        s["taxed"], s["need"] = tax.get(s["key"], (None, None))
+        s["luck"] = luck.get(s["key"])
         both = v is not None and len(spy) > 0
         if both:   # what $1 a month became in the strategy, and in SPY on the same days
             (mine, n), (other, _) = results.deposits(v), results.deposits(spy.reindex(v.index, method="ffill"))

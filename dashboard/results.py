@@ -165,6 +165,34 @@ def daily():
     return {k: d[k].dropna() for f in files if f.exists() for d in [pd.read_csv(f, index_col="date")] for k in d}
 
 
+def _table(name):
+    path = OUT / name
+    return pd.read_csv(path) if path.exists() else None
+
+
+def taxes():
+    """key: (what $1 put in once and $1 a month end as after tax, here and in SPY on the same dates, smallest account)."""
+    d = _table("after_tax.csv")
+    if d is None:
+        return {}
+    d["once"], d["month"] = d.after_tax_final_start / d.capital, d.after_tax_final_monthly / d.monthly
+    spy = {(r.start, r.end): r for r in d[d.key == "SPY"].itertuples()}
+    out = {}
+    for r in d[d.key != "SPY"].itertuples():
+        other = spy.get((r.start, r.end))
+        known = other is not None and pd.notna(r.once) and pd.notna(r.month)
+        out[r.key] = ({"start": r.once, "month": r.month, "spyStart": other.once, "spyMonth": other.month} if known else None,
+                      None if pd.isna(r.min_amount) else float(r.min_amount))
+    return out
+
+
+def luck():
+    """key: chance in percent that a strategy with no real edge would look this good, alone and allowing for every test."""
+    d = _table("luck.csv")
+    return {} if d is None else {r.key: {"alone": float(r.luck_pct), "all": float(r.luck_all_tests_pct), "tests": int(r.tests_counted),
+                                         "beta": float(r.beta)} for r in d.itertuples()}
+
+
 def weekly(s):
     """About one value a week, plus the last day."""
     return s.iloc[sorted({*range(0, len(s), 5), len(s) - 1})]

@@ -129,7 +129,7 @@ table.data { border-collapse: collapse; width: 100%; font-size: 14px; }
 .data td.wrap { white-space: normal; min-width: 170px; }
 .data small { display: block; color: var(--ink-2); font-size: 13px; line-height: 1.35; }
 .profit { font-weight: 660; }
-.gap { display: inline-grid; grid-template-columns: 70px 72px; align-items: center; gap: 10px; }
+.gap { display: inline-grid; grid-template-columns: 70px 48px; align-items: center; gap: 8px; }
 .track { position: relative; height: 12px; }
 .track::before { content: ""; position: absolute; left: var(--z); top: -5px; bottom: -5px; border-left: 1px solid var(--base); }
 .track i { position: absolute; top: 0; bottom: 0; }

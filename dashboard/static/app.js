@@ -126,11 +126,12 @@ const parse = text => { const t = text.replace(/[$,\s]/g, ''); return /^\d*\.?\d
 // Results scale with the money put in. `monthly` says what $1 added each month became, in the strategy and in SPY.
 function fit(r, early = false) {
   const months = early ? 0 : money.month, lump = money.start / r.capital, m = r.monthly;
-  if (months && !m) return { ...r, put: null, profit: null, final: null, spy: null, noNews: null, sameStocks: null, gap: null };
+  if (months && !m) return { ...r, put: null, profit: null, after: null, odds: r.luck?.all, final: null, spy: null, noNews: null, sameStocks: null, gap: null };
   const put = money.start + (months ? months * m.n : 0), final = lump * r.final + (months ? months * m.grew : 0);
   const spy = lump * (r.capital + r.spy) + (months ? months * m.spy : 0) - put, profit = final - put;
+  const x = early ? null : r.taxed, after = x && money.start * x.start + money.month * x.month - put, spyAfter = x && money.start * x.spyStart + money.month * x.spyMonth - put;
   const own = r.outcome === 'less' && r.profit > r.spy;   // beat SPY but not simply holding its own stocks
-  return { ...r, put, final, profit, spy, gap: profit - spy, outcome: profit <= 0 ? 'lost' : profit > spy && !own ? 'worked' : 'less', own,
+  return { ...r, put, final, profit, spy, after, spyAfter, odds: early ? null : r.luck?.all, gap: profit - spy, outcome: profit <= 0 ? 'lost' : profit > spy && !own ? 'worked' : 'less', own,
     noNews: r.noNews == null || months ? null : lump * r.noNews, sameStocks: r.sameStocks == null || months ? null : lump * r.sameStocks };
 }
 const tooSmall = r => r.need && money.start < r.need;
@@ -179,13 +180,17 @@ const COLS = [
   ['outcome', 'Outcome', r => r.put == null ? 'n/a' : badge(r), 'l'],
   ['put', 'You put in', r => usd(r.put)],
   ['profit', 'Profit', r => h('span', { class: 'profit' }, usd(r.profit))],
+  ['after', 'After tax', r => r.after == null ? h('span', { class: 'sub' }, r.put == null ? 'n/a' : 'not estimated') : h('div', {}, usd(r.after), r.after > r.spyAfter && h('small', {}, 'beats SPY'))],
   ['drop', 'Worst drop', r => pct(r.drop, 0)],
-  ['gap', 'Versus holding SPY', gapCell],
+  ['gap', 'Versus SPY', gapCell],
   ['trades', 'Trades', r => num(r.trades)],
-  ['win', 'Win rate', r => r.win == null ? 'n/a' : `${Math.round(r.win)}%`],
-  ['swing', 'Yearly swing', r => r.swing == null ? 'n/a' : `${r.swing.toFixed(0)}%`],
   ['sharpe', 'Return for risk', r => r.sharpe.toFixed(2).replace('-', '−')],
+  ['odds', 'Chance of luck', r => r.odds == null ? 'n/a' : h('div', {}, chance(r.odds), h('small', {}, `${chance(r.luck.alone)} alone`))],
 ];
+const chance = p => p > 99 ? 'over 99%' : p < 1 ? 'under 1%' : `${Math.round(p)}%`;
+const cols = () => COLS.filter(([k]) => view.period === 'now' || !['after', 'odds'].includes(k));   // no tax or luck estimate before 2017
+const TAX = 'After tax is an estimate for a regular US account: 22% on interest and gains held a year or less, 15% on longer gains and most dividends, no state tax, and everything sold on the last day.';
+const LUCK = 'Chance of luck is how often a strategy with no real edge would look this good. "All tests" allows for how many we tried, so it is the fairer number.';
 let span = [0, 1];
 function gapCell(r) {
   if (r.gap == null) return 'n/a';
@@ -210,7 +215,7 @@ function drawFilters() {
 }
 function benchRow() {
   const b = all.now.find(r => r.kind === 'price' && r.from === all.now.reduce((a, r) => r.from < a ? r.from : a, '9')), k = all.spyRisk, f = fit(b);
-  const cells = ['Holding SPY', '', usd(f.put), usd(f.spy), pct(k.drop, 0), '', money.month ? '' : '1', '', k.swing == null ? 'n/a' : `${k.swing.toFixed(0)}%`, k.sharpe.toFixed(2)];
+  const cells = ['Holding SPY', '', usd(f.put), usd(f.spy), f.spyAfter == null ? 'n/a' : usd(f.spyAfter), pct(k.drop, 0), '', money.month ? '' : '1', k.sharpe.toFixed(2), ''];
   return h('tr', { class: 'bench' }, cells.map(c => h('td', {}, c)));
 }
 function drawTable() {
@@ -225,18 +230,18 @@ function drawTable() {
     if (x == null || y == null) return (x == null) - (y == null);
     return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (view.down ? -1 : 1);
   });
-  const head = COLS.map(([k, label, , cls]) => h('th', { class: cls, scope: 'col', 'aria-sort': view.sort === k ? (view.down ? 'descending' : 'ascending') : null },
+  const head = cols().map(([k, label, , cls]) => h('th', { class: cls, scope: 'col', 'aria-sort': view.sort === k ? (view.down ? 'descending' : 'ascending') : null },
     h('button', { type: 'button', 'data-sort': k, onclick: () => {
-      view.down = view.sort === k ? !view.down : !['name', 'swing'].includes(k); view.sort = k; drawTable();
+      view.down = view.sort === k ? !view.down : !['name', 'odds'].includes(k); view.sort = k; drawTable();
       document.querySelector(`[data-sort=${k}]`).focus();
     } }, label + (view.sort === k ? (view.down ? ' ↓' : ' ↑') : ''))));
   const mixEmpty = view.period === 'early' && view.kind === 'mix';
   $('table').replaceChildren(shown.length ? h('table', { class: 'data' }, h('thead', {}, h('tr', {}, head)),
-    h('tbody', {}, view.period === 'now' && benchRow(), shown.map(r => h('tr', { 'data-key': r.key, onclick: () => openDetail(r) }, COLS.map(([, , cell, cls]) => h('td', { class: cls }, cell(r)))))))
+    h('tbody', {}, view.period === 'now' && benchRow(), shown.map(r => h('tr', { 'data-key': r.key, onclick: () => openDetail(r) }, cols().map(([, , cell, cls]) => h('td', { class: cls }, cell(r)))))))
     : h('p', { class: 'empty' }, mixEmpty ? 'Results before 2017 for news mixes are inside each mix. Choose "2017 to now" and open one.' : 'Nothing matches these filters.'));
 }
 function drawAmounts() { drawCounts(); drawTable(); drawBorrow(); amountNote(); }
-function drawStrategies() { drawFilters(); drawAmounts(); drawBroad(); }
+function drawStrategies() { $('method').textContent = `${TAX} ${LUCK}`; drawFilters(); drawAmounts(); drawBroad(); }
 function drawCounts() {
   const now = all.now.map(r => fit(r)).map((r, i) => r.put == null ? { ...all.now[i], put: null } : r), solo = now.filter(r => r.kind === 'price' || r.kind === 'news'), funds = now.filter(r => r.kind === 'fund'), derivs = now.filter(r => r.kind === 'deriv'), mixes = now.filter(r => r.kind === 'mix'), is = (l, o) => l.filter(r => r.outcome === o).length;
   const first = solo.reduce((a, b) => a.from <= b.from ? a : b);
@@ -249,10 +254,11 @@ function drawCounts() {
     tile('Lost money', num(is(now, 'lost')), split('lost')),
     tile('Just holding SPY', signed(first.spy), h('p', { class: 'sub' }, `Profit on ${usd(first.put)} put in${money.month ? ` over ${first.monthly.n} months` : ''}`)),
   ]);
-  const t = Math.max(...solo.concat(derivs, funds).map(r => r.t)), helped = all.now.filter(r => r.kind === 'mix' && r.profit > r.noNews).length;
+  const lucky = now.filter(r => r.luck).sort((a, b) => a.luck.all - b.luck.all)[0], taxed = now.filter(r => r.after != null), won = taxed.filter(r => r.after > r.spyAfter).length;
+  const helped = all.now.filter(r => r.kind === 'mix' && r.profit > r.noNews).length;
   const picks = mixes.filter(r => r.chosen).map(r => r.periods.find(p => p.label === '2022 onwards')).filter(Boolean), kept = picks.filter(p => p.profit > p.noNews).length;
-  $('proof').textContent = (t < 3 ? `Beating SPY here is not proof. The best edge score is ${t.toFixed(1)}, and with ${now.length} things tried it should be near 3 before you rule out luck. `
-    : `The best edge score is ${t.toFixed(1)}. Near 3 is the bar when this many things are tried, but past results may not repeat. `) +
+  $('proof').textContent = (lucky ? `Beating SPY here is not proof. Counting all ${lucky.luck.tests} tests, even the strongest result, ${title(lucky)}, has a ${chance(lucky.luck.all)} chance of being luck${lucky.luck.all > 5 ? ', and 5% is the usual limit' : ''}. ` : 'Beating SPY here is not proof. ') +
+    (taxed.length ? `After tax, ${won} of ${taxed.length} beat SPY. ` : '') +
     (mixes.length ? `Adding news raised profit in ${helped} of ${mixes.length} mixes. Of the ${picks.length} mixes picked on 2017 to 2021, ${kept} still beat ${picks.length === 1 ? 'its' : 'their'} no-news version from 2022.` : '') +
     (derivs.some(r => r.outcome === 'worked') ? ` ${is(derivs, 'worked')} of ${derivs.length} futures and options tests beat SPY${derivs.filter(r => r.outcome === 'worked').every(r => r.leverage) ? ', using borrowed exposure that also makes crashes worse' : ''}.` : '');
 }
@@ -282,10 +288,13 @@ async function openDetail(r) {
     r.kind === 'deriv' ? h('p', {}, r.rule, ' ', h('span', { class: 'sub' }, DATA[r.data]?.[1] ?? '')) : r.rule ? h('p', {}, r.rule, ' ', h('span', { class: 'sub' }, `Trades: ${r.universe}. Source: `, link ? h('a', { href: r.source, target: '_blank', rel: 'noopener noreferrer' }, new URL(r.source).hostname.replace('www.', '')) : r.source, '.')) : '',
     h('p', {}, badge(r)),
     h('dl', { class: 'facts' }, fact('You put in', usd(r.put)), fact('Profit', usd(r.profit)), fact('Final value', usd(r.final)), fact('Holding SPY', usd(r.spy)),
+      r.after != null && fact('Profit after tax', usd(r.after)), r.after != null && fact('SPY after tax', usd(r.spyAfter)),
+      r.odds != null && fact('Chance of luck, all tests', chance(r.luck.all)), r.odds != null && fact('Chance of luck, alone', chance(r.luck.alone)), r.odds != null && fact('Moves with SPY', `${r.luck.beta.toFixed(1).replace('-', '−')}x`),
       r.noNews != null && fact('Same without news', usd(r.noNews)), r.sameStocks != null && fact('Holding its stocks', usd(r.sameStocks)), fact('Trades', num(r.trades)),
       fact('Win rate', r.win == null ? 'n/a' : `${Math.round(r.win)}%`), r.yearly != null && fact('Per year', pct(r.yearly, 1)), fact('Worst drop', pct(r.drop, 0)), r.swing != null && fact('Yearly swing', `${r.swing.toFixed(0)}%`), fact('Return for risk', r.sharpe.toFixed(2).replace('-', '−')),
       r.t != null && fact(r.kind === 'mix' ? 'Gain from news, t-stat' : 'Edge score, t-stat', r.t.toFixed(1))),
-    h('p', { class: 'sub' }, `${longDay(fromIso(r.from))} to ${longDay(fromIso(r.to))}, ${money.month && !early ? `${usd(money.start)} at the start plus ${usd(money.month)} a month, ` : ''}after trading costs.${tooSmall(r) ? ` It needs whole contracts, so an account under about ${about1(r.need)} could not have copied it.` : ''}${r.leverage ? ' This one uses leverage, so losses are magnified too.' : ''} Yearly swing is how much the value moves around in a typical year. Return for risk is the Sharpe ratio, and higher is better. A t-stat under about 3 could be luck, given how many we tried.`), chart, more);
+    h('p', { class: 'sub' }, `${longDay(fromIso(r.from))} to ${longDay(fromIso(r.to))}, ${money.month && !early ? `${usd(money.start)} at the start plus ${usd(money.month)} a month, ` : ''}after trading costs.${tooSmall(r) ? ` It needs whole contracts, so an account under about ${about1(r.need)} could not have copied it.` : ''}${r.leverage ? ' This one uses leverage, so losses are magnified too.' : ''} Yearly swing is how much the value moves around in a typical year. Return for risk is the Sharpe ratio, and higher is better.${r.t == null ? '' : ' A t-stat under about 3 could be luck, given how many we tried.'}`),
+    r.odds == null ? '' : h('p', { class: 'sub' }, `${LUCK} "Moves with SPY" above 1x means extra market risk, which the luck score does not count against it.`), early ? '' : h('p', { class: 'sub' }, r.taxed ? TAX : 'After-tax profit is not estimated here, because this mixes stock and options that are taxed differently.'), chart, more);
   if (r.periods) chart.replaceWith(h('div', {}, h('h3', {}, 'Did it hold up in each period?'), h('p', { class: 'sub' }, `Profit on ${usd(r.capital)} put in once.`), h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, ['Period', 'Profit with news', 'Without news', 'Holding SPY'].map(x => h('th', {}, x)))),
     h('tbody', {}, r.periods.map(p => h('tr', {}, h('td', {}, p.label), h('td', { class: 'profit' }, usd(p.profit)), h('td', {}, usd(p.noNews)), h('td', {}, usd(p.spy))))))));
