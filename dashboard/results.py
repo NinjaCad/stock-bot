@@ -1,5 +1,6 @@
 """Reads what the backtester already wrote (RESULTS.md and results/). Never writes there."""
 from pathlib import Path
+import hashlib
 import re
 
 import pandas as pd
@@ -101,8 +102,8 @@ def load():
 
 def version():
     """Changes whenever the backtester rewrites its output."""
-    files = [ROOT / "RESULTS.md", *OUT.glob("*.csv")]
-    return str(max(f.stat().st_mtime_ns for f in files))
+    files = [ROOT / "RESULTS.md", *sorted(OUT.glob("*.csv"))]
+    return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:16]
 
 
 def trades(key, limit=200):

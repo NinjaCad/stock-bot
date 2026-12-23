@@ -1,4 +1,4 @@
-import { h, s, spark, lineChart, lens } from '/charts.js';
+import { h, s, spark, lineChart, lens } from './charts.js';
 
 const $ = id => document.getElementById(id);
 const usd = (v, d = 0) => v == null ? 'n/a' : (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -13,7 +13,11 @@ const day = t => new Date(t * 1000).toLocaleDateString([], { weekday: 'short', m
 const longDay = t => new Date(t * 1000).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 const fromIso = d => Date.parse(d + 'T12:00:00Z') / 1000;
 const move = (v, d = 2) => (v = +v.toFixed(d), h('span', { class: `move ${v > 0 ? 'up' : v < 0 ? 'down' : ''}` }, `${v > 0 ? '▲ ' : v < 0 ? '▼ ' : ''}${pct(v, d)}`));
-const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
+// On GitHub Pages there is no server: the same answers are files, rewritten on a schedule by build_site.py.
+const WEB = 'web' in document.documentElement.dataset;
+const get = async (name, key) => {
+  const r = await fetch(WEB ? `data/${name}${key ? `/${encodeURIComponent(key)}` : ''}.json` : `api/${name}${key ? `?key=${encodeURIComponent(key)}` : ''}`, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json();
+};
 const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
 
 // ---------- live ----------
@@ -26,16 +30,21 @@ function setTiles(box, tiles) {
   if (box.children.length !== tiles.length) { box.replaceChildren(...tiles); tiles.forEach(lens); }
   else tiles.forEach((t, i) => box.children[i].replaceChildren(...t.childNodes));
 }
-function ago(sec) { return sec < 60 ? `${Math.max(1, Math.round(sec))} seconds ago` : `${Math.round(sec / 60)} minutes ago`; }
+function ago(sec) {
+  if (sec < 90) return `${Math.max(1, Math.round(sec))} seconds ago`;
+  if (sec < 5400) return `${Math.round(sec / 60)} minutes ago`;
+  return sec < 172800 ? `${Math.round(sec / 3600)} hours ago` : `${Math.round(sec / 86400)} days ago`;
+}
 let clockSkew = 0;
 function drawStatus() {
   const el = $('status');
   if (!live) return;
   const now = Date.now() / 1000 - clockSkew, q = live.quotes, x = live.session;
   if (!x) { el.replaceChildren(h('b', {}, 'Prices are unavailable.'), ' Yahoo Finance did not answer. Trying again.'); return; }
-  const state = live.open ? 'Market open' : 'Market closed';
+  const open = WEB ? now >= x.open && now < x.close && now - x.last < 3 * 3600 : live.open, late = WEB && open && now - q.at > 45 * 60;
+  const state = open ? 'Market open' : 'Market closed';
   const last = `Last SPY trade ${sameDay(x.last, now) ? 'today' : day(x.last)} at ${time(x.last)} ${zone(x.last)}`;
-  el.replaceChildren(h('b', {}, `${state}. `), `${last}. Checked ${ago(now - q.at)}.`, q.error ? ' The latest check failed, so these prices are older.' : '');
+  el.replaceChildren(h('b', {}, `${state}. `), `${last}. Prices ${WEB ? 'saved' : 'checked'} ${ago(now - q.at)}.`, late ? ' Updates are running late.' : '', q.error ? ' The latest check failed, so these prices are older.' : '');
 }
 function words(w) {
   const t = Object.entries(w);
@@ -84,18 +93,19 @@ function drawLive() {
     `${n === 1 ? 'This one' : `These ${n}`} made more than holding SPY in the past test. ${best < 3 ? 'None is proven: we tried ' + live.tested + ' rules and mixes, and the gains are small enough to be luck.' : 'That is past data and may not repeat.'}`;
   $('leaders').replaceChildren(...live.leaders.map(leader));
   const g = live.signals;
-  $('source').textContent = `Prices come from Yahoo Finance's free feed. US prices are often close to real time, but some can be 15 minutes late or more. ` +
+  $('source').textContent = (WEB ? 'This web copy is saved by GitHub about every 15 minutes in market hours and about once an hour otherwise. GitHub sometimes runs late, so check the time at the top. ' : '') +
+    `Prices come from Yahoo Finance's free feed. US prices are often close to real time, but some can be 15 minutes late or more. ` +
     (g.asOf ? `Holdings use closing prices through ${longDay(fromIso(g.asOf))}, and are worked out again after each close. Percentages are what each rule bought at its last trade, so they ignore drift since then.` : 'Holdings are still being worked out. The first run takes about a minute.') +
     (g.asOf && g.asOf < g.expected ? ` A newer close (${g.expected}) is not in yet.` : '') + (g.error ? ` ${g.error}, so holdings may be out of date.` : '');
 }
 async function pollLive() {
-  try { live = await get('/api/live'); clockSkew = Date.now() / 1000 - live.now; drawLive(); }
-  catch (e) { console.error(e); $('status').replaceChildren(h('b', {}, 'Not updating.'), ' The dashboard program on this computer is not answering. Start it again to continue.'); }
-  setTimeout(pollLive, !live || live.open || !live.signals.asOf ? 30000 : 120000);
+  try { live = await get('live'); clockSkew = WEB ? 0 : Date.now() / 1000 - live.now; drawLive(); }
+  catch (e) { console.error(e); $('status').replaceChildren(h('b', {}, 'Not updating.'), WEB ? ' The page could not load its data. Trying again.' : ' The dashboard program on this computer is not answering. Start it again to continue.'); }
+  setTimeout(pollLive, WEB ? 120000 : !live || live.open || !live.signals.asOf ? 30000 : 120000);
 }
 async function pollNews() {
   try {
-    const n = await get('/api/news');
+    const n = await get('news');
     if (n.data) {
       $('news').replaceChildren(...n.data.map(i => h('li', {}, h('a', { href: i.link, target: '_blank', rel: 'noopener noreferrer' }, i.title),
         h('small', {}, [i.from, sameDay(i.at, Date.now() / 1000) ? time(i.at) : `${day(i.at)}, ${time(i.at)}`, i.tickers.slice(0, 5).join(', ')].filter(Boolean).join(' · ')))));
@@ -213,7 +223,7 @@ async function openDetail(r) {
   box.dataset.key = key; if (!box.open) box.showModal(); box.scrollTop = 0;
   if (early) { more.replaceChildren(h('p', { class: 'sub' }, 'The backtester saves trade lists and daily values only for 2017 to now.')); return; }
   try {
-    const d = await get(`/api/strategy?key=${encodeURIComponent(key)}`);
+    const d = await get('strategy', key);
     if (box.dataset.key !== key || !box.open) return;
     if (!r.periods && d.curve.length) {
       const pts = d.curve.map(([x, v, spy]) => [fromIso(x), v, spy]), years = [];
@@ -235,7 +245,7 @@ async function openDetail(r) {
   } catch (e) { console.error(e); more.replaceChildren(h('p', {}, 'Could not load the trades. Close this and try again.')); }
 }
 async function pollStrategies() {
-  try { const d = await get('/api/strategies'); if (d.version !== all?.version) { all = d; drawStrategies(); } }
+  try { const d = await get('strategies'); if (d.version !== all?.version) { all = d; drawStrategies(); } }
   catch (e) { console.error(e); if (!all) $('range').textContent = 'Could not read the results files. Trying again.'; }
   setTimeout(pollStrategies, 60000);
 }

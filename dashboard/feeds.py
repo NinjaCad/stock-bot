@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 import requests
 
 HEADERS = {"User-Agent": "Mozilla/5.0"}
-SPARK = "https://query1.finance.yahoo.com/v7/finance/spark"
+SPARK = ["https://query1.finance.yahoo.com/v7/finance/spark", "https://query2.finance.yahoo.com/v7/finance/spark"]
 YAHOO_NEWS = "https://feeds.finance.yahoo.com/rss/2.0/headline"
 TOP_NEWS = [("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html")]
 
@@ -35,7 +35,10 @@ class Cached:
 
 def _quotes(symbols):
     def part(chunk):
-        r = requests.get(SPARK, params={"symbols": ",".join(chunk), "range": "1d", "interval": "5m"}, headers=HEADERS, timeout=12)
+        for url in SPARK:
+            r = requests.get(url, params={"symbols": ",".join(chunk), "range": "1d", "interval": "5m"}, headers=HEADERS, timeout=12)
+            if r.ok:
+                break
         r.raise_for_status()
         return r.json()["spark"]["result"]
     out = {}

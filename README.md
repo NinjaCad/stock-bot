@@ -6,6 +6,8 @@ A backtester that runs 38 published trading strategies on past prices and news a
 
 This only simulates past trades. It does not connect to a broker or place orders, and it is not financial advice.
 
+**[Open the dashboard](https://caedmonjulian.com/stock-bot/)** to see prices, what the leading strategies hold now, and every result.
+
 ## Run it
 
 ```bash

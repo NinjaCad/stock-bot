@@ -1,0 +1,47 @@
+name: Dashboard website
+
+# Rebuilds the dashboard with fresh prices and publishes it to GitHub Pages.
+# Needs Settings > Pages > Source set to "GitHub Actions".
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7,22,37,52 13-21 * * 1-5"   # market hours, in UTC, for both summer and winter time
+    - cron: "41 * * * *"                 # the rest of the time, for headlines and after-close holdings
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "numpy>=2.0" "pandas>=2.2" "requests>=2.31"
+      - uses: actions/cache@v6   # keeps daily prices and the last good feeds between runs
+        with:
+          path: dashboard/.cache
+          key: dashboard-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dashboard-
+      - run: python -m unittest discover dashboard
+      - run: python dashboard/build_site.py site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -25,6 +25,12 @@ class Results(unittest.TestCase):
             self.assertEqual(results.trades(r.key)["total"], r.trades)
         self.assertFalse(shown)
 
+    def test_web_copy_uses_no_server_paths(self):
+        for name in ("index.html", "app.js", "charts.js", "style.css"):
+            text = (signals.HERE / "static" / name).read_text()
+            for bad in ('href="/', 'src="/', "from '/", "'/api", "`/api"):
+                self.assertNotIn(bad, text, name)
+
     def test_unknown_key_cannot_reach_other_files(self):
         self.assertIsNone(serve.detail("../../README"))
 
