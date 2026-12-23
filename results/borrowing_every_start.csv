@@ -1,0 +1,11 @@
+plan,starts,made_money_pct,beat_spy_pct,margin_call_pct,wiped_out_pct,typical_final,worst_final
+"Hold SPY, no borrowing",264,88.26,0.0,0.0,0.0,17179.29,7011.71
+"Margin loan, cheap broker (T-bills + 1.2%)",264,70.83,65.53,34.47,0.0,22721.48,3078.55
+"Margin loan, big broker (T-bills + 8%)",264,67.42,54.92,39.39,0.0,17863.06,1872.0
+2x fund (SSO),264,73.11,67.42,0.0,0.0,22283.92,3015.05
+3x fund (UPRO),264,69.7,63.64,0.0,23.11,25526.62,1107.75
+"Calls at today's price, 5% of account a month",264,80.68,57.95,0.0,0.0,17392.65,6279.44
+"Calls at today's price, 25% of account a month",264,57.95,50.0,0.0,27.65,16794.19,107.27
+"Calls at today's price, everything each month",264,0.0,0.0,0.0,100.0,0.85,0.0
+"Calls 2% higher, 5% of account a month",264,57.95,12.12,0.0,0.0,11559.54,4408.2
+"Calls 2% higher, everything each month",264,0.0,0.0,0.0,100.0,0.19,0.0

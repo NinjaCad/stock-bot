@@ -35,6 +35,8 @@ Tickers and other defaults are in `stockbot/config.py`.
 - `trades/<strategy>.csv`: every trade, with dates, prices, capital in and profit
 - `earlier_period.csv`: the same test on the years before 2017
 - `with_news.csv` and `trades_with_news/`: the best strategies acting only when the news agrees
+- `futures_options.csv` and `trades_futures/`: futures and options tests
+- `borrowing.csv` and `borrowing_every_start.csv`: margin loans, 2x and 3x funds and call options, compared with SPY
 - `all_us_stocks.csv`: broader check on every US stock back to 2000
 - `daily_account_values.csv`: account value each day
 
@@ -47,6 +49,7 @@ Tickers and other defaults are in `stockbot/config.py`.
 | Every US stock, including dead ones, as ready-made portfolios | [Kenneth French data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
 | Tone of economic news | [San Francisco Fed](https://www.frbsf.org/research-and-insights/data-and-indicators/daily-news-sentiment-index/) |
 | Newspaper articles on policy uncertainty | [FRED](https://fred.stlouisfed.org/series/USEPUINDXD) |
+| Option strategy indexes and VIX futures | [Cboe](https://www.cboe.com/us/indices/benchmark_indices/) |
 | Exact time of each earnings release | [SEC EDGAR](https://www.sec.gov/search-filings) |
 
 No account or key is needed. Downloads are cached in `data/`, which is not uploaded.

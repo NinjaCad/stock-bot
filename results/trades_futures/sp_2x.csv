@@ -1,0 +1,2 @@
+ticker,direction,entry_date,exit_date,entry_price,exit_price,capital_in,profit,status,return_pct
+Micro S&P 500,long,2017-01-03,2026-12-22,443.7278,1307.6932,172189.7642,57259.9711,still open,33.254

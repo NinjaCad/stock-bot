@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import academic, combos, config, engine
+from . import academic, borrow, combos, config, derivatives, engine
 from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -217,6 +217,16 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     for k, t in mixed_trades.items():
         t = t.assign(entry_date=pd.to_datetime(t.entry_date).dt.date, exit_date=pd.to_datetime(t.exit_date).dt.date)
         t.round(4).to_csv(OUT / "trades_with_news" / f"{k}.csv", index=False)
+    deriv, deriv_trades, deriv_curves, deriv_extra = derivatives.evaluate(funds, capital, cost, end, refresh)
+    (OUT / "trades_futures").mkdir(parents=True, exist_ok=True)
+    deriv.round(2).to_csv(OUT / "futures_options.csv")
+    pd.DataFrame(deriv_curves).round(2).to_csv(OUT / "futures_options_daily.csv", index_label="date")
+    for k, t in deriv_trades.items():
+        t = t.assign(entry_date=pd.to_datetime(t.entry_date).dt.date, exit_date=pd.to_datetime(t.exit_date).dt.date)
+        t.round(4).to_csv(OUT / "trades_futures" / f"{k}.csv", index=False)
+    loans, luck, loan_facts, _ = borrow.evaluate(funds, end)
+    loans.drop(columns="asked").round(2).to_csv(OUT / "borrowing.csv", index=False)
+    luck.round(2).to_csv(OUT / "borrowing_every_start.csv")
     broad = academic.table(refresh, capital, cost)
     have = coverage(markets["sp500"])
 
@@ -246,6 +256,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
           f"**{len(won)} of {len(now)} strategies beat buying and holding.** "
           f"Holding SPY turned {money(capital)} into {money(spy['final'])}, a profit of {money(spy['profit'])} from one trade "
           f"({spy['cagr_pct']:.1f}% a year, worst drop {spy['max_drawdown_pct']:.0f}%, Sharpe {spy['sharpe']:.2f}).", "",
+          f"These {len(now)} trade stocks and funds. [Futures and options](#futures-and-options) are scored separately below.", "",
           "![Extra profit versus SPY](results/profit.png)", "",
           '**"Worked" means:** more final profit than buying and holding SPY over the same dates, after trading costs. '
           "Stock-picking strategies must also beat holding all the stocks they choose from equally. "
@@ -267,6 +278,8 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            "It covers companies in the index at the end of 2016 that still trade today, so both it and its equal-weight benchmark are flattered.",
            "- Individual headlines are not tested. The main free archive, GDELT, refused our requests for being too frequent, even when spaced minutes apart.", "",
            *combo_section(mixed, capital),
+           *derivatives.section(deriv, deriv_extra, capital),
+           *borrow.section(loans, luck, loan_facts),
            "## Could the winners be luck?", "",
            table(won, ["Strategy", "Edge t-stat", "Earlier period", "Average invested"],
                  lambda k, r: [r.strategy, f"{r.edge_t:.1f}", r.early_verdict if isinstance(r.early_verdict, str) else "not tested", pct(r.avg_invested_pct)])

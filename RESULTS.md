@@ -2,6 +2,8 @@
 
 **4 of 38 strategies beat buying and holding.** Holding SPY turned $10,000 into $37,799, a profit of $27,799 from one trade (14.3% a year, worst drop -34%, Sharpe 0.69).
 
+These 38 trade stocks and funds. [Futures and options](#futures-and-options) are scored separately below.
+
 ![Extra profit versus SPY](results/profit.png)
 
 **"Worked" means:** more final profit than buying and holding SPY over the same dates, after trading costs. Stock-picking strategies must also beat holding all the stocks they choose from equally. The dates come after each rule was published, so newer rules start later, and no rule was tuned on this data.
@@ -134,6 +136,215 @@ Mixes that beat the no-news version in all three periods (before 2017, 2017 to 2
 | [S&P 500 momentum](results/trades_with_news/sp500_momentum__upbeat__cash.csv) | news mood is better than its 1-year average, otherwise cash | $10,000 | **$1,687** | $27,169 | $27,799 | 2,864 | -44% | -2.8 |
 
 The t-stat compares each mix with its no-news version. None is convincing unless it is near 3. The base strategies were picked because they did well since 2017, so compare each mix with its own no-news column, not only with SPY.
+
+## Futures and options
+
+**Options: 0 of 14 beat holding SPY. Futures: 2 of 8.** The futures winners both hold S&P futures with borrowed exposure, so they win in a rising market and fall harder in a crash. Better return per unit of risk (Sharpe) than SPY over the same dates: none.
+
+### Options
+
+| Strategy | Data | From | Capital in | Profit | SPY profit | Worst drop | SPY worst drop | Sharpe | SPY Sharpe | Trades |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| S&P plus VIX calls | options index | 2017 | $10,000 | **$21,366** | $27,943 | -30% | -34% | 0.67 | 0.69 | 119 |
+| Buy put protection | options index | 2017 | $10,000 | **$17,935** | $27,799 | -23% | -34% | 0.67 | 0.69 | 119 |
+| Collar | options index | 2017 | $10,000 | **$16,372** | $27,943 | -18% | -34% | 0.65 | 0.69 | 119 |
+| Covered calls, 30 delta | options index | 2017 | $10,000 | **$14,919** | $27,943 | -32% | -34% | 0.51 | 0.69 | 119 |
+| Covered calls, 2% higher | options index | 2017 | $10,000 | **$14,156** | $27,799 | -31% | -34% | 0.50 | 0.69 | 119 |
+| Nasdaq covered call fund (QYLD) | real fund | 2017 | $10,000 | **$13,523** | $27,799 | -25% | -34% | 0.46 | 0.69 | 1 |
+| Covered call fund (XYLD) | real fund | 2017 | $10,000 | **$11,466** | $27,799 | -33% | -34% | 0.43 | 0.69 | 1 |
+| Sell S&P puts monthly | options index | 2017 | $10,000 | **$10,375** | $27,943 | -30% | -34% | 0.34 | 0.69 | 119 |
+| Option income fund (JEPI) | real fund | 2020 | $10,000 | **$9,708** | $16,919 | -14% | -24% | 0.73 | 0.79 | 1 |
+| Covered calls, at the money | options index | 2017 | $10,000 | **$9,223** | $27,799 | -30% | -34% | 0.37 | 0.69 | 119 |
+| Sell S&P puts weekly | options index | 2017 | $10,000 | **$660** | $27,799 | -30% | -34% | -0.09 | 0.69 | 517 |
+| Iron condor | options index | 2017 | $10,000 | **$314** | $27,799 | -21% | -34% | -0.26 | 0.69 | 119 |
+| Iron butterfly | options index | 2017 | $10,000 | **-$2,680** | $27,943 | -45% | -34% | -0.43 | 0.69 | 119 |
+| Crash protection fund (TAIL) | real fund | 2017 | $10,000 | **-$5,172** | $26,049 | -55% | -34% | -0.60 | 0.67 | 1 |
+
+### Futures
+
+| Strategy | Data | From | Capital in | Profit | SPY profit | Worst drop | SPY worst drop | Sharpe | SPY Sharpe | Trades |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [S&P futures at 2x](results/trades_futures/sp_2x.csv) | modelled futures | 2017 | $10,000 | **$67,774** | $27,799 | -61% | -34% | 0.66 | 0.69 | 1 |
+| [S&P futures at 2x above the 200-day](results/trades_futures/sp_2x_trend.csv) | modelled futures | 2017 | $10,000 | **$39,548** | $27,799 | -36% | -34% | 0.69 | 0.69 | 30 |
+| [Trend following, 12 markets](results/trades_futures/trend.csv) | modelled futures | 2017 | $10,000 | **$12,849** | $27,799 | -32% | -34% | 0.41 | 0.69 | 189 |
+| Trend-following futures fund (DBMF) | real fund | 2019 | $10,000 | **$9,608** | $18,354 | -20% | -34% | 0.55 | 0.65 | 1 |
+| [Turtle breakouts, 12 markets](results/trades_futures/turtle.csv) | modelled futures | 2017 | $10,000 | **$2,796** | $27,799 | -25% | -34% | 0.09 | 0.69 | 552 |
+| [Short VIX futures](results/trades_futures/vix_short.csv) | real futures prices | 2017 | $10,000 | **$429** | $27,943 | -26% | -34% | -0.15 | 0.69 | 123 |
+| [Short or long VIX futures](results/trades_futures/vix_both.csv) | real futures prices | 2017 | $10,000 | **-$2,471** | $27,943 | -51% | -34% | -0.29 | 0.69 | 164 |
+| Short VIX fund (SVXY) | real fund | 2017 | $10,000 | **-$4,320** | $27,799 | -95% | -34% | 0.21 | 0.69 | 1 |
+
+For option indexes, trades counts how many times the option was replaced. A real fund is one purchase.
+
+### What happened in crashes
+
+| Strategy | 2008 crash | Feb 2018 | 2020 crash | 2022 |
+|---|---:|---:|---:|---:|
+| S&P futures at 2x | -83% | -20% | -61% | -46% |
+| S&P futures at 2x above the 200-day | -10% | -20% | -36% | -20% |
+| S&P plus VIX calls | -44% | -10% | 28% | -30% |
+| Buy put protection | -42% | -7% | -12% | -22% |
+| Collar | n/a | -8% | -15% | -17% |
+| Covered calls, 30 delta | -47% | -9% | -32% | -22% |
+| Covered calls, 2% higher | -45% | -9% | -31% | -22% |
+| Nasdaq covered call fund (QYLD) | n/a | -7% | -24% | -24% |
+| Trend following, 12 markets | n/a | -14% | -3% | 39% |
+| Covered call fund (XYLD) | n/a | -9% | -33% | -18% |
+| Sell S&P puts monthly | -35% | -7% | -29% | -14% |
+| Option income fund (JEPI) | n/a | n/a | n/a | -12% |
+| Trend-following futures fund (DBMF) | n/a | n/a | -7% | 32% |
+| Covered calls, at the money | -40% | -8% | -30% | -18% |
+| Turtle breakouts, 12 markets | n/a | -10% | 14% | 18% |
+| Sell S&P puts weekly | -26% | -9% | -25% | -20% |
+| Short VIX futures | 8% | 0% | 0% | -7% |
+| Iron condor | 1% | -5% | -9% | -6% |
+| Short or long VIX futures | 63% | 1% | 33% | -18% |
+| Iron butterfly | -2% | -4% | -3% | -5% |
+| Short VIX fund (SVXY) | n/a | -93% | -55% | -23% |
+| Crash protection fund (TAIL) | n/a | 6% | 28% | -4% |
+
+### Is $10,000 enough?
+
+- **Selling SPY puts or covered calls: no.** One contract covers 100 shares, about $72,870 at today's price. A fund such as XYLD is the small-account route.
+- **One Micro S&P future: only just.** It controls about $37,074 of stock, 3.7 times a $10,000 account, so a 10% market fall would lose about $3,707.
+- **Trend following across 12 markets: no.** With whole contracts, small accounts can only hold a few of them:
+
+| Account | Markets it could trade | Return since 2017 | Worst drop | Peak margin used |
+|---|---:|---:|---:|---:|
+| $10,000 | 3 of 12 | 59% | -10% | 29% |
+| $25,000 | 10 of 12 | 63% | -26% | 44% |
+| $50,000 | 11 of 12 | 101% | -30% | 57% |
+| $100,000 | 12 of 12 | 187% | -33% | 47% |
+| $250,000 | 12 of 12 | 95% | -31% | 55% |
+| $1,000,000 | 12 of 12 | 128% | -32% | 53% |
+
+One Micro S&P contract in a $10,000 account, from its launch in May 2019:
+
+| Plan | Profit | SPY profit | Worst drop | SPY worst drop | Trades |
+|---|---:|---:|---:|---:|---:|
+| Hold 1 Micro S&P contract | $22,983 | $18,185 | -46% | -34% | 1 |
+| 1 contract, only above the 200-day average | $18,331 | $18,185 | -28% | -34% | 23 |
+
+The contract was about 1.5 times the account in 2019. Starting today it would be more than twice that leverage, so do not expect the same worst drop.
+
+### Before 2017
+
+| Strategy | From | Profit | SPY profit | Worst drop | SPY worst drop | Sharpe |
+|---|---:|---:|---:|---:|---:|---:|
+| Short VIX futures | 2007 | $22,042 | $9,340 | -10% | -55% | 1.32 |
+| Short or long VIX futures | 2007 | $35,035 | $9,340 | -14% | -55% | 1.26 |
+| Short VIX fund (SVXY) | 2011 | $76,399 | $13,001 | -68% | -13% | 0.97 |
+| Covered call fund (XYLD) | 2013 | $3,267 | $5,242 | -12% | -13% | 0.76 |
+| Nasdaq covered call fund (QYLD) | 2013 | $1,555 | $3,366 | -12% | -13% | 0.48 |
+| Trend following, 12 markets | 2008 | $6,630 | $11,139 | -34% | -47% | 0.43 |
+| S&P futures at 2x above the 200-day | 2000 | $29,305 | $10,711 | -44% | -55% | 0.43 |
+| Turtle breakouts, 12 markets | 2008 | $5,894 | $11,139 | -29% | -47% | 0.41 |
+| S&P plus VIX calls | 2006 | $8,148 | $11,465 | -44% | -55% | 0.35 |
+| Sell S&P puts monthly | 2000 | $14,709 | $10,711 | -37% | -55% | 0.34 |
+| Covered calls, at the money | 2002 | $9,039 | $15,901 | -41% | -55% | 0.29 |
+| S&P futures at 2x | 2000 | $11,683 | $10,711 | -83% | -55% | 0.28 |
+| Covered calls, 30 delta | 2000 | $12,461 | $10,711 | -47% | -55% | 0.27 |
+| Covered calls, 2% higher | 2000 | $11,333 | $10,711 | -45% | -55% | 0.24 |
+| Sell S&P puts weekly | 2006 | $3,920 | $11,835 | -29% | -55% | 0.23 |
+| Iron condor | 2000 | $6,543 | $10,711 | -18% | -55% | 0.21 |
+| Collar | 2008 | $761 | $11,056 | -28% | -47% | 0.13 |
+| Buy put protection | 2000 | $3,937 | $10,711 | -43% | -55% | 0.10 |
+| Iron butterfly | 2000 | $2,456 | $10,711 | -37% | -55% | 0.03 |
+
+### How real is this data?
+
+- **Options index:** Cboe's own strategy indexes. They use real traded option prices and include dividends, but they are paper portfolios with no fees. We subtract the same trading cost as elsewhere each time the option is replaced. Values from before an index launched were back-filled by Cboe.
+- **Modelled futures:** fund returns minus the T-bill rate, which is close to what a futures contract earns. For the S&P 500 this matched real futures month by month (0.997 correlation). Oil and gas use funds that hold futures, so their rolling losses are included. We charge for every roll, and position sizes use each contract's real dollar value.
+- **Real futures prices:** daily settlement prices of every VIX contract from Cboe, with one full tick (0.05) of cost per side. The one-tenth-size Mini VIX future only began in 2020, so a small account could not have traded this before then.
+- Margin is assumed to be 10% of contract value. Brokers can raise it without notice, usually during a crash.
+
+**Not tested:** options on single stocks, same-day (0DTE) options, the wheel, spreads around earnings, and anything else that needs years of historical option quotes. The one free source we found, DoltHub, had no SPY quotes on the 2019 days we checked, and its public query service was too slow to run full tests on. Strategies based on the gap between futures months are also untested, except for VIX.
+
+## Could borrowing or options grow a small account?
+
+**Sometimes, but the same plans can lose almost everything.** In the good years since 2017, borrowing beat plain SPY, and a cheap loan nearly doubled its profit. Started in 2000, a margin loan made less than plain SPY and was down about 90% along the way. Putting the whole account into monthly calls lost at least 90% within five years from every starting month we tested.
+
+### Every possible start: $10,000 held for 5 years
+
+One test for each starting month since 2000 (264 starts). They overlap, so treat the percentages as rough.
+
+| Plan | Made money | Beat SPY | Forced sale by broker | Lost 90% or more at some point | Typical ending | Worst ending |
+|---|---:|---:|---:|---:|---:|---:|
+| Hold SPY, no borrowing | 88% | n/a | n/a | 0% | $17,179 | $7,012 |
+| Margin loan, cheap broker (T-bills + 1.2%) | 71% | 66% | 34% | 0% | $22,721 | $3,079 |
+| Margin loan, big broker (T-bills + 8%) | 67% | 55% | 39% | 0% | $17,863 | $1,872 |
+| 2x fund (SSO) | 73% | 67% | n/a | 0% | $22,284 | $3,015 |
+| 3x fund (UPRO) | 70% | 64% | n/a | 23% | $25,527 | $1,108 |
+| Calls at today's price, 5% of account a month | 81% | 58% | n/a | 0% | $17,393 | $6,279 |
+| Calls at today's price, 25% of account a month | 58% | 50% | n/a | 28% | $16,794 | $107 |
+| Calls at today's price, everything each month | 0% | 0% | n/a | 100% | $1 | $0 |
+| Calls 2% higher, 5% of account a month | 58% | 12% | n/a | 0% | $11,560 | $4,408 |
+| Calls 2% higher, everything each month | 0% | 0% | n/a | 100% | $0 | $0 |
+
+### Starting in January 2017, a good time, with $10,000
+
+| Plan | Ends with | Profit | Worst drop | Wiped out? | Detail |
+|---|---:|---:|---:|---:|---:|
+| Hold SPY, no borrowing | $37,784 | **$27,784** | -34% | no |  |
+| Margin loan, cheap broker (T-bills + 1.2%) | $61,104 | **$51,104** | -51% | no | $4,465 interest, 0 forced sales |
+| Margin loan, big broker (T-bills + 8%) | $47,077 | **$37,077** | -59% | no | $18,491 interest, 0 forced sales |
+| 2x fund (SSO) | $67,717 | **$57,717** | -59% | no |  |
+| 3x fund (UPRO) | $92,273 | **$82,273** | -77% | no |  |
+| Calls at today's price, 5% of account a month | $39,146 | **$29,146** | -15% | no | 56 of 114 bets paid off |
+| Calls at today's price, 25% of account a month | $111,037 | **$101,037** | -85% | no | 59 of 119 bets paid off |
+| Calls at today's price, everything each month | $75 | **-$9,925** | -100% | yes | 1 of 3 bets paid off |
+| Calls 2% higher, 5% of account a month | $23,315 | **$13,315** | -35% | no | 40 of 117 bets paid off |
+| Calls 2% higher, everything each month | $10 | **-$9,990** | -100% | yes | 1 of 3 bets paid off |
+
+### Starting in January 2017, a good time, with $500
+
+| Plan | Ends with | Profit | Worst drop | Wiped out? | Detail |
+|---|---:|---:|---:|---:|---:|
+| Hold SPY, no borrowing | $1,889 | **$1,389** | -34% | no |  |
+| 2x fund (SSO) | $3,386 | **$2,886** | -59% | no |  |
+| 3x fund (UPRO) | $4,614 | **$4,114** | -77% | no |  |
+| Calls at today's price, 5% of account a month | $640 | **$140** | -0% | no | could not afford one contract |
+| Calls at today's price, 25% of account a month | $640 | **$140** | -0% | no | could not afford one contract |
+| Calls at today's price, everything each month | $149 | **-$351** | -93% | no | 1 of 3 bets paid off |
+| Calls 2% higher, 5% of account a month | $640 | **$140** | -0% | no | could not afford one contract |
+| Calls 2% higher, everything each month | $5 | **-$495** | -100% | yes | 1 of 3 bets paid off |
+
+### Starting in January 2000, a bad time, with $10,000
+
+| Plan | Ends with | Profit | Worst drop | Wiped out? | Detail |
+|---|---:|---:|---:|---:|---:|
+| Hold SPY, no borrowing | $80,420 | **$70,420** | -55% | no |  |
+| Margin loan, cheap broker (T-bills + 1.2%) | $50,240 | **$40,240** | -89% | no | $3,091 interest, 2 forced sales |
+| Margin loan, big broker (T-bills + 8%) | $11,530 | **$1,530** | -96% | yes | $6,835 interest, 4 forced sales |
+| 2x fund (SSO) | $93,576 | **$83,576** | -89% | no |  |
+| 3x fund (UPRO) | $51,517 | **$41,517** | -98% | yes |  |
+| Calls at today's price, 5% of account a month | $57,955 | **$47,955** | -32% | no | 142 of 321 bets paid off |
+| Calls at today's price, 25% of account a month | $675 | **-$9,325** | -96% | yes | 5 of 27 bets paid off |
+| Calls at today's price, everything each month | $21 | **-$9,979** | -100% | yes | 0 of 1 bets paid off |
+| Calls 2% higher, 5% of account a month | $8,664 | **-$1,336** | -66% | no | 85 of 257 bets paid off |
+| Calls 2% higher, everything each month | $17 | **-$9,983** | -100% | yes | 0 of 2 bets paid off |
+
+### Starting in January 2000, a bad time, with $500
+
+| Plan | Ends with | Profit | Worst drop | Wiped out? | Detail |
+|---|---:|---:|---:|---:|---:|
+| Hold SPY, no borrowing | $4,021 | **$3,521** | -55% | no |  |
+| 2x fund (SSO) | $4,679 | **$4,179** | -89% | no |  |
+| 3x fund (UPRO) | $2,576 | **$2,076** | -98% | yes |  |
+| Calls at today's price, 5% of account a month | $839 | **$339** | -0% | no | could not afford one contract |
+| Calls at today's price, 25% of account a month | $650 | **$150** | -22% | no | 0 of 1 bets paid off |
+| Calls at today's price, everything each month | $36 | **-$464** | -95% | yes | 0 of 2 bets paid off |
+| Calls 2% higher, 5% of account a month | $839 | **$339** | -0% | no | could not afford one contract |
+| Calls 2% higher, everything each month | $22 | **-$478** | -97% | yes | 0 of 1 bets paid off |
+
+### Details
+
+- **Margin loans** need at least $2,000 of your own money in the US, so they are missing from the $500 tables. We borrow as much as you put in, never add cash, and the broker sells when your share falls below 30%. Loan rates are T-bills plus 1.2% or 8.0%, set to match December 2026 prices of about 5.5% and 12.3%.
+- **2x and 3x funds** borrow inside the fund, so you cannot owe money or get a margin call. Before the funds launched (2006 and 2009) we use a model. Where both exist, the model earned 15.1% a year against the real 14.8% for 2x, and 31.3% against 30.7% for 3x.
+- **Call options are modelled, not real quotes.** We price them from the VIX, tuned so that selling them matches Cboe's real covered-call indexes. One contract at today's price cost about $2,342 on 2026-11-20, so $500 cannot buy one today. Where the $500 tables show a few bets, that is because SPY was cheaper then. Calls at today's price lost money in 55% of months, and calls 2% higher in 67%.
+- We compared the model with real quotes from DoltHub's free SPY option data on twelve days from 2020 to 2024. For calls at the money it was typically 2% too cheap, and between 14% too cheap and 17% too dear on single days. Calls 2% higher were less accurate, up to 79% too dear, so trust those rows least.
+- The 25%-a-month result is fragile. If calls had cost 5% more, its profit since 2017 falls from $101,037 to $26,372, and at 10% more to $3,512.
+- For call plans, the account is checked once a month at expiry, so their real worst drops were deeper than shown.
+- Taxes are not included. Monthly options are normally taxed every year.
 
 ## Could the winners be luck?
 
