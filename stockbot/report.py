@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import academic, borrow, combos, config, derivatives, engine, luck as chance, taxes
+from . import academic, borrow, combos, config, derivatives, engine, luck as chance, single_stocks, taxes
 from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -233,9 +233,13 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     curves = {k: r.equity for k, r in {**runs, **mixed_runs}.items()} | deriv_curves
     pd.DataFrame({k: r.equity for k, r in mixed_runs.items()}).round(2).to_csv(OUT / "with_news_daily.csv", index_label="date")
     market = hold(funds, begin, end, capital, cost).equity
-    odds = chance.score(chance.leads(curves, market))
+    leads = chance.leads(curves, market)
+    odds = chance.score(leads)
     odds["beta"] = chance.beta(curves, market)
     odds.round(3).rename_axis("key").to_csv(OUT / "luck.csv")
+    single, single_rules, joint = single_stocks.evaluate(funds, capital, cost, end, refresh, leads)
+    single.round(2).to_csv(OUT / "single_stocks.csv", index=False)
+    single_rules.round(2).to_csv(OUT / "single_stocks_by_rule.csv")
     broad = academic.table(refresh, capital, cost)
     have = coverage(markets["sp500"])
 
@@ -260,6 +264,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     info = {s.key: s for s in STRATEGIES}
     news = now[now.news]
     pct = lambda x: f"{x:.0f}%"
+    names = {**now.strategy, **{k: f"{r.strategy} + news ({r.news_rule})" for k, r in mixed.iterrows()}, **deriv.strategy}
 
     md = [f"# Results: {span}", "",
           f"**{len(won)} of {len(now)} strategies beat buying and holding.** "
@@ -290,7 +295,8 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            *derivatives.section(deriv, deriv_extra, capital),
            *derivatives.other_section(deriv),
            *borrow.section(loans, luck, loan_facts),
-           *taxes.section(taxed, odds, {**now.strategy, **{k: f"{r.strategy} + news ({r.news_rule})" for k, r in mixed.iterrows()}, **deriv.strategy}, capital),
+           *single_stocks.section(single, single_rules, joint, names, capital),
+           *taxes.section(taxed, odds, names, capital),
            "## Could the winners be luck?", "",
            table(won, ["Strategy", "Edge t-stat", "Earlier period", "Average invested"],
                  lambda k, r: [r.strategy, f"{r.edge_t:.1f}", r.early_verdict if isinstance(r.early_verdict, str) else "not tested", pct(r.avg_invested_pct)])

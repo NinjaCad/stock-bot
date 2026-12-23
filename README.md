@@ -40,6 +40,7 @@ Tickers and other defaults are in `stockbot/config.py`.
 - `after_tax.csv`: ending value of every test before and after tax, for a lump sum and for monthly deposits
 - `luck.csv`: chance that each result is luck, alone and after counting every test
 - `with_news_daily.csv`: daily account values of the news mixes
+- `single_stocks.csv` and `single_stocks_by_rule.csv`: timing rules on 68 stocks one at a time, compared with holding the same stock
 - `all_us_stocks.csv`: broader check on every US stock back to 2000
 - `daily_account_values.csv`: account value each day
 

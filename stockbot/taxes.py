@@ -117,7 +117,7 @@ def from_trades(run, market, capital):
             sell(n - 1, j, size, close[-1, j], 0.0)
     held = np.vstack([np.zeros(len(names)), np.cumsum(change, axis=0)[:-1]])  # units held overnight into each day
     income = held * paid
-    bond = np.array([t in BOND_LIKE for t in names])
+    bond = np.array([t in BOND_LIKE for t in names], dtype=bool)
     dividends = _by_year(income[:, ~bond].sum(axis=1), year, starts) - moved
     other = _by_year(income[:, bond].sum(axis=1) + run.interest, year, starts) + moved
     return _settle(run.equity, capital, starts, short, long, other, dividends)

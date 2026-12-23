@@ -415,6 +415,42 @@ One test for each starting month since 2000 (264 starts). They overlap, so treat
 - For call plans, the account is checked once a month at expiry, so their real worst drops were deeper than shown.
 - Taxes are not included. Monthly options are normally taxed every year.
 
+## Trading one stock at a time
+
+**The rules beat simply holding the same stock in 194 of 952 (20%) tests.** We ran 14 published timing rules on each of 68 well-known stocks, since 2017 or about 14 months after the stock listed.
+
+| Rule | Beat holding the stock | After tax | Beat SPY | Smaller worst drop | Typical profit | Typical profit from holding | Beat holding before 2017 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Volatility managed | **22 of 68** | 17 of 68 | 23 of 68 | 9 of 68 | $12,932 | $16,990 | 46 of 63 |
+| Golden cross 50/200 | **19 of 68** | 18 of 68 | 21 of 68 | 51 of 68 | $11,241 | $16,990 | 8 of 63 |
+| Internal bar strength | **19 of 68** | 16 of 68 | 13 of 68 | 62 of 68 | $10,770 | $16,990 | 36 of 63 |
+| Faber 10-month average | **18 of 68** | 16 of 68 | 17 of 68 | 56 of 68 | $12,561 | $16,990 | 15 of 63 |
+| 12-month trend | **17 of 68** | 14 of 68 | 16 of 68 | 49 of 68 | $8,762 | $16,990 | 15 of 63 |
+| MACD crossover | **17 of 68** | 14 of 68 | 10 of 68 | 62 of 68 | $8,068 | $16,990 | 4 of 63 |
+| 200-day moving average | **16 of 68** | 15 of 68 | 13 of 68 | 58 of 68 | $9,729 | $16,990 | 10 of 63 |
+| Double 7s | **13 of 68** | 11 of 68 | 6 of 68 | 58 of 68 | $6,158 | $16,990 | 12 of 63 |
+| Sell in May | **13 of 68** | 8 of 68 | 7 of 68 | 52 of 68 | $9,480 | $16,990 | 19 of 63 |
+| Bollinger band bounce | **11 of 68** | 10 of 68 | 2 of 68 | 66 of 68 | $6,624 | $16,990 | 5 of 63 |
+| Three down days | **11 of 68** | 9 of 68 | 1 of 68 | 68 of 68 | $4,839 | $16,990 | 6 of 63 |
+| RSI(2) dip buying | **9 of 68** | 7 of 68 | 2 of 68 | 68 of 68 | $4,466 | $16,990 | 6 of 63 |
+| Turn of the month | **8 of 68** | 9 of 68 | 2 of 68 | 68 of 68 | $3,714 | $16,990 | 7 of 63 |
+| Overnight only | **1 of 68** | 1 of 68 | 0 of 68 | 9 of 68 | -$7,732 | $16,990 | 5 of 63 |
+
+Typical means the middle stock of the 68, on $10,000. Volatility managed can borrow up to half the account again, so its wins come partly from extra risk.
+
+### Is a win on one stock worth trusting?
+
+- **Wins mostly did not repeat.** Of the 148 winning pairs that could also be tested before 2017, 36% had won back then too. Across all pairs, winners or not, the figure was 22%.
+- **None passes a luck test.** The strongest case, Volatility managed on NVDA, still has a 44% chance of being luck after counting all 1,054 tests in this project. The usual bar is 5%.
+- Averaged over all the stocks, no rule had a lead over holding that passes the same bar. The best was Volatility managed, with a 91% chance of luck.
+- Counting these extra tests also raises the luck score of the best result in the main tests, S&P futures at 2x, to 92%.
+
+### How the choice of stocks tilts this
+
+The 68 stocks were picked because people know them today, so companies that went bust are missing. That makes holding look better than it would have been for stocks picked back then. Holding beat SPY for 22 of the 68. The rules beat holding in 167 of 644 (26%) tests on stocks that trailed SPY, and in 27 of 308 (9%) on stocks that beat it. Rules that step aside help most on stocks that did badly, but you only know which those are afterwards.
+
+Every pair is in `results/single_stocks.csv`.
+
 ## After tax, with monthly deposits, and luck
 
 **13 of 102 tests ended ahead of SPY before tax, and 9 of the 96 we could tax ended ahead after tax.** Allowing for all 102 tests, none pass the usual 5% bar for ruling out luck.
