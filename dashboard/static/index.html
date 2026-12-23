@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Stock Bot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232456d6'/%3E%3Cpath d='M7 21l6-7 5 4 7-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="r1" x1="0" y1="0" x2="1" y2="1"><stop class="a1"/><stop offset="1" class="a2"/></linearGradient>
+    <linearGradient id="r2" x1="1" y1="0" x2="0" y2="1"><stop class="b1"/><stop offset="1" class="b2"/></linearGradient>
+  </defs>
+  <path fill="url(#r1)" d="M-100 640C200 380 420 760 760 520S1300 60 1750 210V430C1380 290 1130 610 800 760S260 640-100 900Z"/>
+  <path fill="url(#r2)" d="M-100 180C240 20 480 330 820 210S1340-60 1750-40V60C1400 80 1180 300 860 350S260 190-100 380Z"/>
+  <path fill="url(#r2)" d="M300 1080C620 780 980 960 1220 800S1560 560 1750 620V800C1520 790 1400 930 1180 1010S700 1040 560 1160Z"/>
+</svg></div>
+<nav class="side glass dark-glass" aria-label="Pages">
+  <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-7 4 4 8-9"/></svg>Stock Bot</p>
+  <a href="#live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</a>
+  <a href="#strategies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Strategies</a>
+  <p class="foot">Watching only. No broker is connected and no trades are placed. Not financial advice.</p>
+</nav>
+<main>
+  <section id="live" hidden>
+    <header><h1>Live</h1><p id="status" class="status" role="status">Loading prices</p></header>
+    <div id="tiles" class="tiles"></div>
+    <div class="split">
+      <article class="glass card"><h2>Leading strategies today</h2>
+        <p class="sub">Approximate move since the last close, if you held what each strategy holds</p>
+        <div id="legend" class="legend"></div><div id="today" class="chart"></div></article>
+      <article class="glass card news"><h2>Headlines</h2><p class="sub" id="newsnote">For the funds and stocks held below</p><ul id="news" tabindex="0" aria-label="Headlines"></ul></article>
+    </div>
+    <h2 class="over">What the leaders hold now</h2>
+    <p class="note" id="livenote"></p>
+    <div id="leaders" class="leaders"></div>
+    <p class="fine" id="source"></p>
+  </section>
+  <section id="strategies" hidden>
+    <header><h1>Strategies</h1><p class="status" id="range"></p></header>
+    <div id="counts" class="tiles"></div>
+    <p class="note" id="proof"></p>
+    <div class="filters" id="filters"></div>
+    <article class="glass card flush"><div class="scroll" id="table" tabindex="0" role="region" aria-label="Strategy outcomes"></div></article>
+    <article class="glass card" id="broadcard"><h2>Wider check: every US stock since 2000</h2>
+      <p class="sub">Ready-made academic portfolios that include companies that went bust. Profit on $10,000. These have no trade lists.</p>
+      <div class="scroll" id="broad" tabindex="0" role="region" aria-label="Wider check"></div></article>
+  </section>
+</main>
+<dialog id="detail" class="glass" aria-labelledby="dname"></dialog>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

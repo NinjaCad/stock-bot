@@ -1,0 +1,134 @@
+"""Reads what the backtester already wrote (RESULTS.md and results/). Never writes there."""
+from pathlib import Path
+import re
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "results"
+WORKED, PROFIT, LOST = "worked", "less", "lost"
+
+
+def clean(v):
+    """Make a value safe for JSON: blanks become None."""
+    if pd.isna(v):
+        return None
+    return v.item() if hasattr(v, "item") else v
+
+
+def rows(df):
+    return [{k: clean(v) for k, v in r.items()} for r in df.to_dict("records")]
+
+
+def outcome(profit, *benchmarks):
+    if profit > max(benchmarks):
+        return WORKED
+    return PROFIT if profit > 0 else LOST
+
+
+def rules():
+    """The rule, tickers and source of each strategy, from the "The rules" table in RESULTS.md."""
+    out, inside = {}, False
+    for line in (ROOT / "RESULTS.md").read_text().splitlines():
+        if line.startswith("## "):
+            inside = line.strip() == "## The rules"
+        elif inside and line.startswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) == 4 and cells[0] != "Strategy" and not cells[0].startswith("--"):
+                link = re.fullmatch(r"\[link\]\((https?://\S+)\)", cells[3])
+                out[cells[0]] = {"rule": cells[1], "universe": cells[2], "source": link[1] if link else cells[3]}
+    return out
+
+
+def _single(name, known):
+    """summary.csv or earlier_period.csv, one row per strategy."""
+    out = []
+    for r in rows(pd.read_csv(OUT / name)):
+        benches = [r["spy_profit"]] + [r[k] for k in ("same_stocks_profit",) if r.get(k) is not None]
+        out.append({
+            "key": r["key"], "kind": "news" if r["news"] else "price", "name": r["strategy"],
+            "from": r["start"], "to": r["end"], "capital": r["capital"], "profit": r["profit"], "final": r["final"],
+            "spy": r["spy_profit"], "sameStocks": r.get("same_stocks_profit"), "trades": r["trades"], "win": r["win_rate_pct"],
+            "yearly": r["cagr_pct"], "drop": r["max_drawdown_pct"], "sharpe": r["sharpe"], "t": r["edge_t"],
+            "early": r.get("early_verdict"), "outcome": outcome(r["profit"], *benches), **known.get(r["strategy"], {}),
+        })
+    return out
+
+
+def _mixes(base):
+    """with_news.csv: a strategy that only acts while the news agrees."""
+    path = OUT / "with_news.csv"
+    if not path.exists():
+        return []
+    first = base[0]
+    out = []
+    for r in rows(pd.read_csv(path)):
+        parent = next((b for b in base if b["key"] == r["base"]), first)
+        out.append({
+            "key": r["key"], "kind": "mix", "name": r["strategy"], "newsRule": r["news_rule"], "base": r["base"],
+            "from": parent["from"], "to": parent["to"], "capital": r["capital"], "profit": r["full_profit"],
+            "final": r["capital"] + r["full_profit"], "spy": r["full_spy_profit"], "noNews": r["full_no_news_profit"],
+            "trades": r["trades"], "win": None, "yearly": None, "drop": r["max_drawdown_pct"], "sharpe": r["sharpe"],
+            "t": r["full_edge_t"], "outcome": outcome(r["full_profit"], r["full_spy_profit"]),
+            "rule": parent.get("rule"), "universe": parent.get("universe"), "source": parent.get("source"),
+            "chosen": bool(r["chosen"]),
+            "periods": [{"label": label, "profit": r[f"{w}_profit"], "noNews": r[f"{w}_no_news_profit"], "spy": r[f"{w}_spy_profit"]}
+                        for w, label in (("before_2017", "Before 2017"), ("choose", "2017 to 2021"), ("check", "2022 onwards"))
+                        if r.get(f"{w}_profit") is not None],
+        })
+    return out
+
+
+def load():
+    known = rules()
+    now = _single("summary.csv", known)
+    # A mix trades a different number of times to its parent, so work its win rate out from its own trade list.
+    mixes = _mixes(now)
+    for m in mixes:
+        path = OUT / "trades_with_news" / f"{m['key']}.csv"
+        if path.exists():
+            t = pd.read_csv(path, usecols=["profit", "status"])
+            done = t[t.status == "closed"]
+            m["win"] = 100 * float((done.profit > 0).mean()) if len(done) else None
+    early = OUT / "earlier_period.csv"
+    broad = OUT / "all_us_stocks.csv"
+    return {
+        "version": version(), "now": now + mixes,
+        "early": _single(early.name, known) if early.exists() else [],
+        "broad": rows(pd.read_csv(broad)) if broad.exists() else [],
+    }
+
+
+def version():
+    """Changes whenever the backtester rewrites its output."""
+    files = [ROOT / "RESULTS.md", *OUT.glob("*.csv")]
+    return str(max(f.stat().st_mtime_ns for f in files))
+
+
+def trades(key, limit=200):
+    """Newest trades first. `key` must already have been checked against load()."""
+    folder = "trades_with_news" if "__" in key else "trades"
+    path = OUT / folder / f"{key}.csv"
+    if not path.exists():
+        return {"total": 0, "rows": []}
+    t = pd.read_csv(path)
+    return {"total": len(t), "rows": rows(t.iloc[::-1].head(limit))}
+
+
+def still_open(key):
+    """Tickers a strategy held on the last day of the backtest."""
+    path = OUT / "trades" / f"{key}.csv"
+    if not path.exists():
+        return []
+    t = pd.read_csv(path)
+    return sorted(t[t.status == "still open"].ticker.unique())
+
+
+def curve(key):
+    """Account value about once a week, plus the last day."""
+    d = pd.read_csv(OUT / "daily_account_values.csv", index_col="date")
+    if key not in d:
+        return {}
+    s = d[key].dropna()
+    pick = s.iloc[sorted({*range(0, len(s), 5), len(s) - 1})]
+    return {day: float(v) for day, v in pick.items()}
