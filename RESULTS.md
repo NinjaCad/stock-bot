@@ -259,6 +259,75 @@ The contract was about 1.5 times the account in 2019. Starting today it would be
 
 **Not tested:** options on single stocks, same-day (0DTE) options, the wheel, spreads around earnings, and anything else that needs years of historical option quotes. The one free source we found, DoltHub, had no SPY quotes on the 2019 days we checked, and its public query service was too slow to run full tests on. Strategies based on the gap between futures months are also untested, except for VIX.
 
+## Convertibles, preferred stock, IPOs and inverse funds
+
+**0 of 10 beat holding SPY over the same dates.** These are real funds, so their fees are included. Each is bought once with $10,000 and held, with dividends reinvested.
+
+### Convertible bonds
+
+| Fund | Bought | Profit | SPY profit | Worst drop | SPY worst drop | Sharpe | SPY Sharpe | Result |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Convertible bond fund (CWB) | 2017-01-03 | **$16,492** | $27,799 | -32% | -34% | 0.56 | 0.69 | Made money, lost to buy and hold |
+| Convertible bond fund (ICVT) | 2017-01-03 | **$18,009** | $27,799 | -33% | -34% | 0.57 | 0.69 | Made money, lost to buy and hold |
+
+### Preferred stock
+
+| Fund | Bought | Profit | SPY profit | Worst drop | SPY worst drop | Sharpe | SPY Sharpe | Result |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Preferred stock fund (PFF) | 2017-01-03 | **$2,967** | $27,799 | -34% | -34% | 0.07 | 0.69 | Made money, lost to buy and hold |
+| Preferred stock fund (PGX) | 2017-01-03 | **$1,790** | $27,799 | -34% | -34% | 0.00 | 0.69 | Made money, lost to buy and hold |
+
+### IPOs
+
+| Fund | Bought | Profit | SPY profit | Worst drop | SPY worst drop | Sharpe | SPY Sharpe | Result |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| New IPO fund (IPO) | 2017-01-03 | **$13,474** | $27,799 | -69% | -34% | 0.35 | 0.69 | Made money, lost to buy and hold |
+| Larger IPO fund (FPX) | 2017-01-03 | **$21,602** | $27,799 | -43% | -34% | 0.49 | 0.69 | Made money, lost to buy and hold |
+
+### Bets against the market
+
+| Fund | Bought | Profit | SPY profit | Worst drop | SPY worst drop | Sharpe | SPY Sharpe | Result |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Inverse S&P 500 fund (SH) | 2017-01-03 | **-$7,106** | $27,799 | -73% | -34% | -0.73 | 0.69 | Lost money |
+| 2x inverse S&P 500 fund (SDS) | 2017-01-03 | **-$9,501** | $27,799 | -96% | -34% | -0.71 | 0.69 | Lost money |
+| Inverse Nasdaq fund (PSQ) | 2017-01-03 | **-$8,560** | $27,799 | -87% | -34% | -0.84 | 0.69 | Lost money |
+| 3x inverse Nasdaq fund (SQQQ) | 2017-01-03 | **-$9,996** | $27,799 | -100% | -34% | -0.83 | 0.69 | Lost money |
+
+### In crashes
+
+| Fund | 2008 crash | Feb 2018 | 2020 crash | 2022 |
+|---|---:|---:|---:|---:|
+| Convertible bond fund (CWB) | n/a | -7% | -32% | -22% |
+| Convertible bond fund (ICVT) | n/a | -7% | -32% | -22% |
+| Preferred stock fund (PFF) | -64% | -2% | -31% | -19% |
+| Preferred stock fund (PGX) | n/a | -2% | -27% | -20% |
+| New IPO fund (IPO) | n/a | -4% | -33% | -51% |
+| Larger IPO fund (FPX) | -55% | -9% | -37% | -33% |
+| Inverse S&P 500 fund (SH) | 93% | 11% | 42% | 29% |
+| 2x inverse S&P 500 fund (SDS) | 196% | 22% | 90% | 56% |
+| Inverse Nasdaq fund (PSQ) | 73% | 11% | 31% | 41% |
+| 3x inverse Nasdaq fund (SQQQ) | n/a | 34% | 84% | 121% |
+
+### From each fund's launch to the end of 2016
+
+| Fund | From | Profit | SPY profit | Worst drop | SPY worst drop |
+|---|---:|---:|---:|---:|---:|
+| Convertible bond fund (CWB) | 2009-04-16 | $12,495 | $20,478 | -17% | -19% |
+| Preferred stock fund (PFF) | 2007-03-30 | $4,396 | $9,264 | -66% | -55% |
+| Preferred stock fund (PGX) | 2008-01-31 | $2,792 | $10,249 | -66% | -51% |
+| New IPO fund (IPO) | 2013-10-16 | $489 | $3,986 | -37% | -13% |
+| Larger IPO fund (FPX) | 2006-05-24 | $21,490 | $12,206 | -56% | -55% |
+| Inverse S&P 500 fund (SH) | 2006-06-21 | -$6,728 | $12,408 | -81% | -55% |
+| 2x inverse S&P 500 fund (SDS) | 2006-07-13 | -$9,341 | $12,149 | -97% | -55% |
+| Inverse Nasdaq fund (PSQ) | 2006-06-21 | -$8,044 | $12,408 | -87% | -55% |
+| 3x inverse Nasdaq fund (SQQQ) | 2010-02-11 | -$9,894 | $14,123 | -99% | -19% |
+
+### What this does not show
+
+- **Buying an IPO at its offering price.** These funds buy after trading starts. Professor Jay Ritter's [study of 9,253 US IPOs from 1980 to 2024](https://site.warrington.ufl.edu/ritter/files/IPOs-long-run-returns-on-IPOs.pdf) found an average first-day gain of 18.9% over the offering price. Bought at the first day's close instead, they trailed the overall market by an average of 20.5 points over the next three years. Ordinary buyers often cannot get shares at the offering price, especially in the popular ones.
+- **Short-term bets against the market.** Inverse funds reset every day, so over months they drift away from the exact opposite of the market. We only test buying and holding them.
+- **Picking single convertibles or preferred shares.** We found no free price history for those.
+
 ## Could borrowing or options grow a small account?
 
 **Sometimes, but the same plans can lose almost everything.** In the good years since 2017, borrowing beat plain SPY, and a cheap loan nearly doubled its profit. Started in 2000, a margin loan made less than plain SPY and was down about 90% along the way. Putting the whole account into monthly calls lost at least 90% within five years from every starting month we tested.

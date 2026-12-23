@@ -43,6 +43,19 @@ REAL_FUNDS = {
     "DBMF": ("Trend-following futures fund (DBMF)", "Real fund: copies what trend-following futures funds hold."),
     "SVXY": ("Short VIX fund (SVXY)", "Real fund: bets against VIX futures. Cut its bet from 1x to 0.5x in February 2018."),
 }
+# Other ways to buy, through real funds: ticker: (group, name, rule)
+OTHER_FUNDS = {
+    "CWB": ("Convertible bonds", "Convertible bond fund (CWB)", "Real fund: company bonds that can be swapped for shares."),
+    "ICVT": ("Convertible bonds", "Convertible bond fund (ICVT)", "Real fund: a second convertible bond fund, from a different company."),
+    "PFF": ("Preferred stock", "Preferred stock fund (PFF)", "Real fund: shares that pay a set dividend, mostly from banks."),
+    "PGX": ("Preferred stock", "Preferred stock fund (PGX)", "Real fund: a second preferred stock fund, from a different company."),
+    "IPO": ("IPOs", "New IPO fund (IPO)", "Real fund: newly listed US companies, bought after they start trading."),
+    "FPX": ("IPOs", "Larger IPO fund (FPX)", "Real fund: large, recently listed US companies, bought after they start trading."),
+    "SH": ("Bets against the market", "Inverse S&P 500 fund (SH)", "Real fund: aims to move 1% up on a day the S&P 500 falls 1%."),
+    "SDS": ("Bets against the market", "2x inverse S&P 500 fund (SDS)", "Real fund: aims to move 2% up on a day the S&P 500 falls 1%."),
+    "PSQ": ("Bets against the market", "Inverse Nasdaq fund (PSQ)", "Real fund: aims to move 1% up on a day the Nasdaq-100 falls 1%."),
+    "SQQQ": ("Bets against the market", "3x inverse Nasdaq fund (SQQQ)", "Real fund: aims to move 3% up on a day the Nasdaq-100 falls 1%."),
+}
 # fund used for returns: (futures price on Yahoo, dollars per point of the smallest contract, name, rolls a year)
 FUTURES = {
     "SPY": ("ES=F", 5, "Micro S&P 500", 4), "QQQ": ("NQ=F", 2, "Micro Nasdaq-100", 4), "IWM": ("RTY=F", 5, "Micro Russell 2000", 4),
@@ -312,7 +325,7 @@ def evaluate(base, capital=config.CAPITAL, cost=config.COST_BPS, end=None, refre
                                   (True, "vix_both", "Short or long VIX futures", "The same, and buy VIX futures when they sit well below the VIX.")):
         jobs.append((key, name, rule, "real futures prices", pd.Timestamp("2007-01-03"),
                      lambda a, b, both=both: vix_roll(table, vix, base.rate, a, b, capital, both)))
-    for t, (name, rule) in REAL_FUNDS.items():
+    for t, (name, rule) in (REAL_FUNDS | {t: v[1:] for t, v in OTHER_FUNDS.items()}).items():
         level = fetch(t, refresh)["adjclose"]
         jobs.append((t.lower(), name, rule, "real fund", level.index[0], lambda a, b, level=level: (index_curve(level, a, b, capital, 0, cost), None, {})))
 
@@ -360,6 +373,8 @@ def evaluate(base, capital=config.CAPITAL, cost=config.COST_BPS, end=None, refre
     now = F.value.ffill().iloc[-1]
     extra = {"sizes": pd.DataFrame(sizes), "one": pd.DataFrame(one), "contracts": now, "spy": base.close["SPY"].iloc[-1],
              "vix": table.iloc[-1].dropna().iloc[0], "spy_level_date": base.dates[-1].date()}
+    for row in rows:
+        row["group"] = OTHER_FUNDS.get(row["key"].upper(), ("Futures and options",))[0]
     return pd.DataFrame(rows).set_index("key"), logs, curves, extra
 
 
@@ -367,7 +382,7 @@ def section(d, x, capital):
     """The futures and options part of RESULTS.md."""
     from .report import money, table
     pct = lambda v: "n/a" if pd.isna(v) else f"{v:.0f}%"
-    d = d.sort_values("profit", ascending=False)
+    d = d[d.group == "Futures and options"].sort_values("profit", ascending=False)
     opt, fut = d[d.kind.isin(["options index"]) | d.index.isin(["xyld", "qyld", "jepi", "tail"])], d[d.kind.isin(["modelled futures", "real futures prices"]) | d.index.isin(["dbmf", "svxy"])]
     head = ["Strategy", "Data", "From", "Capital in", "Profit", "SPY profit", "Worst drop", "SPY worst drop", "Sharpe", "SPY Sharpe", "Trades"]
 
@@ -409,3 +424,30 @@ def section(d, x, capital):
             f"- Margin is assumed to be {MARGIN:.0%} of contract value. Brokers can raise it without notice, usually during a crash.", "",
             "**Not tested:** options on single stocks, same-day (0DTE) options, the wheel, spreads around earnings, and anything else that needs years of historical option quotes. "
             "The one free source we found, DoltHub, had no SPY quotes on the 2019 days we checked, and its public query service was too slow to run full tests on. Strategies based on the gap between futures months are also untested, except for VIX.", ""]
+
+
+def other_section(d):
+    """Convertibles, preferred stock, IPOs and inverse funds, for RESULTS.md."""
+    from .report import money, table
+    pct = lambda v: "n/a" if pd.isna(v) else f"{v:.0f}%"
+    d = d[d.group != "Futures and options"]
+    won = d[d.verdict == "Worked"]
+    out = ["## Convertibles, preferred stock, IPOs and inverse funds", "",
+           f"**{len(won)} of {len(d)} beat holding SPY over the same dates{': ' + ', '.join(won.strategy) if len(won) else ''}.** "
+           "These are real funds, so their fees are included. Each is bought once with $10,000 and held, with dividends reinvested.", ""]
+    for group in dict.fromkeys(v[0] for v in OTHER_FUNDS.values()):
+        out += [f"### {group}", "", table(d[d.group == group], ["Fund", "Bought", "Profit", "SPY profit", "Worst drop", "SPY worst drop", "Sharpe", "SPY Sharpe", "Result"],
+                lambda k, r: [r.strategy, str(r.start), f"**{money(r.profit)}**", money(r.spy_profit), pct(r.max_drawdown_pct), pct(r.spy_max_drawdown_pct),
+                              f"{r.sharpe:.2f}", f"{r.spy_sharpe:.2f}", r.verdict]), ""]
+    old = d.dropna(subset=["early_profit"])
+    return out + [
+        "### In crashes", "", table(d, ["Fund", *CRASHES], lambda k, r: [r.strategy, *[pct(r[c]) for c in CRASHES]]), "",
+        "### From each fund's launch to the end of 2016", "",
+        table(old, ["Fund", "From", "Profit", "SPY profit", "Worst drop", "SPY worst drop"],
+              lambda k, r: [r.strategy, str(r.early_start), money(r.early_profit), money(r.early_spy_profit), pct(r.early_max_drawdown_pct), pct(r.early_spy_max_drawdown_pct)]), "",
+        "### What this does not show", "",
+        "- **Buying an IPO at its offering price.** These funds buy after trading starts. Professor Jay Ritter's [study of 9,253 US IPOs from 1980 to 2024](https://site.warrington.ufl.edu/ritter/files/IPOs-long-run-returns-on-IPOs.pdf) "
+        "found an average first-day gain of 18.9% over the offering price. Bought at the first day's close instead, they trailed the overall market by an average of 20.5 points over the next three years. "
+        "Ordinary buyers often cannot get shares at the offering price, especially in the popular ones.",
+        "- **Short-term bets against the market.** Inverse funds reset every day, so over months they drift away from the exact opposite of the market. We only test buying and holding them.",
+        "- **Picking single convertibles or preferred shares.** We found no free price history for those.", ""]

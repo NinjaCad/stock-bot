@@ -279,6 +279,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            "- Individual headlines are not tested. The main free archive, GDELT, refused our requests for being too frequent, even when spaced minutes apart.", "",
            *combo_section(mixed, capital),
            *derivatives.section(deriv, deriv_extra, capital),
+           *derivatives.other_section(deriv),
            *borrow.section(loans, luck, loan_facts),
            "## Could the winners be luck?", "",
            table(won, ["Strategy", "Edge t-stat", "Earlier period", "Average invested"],

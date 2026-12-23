@@ -35,7 +35,7 @@ Tickers and other defaults are in `stockbot/config.py`.
 - `trades/<strategy>.csv`: every trade, with dates, prices, capital in and profit
 - `earlier_period.csv`: the same test on the years before 2017
 - `with_news.csv` and `trades_with_news/`: the best strategies acting only when the news agrees
-- `futures_options.csv` and `trades_futures/`: futures and options tests
+- `futures_options.csv` and `trades_futures/`: futures and options tests, plus convertible bond, preferred stock, IPO and inverse funds (see the `group` column)
 - `borrowing.csv` and `borrowing_every_start.csv`: margin loans, 2x and 3x funds and call options, compared with SPY
 - `all_us_stocks.csv`: broader check on every US stock back to 2000
 - `daily_account_values.csv`: account value each day
