@@ -11,6 +11,7 @@ import results
 import signals
 
 INDEXES = [("SPY", "S&P 500 fund"), ("QQQ", "Nasdaq 100 fund"), ("DIA", "Dow 30 fund"), ("^VIX", "Fear index (VIX)"), ("^TNX", "10-year Treasury yield")]
+LIVE = ("price", "news")   # kinds with rules that can be worked out live
 
 
 def read_signals():
@@ -47,7 +48,7 @@ def day_line(weights, quotes, clock):
 
 def live(found, error=None):
     now, sig = time.time(), read_signals()
-    leaders = sorted((s for s in found["now"] if s["kind"] != "mix" and s["outcome"] == results.WORKED), key=lambda s: -s["profit"])
+    leaders = sorted((s for s in found["now"] if s["kind"] in LIVE and s["outcome"] == results.WORKED), key=lambda s: -s["profit"])
     held = {s["key"]: position(s["key"], sig, now) for s in leaders}
     tickers = sorted({t for p in held.values() if p for t in p["weights"]})
     symbols = tuple(dict.fromkeys([t for t, _ in INDEXES] + tickers))
@@ -82,7 +83,7 @@ def live(found, error=None):
 def news(found):
     sig, now, tickers = read_signals(), time.time(), {}
     for s in found["now"]:
-        if s["kind"] != "mix" and s["outcome"] == results.WORKED:
+        if s["kind"] in LIVE and s["outcome"] == results.WORKED:
             for t, w in ((position(s["key"], sig, now) or {}).get("weights") or {}).items():
                 tickers[t] = tickers.get(t, 0) + w
     ordered = sorted(tickers, key=lambda t: (-tickers[t], t))
@@ -92,7 +93,7 @@ def news(found):
 def strategies():
     """Every result, plus the same risk numbers for simply holding SPY."""
     found = results.load()
-    first = min((s for s in found["now"] if s["kind"] != "mix"), key=lambda s: s["from"])
+    first = min((s for s in found["now"] if s["kind"] in LIVE), key=lambda s: s["from"])
     held = ((read_signals() or {}).get("spyHold") or {}).get(first["from"])
     risk = results.risk(pd.Series(held), first["capital"]) if held else {"drop": None, "swing": None}
     return found | {"spyRisk": risk | {"sharpe": first["spySharpe"]}}
@@ -103,7 +104,7 @@ def detail(s):
     curve = results.curve(key)
     hold = ((sig or {}).get("spyHold") or {}).get(s["from"]) or {}
     return {"trades": results.trades(key), "position": position(key, sig, time.time()),
-            "lastHeld": results.still_open(key) if s["kind"] != "mix" else [],
+            "lastHeld": results.still_open(key) if s["kind"] in LIVE else [],
             "curve": [[day, v, hold.get(day)] for day, v in curve.items()]}
 
 

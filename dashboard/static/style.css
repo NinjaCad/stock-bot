@@ -61,6 +61,7 @@ h2.over { color: #fff; margin-top: 26px; font-size: 20px; }
 .flush { padding: 6px 0; }
 
 .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tile { padding: 14px 16px 12px; min-width: 0; }
 .tile .label { color: var(--ink-2); font-size: 13.5px; }
 .tile .value { font-size: 26px; font-weight: 660; letter-spacing: -.015em; line-height: 1.25; }
@@ -104,6 +105,8 @@ dt { color: var(--ink-2); } dd { text-align: right; }
 .seg button[aria-pressed=true] { background: rgba(255, 255, 255, .92); color: #0f1a3a; font-weight: 600; }
 .filters input { font: inherit; font-size: 14px; color: #fff; border: 0; border-radius: 16px; padding: 11px 15px; flex: 1 1 140px; min-width: 140px; max-width: 260px; }
 .filters input::placeholder { color: #dbe5ff; opacity: 1; }
+.filters select { font: inherit; font-size: 14px; color: #fff; border: 0; border-radius: 16px; padding: 11px 15px; max-width: 100%; }
+.filters select option { color: #0f1a3a; background: #fff; }
 .scroll { overflow-x: auto; }
 table.data { border-collapse: collapse; width: 100%; font-size: 14px; }
 .data th { text-align: right; font-weight: 560; color: var(--ink-2); font-size: 13px; padding: 9px; white-space: nowrap; }
@@ -142,13 +145,13 @@ dialog a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .side :focus-visible, .filters :focus-visible { outline-color: #fff; }
 
-@media (max-width: 1180px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .split { grid-template-columns: minmax(0, 1fr); } .news ul { flex: none; max-height: 320px; } }
+@media (max-width: 1180px) { .tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .split { grid-template-columns: minmax(0, 1fr); } .news ul { flex: none; max-height: 320px; } }
 @media (max-width: 780px) {
   .side { inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px; width: auto; flex-direction: row; padding: 6px; }
-  .side { --glass: rgba(10, 24, 84, .86); } .side a { padding: 10px 6px; font-size: 14px; gap: 6px; white-space: nowrap; }
+  .side { --glass: rgba(10, 24, 84, .86); } .side a { padding: 8px 4px; font-size: 12.5px; gap: 3px; flex-direction: column; white-space: nowrap; }
   .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .brand, .foot { display: none; } .side a { flex: 1; justify-content: center; }
-  main { margin: 0; padding: 18px 14px 100px; }
+  .brand, .foot, .wide { display: none; } .side a { flex: 1; justify-content: center; }
+  main { margin: 0; padding: 18px 14px 116px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tile .value { font-size: 22px; }
   .card { padding: 16px; } .flush { padding: 6px 0; }
   .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .seg button { white-space: nowrap; }

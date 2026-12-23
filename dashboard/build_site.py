@@ -5,6 +5,7 @@
 .github/workflows/pages.yml runs this on a schedule. Each run saves the latest prices, holdings and headlines into the
 page's data files. If a feed does not answer, the last good copy is kept along with the time it was fetched.
 """
+import hashlib
 import json
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ import time
 from pathlib import Path
 
 import feeds
+import history
 import signals
 import snapshot
 
@@ -32,10 +34,25 @@ def restore():
             FEEDS[name].value, FEEDS[name].at = kept["data"], kept["at"]
 
 
+def stamp(out):
+    """Name each file with a version, so a browser never runs an old saved copy against new data."""
+    files = ["style.css", "charts.js", "app.js"]
+    v = hashlib.sha256(b"".join((out / f).read_bytes() for f in files)).hexdigest()[:10]
+    for page, names in (("app.js", ["./charts.js"]), ("index.html", ["style.css", "app.js"])):
+        text = (out / page).read_text()
+        for n in names:
+            old = f"'{n}'" if page == "app.js" else f'"{n}"'
+            if text.count(old) != 1:
+                raise ValueError(f"{n} should appear once in {page}")
+            text = text.replace(old, f"{old[:-1]}?v={v}{old[-1]}")
+        (out / page).write_text(text)
+
+
 def main(out):
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(signals.HERE / "static", out)
+    stamp(out)
     p = subprocess.run([sys.executable, str(signals.HERE / "signals.py")])
     error = "The signal update failed" if p.returncode else None
     if error:
@@ -46,6 +63,7 @@ def main(out):
     save(out / "data/live.json", snapshot.live(found, error))
     save(out / "data/news.json", snapshot.news(found))
     save(out / "data/paper.json", snapshot.paper_page(found))
+    history.update(out / "data")
     for name, feed in FEEDS.items():
         if feed.error:
             print(f"::warning::{name}: {feed.error}")

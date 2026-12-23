@@ -89,6 +89,28 @@ def _mixes(base):
     return out
 
 
+def _futures(early=False):
+    """futures_options.csv: tests of options and futures. `data` says how real the prices behind each one are."""
+    path, daily = OUT / "futures_options.csv", OUT / "futures_options_daily.csv"
+    if not path.exists():
+        return []
+    values, out, p = pd.read_csv(daily, index_col="date") if daily.exists() else {}, [], "early_" if early else ""
+    for r in rows(pd.read_csv(path)):
+        if r[f"{p}profit"] is None:
+            continue
+        done = trades(r["key"], None)["rows"]
+        done = [t["profit"] > 0 for t in done if t["status"] == "closed"]
+        out.append({
+            "key": r["key"], "kind": "deriv", "name": r["strategy"], "rule": r["rule"], "data": r["kind"], "capital": r["capital"],
+            "from": r[f"{p}start"], "to": r[f"{p}end"], "profit": r[f"{p}profit"], "final": r[f"{p}final"], "spy": r[f"{p}spy_profit"], "sameStocks": None,
+            "drop": r[f"{p}max_drawdown_pct"], "sharpe": r[f"{p}sharpe"], "yearly": r[f"{p}cagr_pct"], "t": None if early else r["edge_t"],
+            "trades": None if early else r["trades"], "win": 100 * sum(done) / len(done) if done and not early else None,
+            "swing": risk(values[r["key"]].dropna(), r["capital"])["swing"] if not early and r["key"] in values else None,
+            "leverage": (r["exposure"] or 0) > 1.005 or "2x" in r["strategy"], "outcome": outcome(r[f"{p}profit"], r[f"{p}spy_profit"]),
+        })
+    return out
+
+
 def load():
     known = rules()
     now = _single("summary.csv", known, pd.read_csv(OUT / "daily_account_values.csv", index_col="date"))
@@ -101,10 +123,11 @@ def load():
             done = t[t.status == "closed"]
             m["win"] = 100 * float((done.profit > 0).mean()) if len(done) else None
     early = OUT / "earlier_period.csv"
-    broad = OUT / "all_us_stocks.csv"
+    broad, borrow = OUT / "all_us_stocks.csv", OUT / "borrowing_every_start.csv"
     return {
-        "version": version(), "now": now + mixes,
-        "early": _single(early.name, known) if early.exists() else [],
+        "version": version(), "now": now + mixes + _futures(),
+        "early": (_single(early.name, known) if early.exists() else []) + _futures(True),
+        "borrow": rows(pd.read_csv(borrow)) if borrow.exists() else [],
         "broad": rows(pd.read_csv(broad)) if broad.exists() else [],
     }
 
@@ -117,12 +140,11 @@ def version():
 
 def trades(key, limit=200):
     """Newest trades first. `key` must already have been checked against load()."""
-    folder = "trades_with_news" if "__" in key else "trades"
-    path = OUT / folder / f"{key}.csv"
-    if not path.exists():
+    path = next((p for d in ("trades_with_news", "trades", "trades_futures") if (p := OUT / d / f"{key}.csv").exists()), None)
+    if not path:
         return {"total": 0, "rows": []}
     t = pd.read_csv(path)
-    return {"total": len(t), "rows": rows(t.iloc[::-1].head(limit))}
+    return {"total": len(t), "rows": rows(t.iloc[::-1][:limit])}
 
 
 def still_open(key):
@@ -136,8 +158,9 @@ def still_open(key):
 
 def curve(key):
     """Account value about once a week, plus the last day."""
-    d = pd.read_csv(OUT / "daily_account_values.csv", index_col="date")
-    if key not in d:
+    files = [OUT / "daily_account_values.csv", OUT / "futures_options_daily.csv"]
+    d = next((d for f in files if f.exists() and key in (d := pd.read_csv(f, index_col="date"))), None)
+    if d is None:
         return {}
     s = d[key].dropna()
     pick = s.iloc[sorted({*range(0, len(s), 5), len(s) - 1})]

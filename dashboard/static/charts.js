@@ -36,8 +36,17 @@ function ticks(lo, hi, want = 5) {
   return out;
 }
 
+// Round steps for a scale where each step multiplies the value
+function logTicks(lo, hi) {
+  const out = [];
+  for (let e = Math.floor(Math.log10(lo)); 10 ** e <= hi; e++) for (const m of [1, 2, 5]) if (m * 10 ** e >= lo && m * 10 ** e <= hi) out.push(m * 10 ** e);
+  if (out.length <= 7) return out;
+  const tens = out.filter(v => Math.abs(Math.log10(v) - Math.round(Math.log10(v))) < 1e-9);
+  return tens;
+}
+
 // series: [{name, color, points: [[x, y|null], ...]}], all sharing the same x values
-export function lineChart(box, series, { height = 270, zero, x0, x1, xTicks, fmtX, fmtY, fmtTip = fmtY, label }) {
+export function lineChart(box, series, { height = 270, zero, x0, x1, xTicks, fmtX, fmtY, fmtTip = fmtY, label, log = false }) {
   const draw = () => {
     const w = box.clientWidth;
     if (!w) return;
@@ -45,11 +54,12 @@ export function lineChart(box, series, { height = 270, zero, x0, x1, xTicks, fmt
     const ys = series.flatMap(q => q.points.map(p => p[1])).filter(v => v != null);
     if (zero != null) ys.push(zero);
     let lo = Math.min(...ys), hi = Math.max(...ys);
-    const pad = (hi - lo) * .06 || .5; lo -= pad; hi += pad;
+    const F = log ? Math.log : v => v;
+    if (log) { const k = (hi / lo) ** .04; lo /= k; hi *= k; } else { const pad = (hi - lo) * .06 || .5; lo -= pad; hi += pad; }
     const a = x0 ?? xs[0], b = x1 ?? xs.at(-1);
-    const X = v => left + (w - left - right) * (v - a) / (b - a || 1), Y = v => top + (height - top - bottom) * (hi - v) / (hi - lo);
+    const X = v => left + (w - left - right) * (v - a) / (b - a || 1), Y = v => top + (height - top - bottom) * (F(hi) - F(v)) / (F(hi) - F(lo));
     const svg = s('svg', { height, viewBox: `0 0 ${w} ${height}`, role: 'img', tabindex: 0, 'aria-label': label });
-    for (const v of ticks(lo, hi)) svg.append(
+    for (const v of (log ? logTicks : ticks)(lo, hi)) svg.append(
       s('line', { class: v === zero ? 'zero' : 'grid', x1: left, x2: w - right, y1: Y(v), y2: Y(v) }),
       s('text', { x: left - 8, y: Y(v) + 4, 'text-anchor': 'end' }, fmtY(v)));
     let lastX = -99;

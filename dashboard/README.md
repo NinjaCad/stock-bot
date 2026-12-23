@@ -1,9 +1,10 @@
 # Dashboard
 
-**[Open it](https://caedmonjulian.com/stock-bot/)**. It has three pages:
+**[Open it](https://caedmonjulian.com/stock-bot/)**. It has four pages:
 
 - **Live:** market prices, what the leading strategies would hold now, and headlines.
-- **Strategies:** every strategy and news mix tried, with capital in, profit, trades, risk and outcome.
+- **Strategies:** every strategy, news mix, futures and options test tried, with capital in, profit, trades, risk and outcome.
+- **History:** how the whole US market (since 1926) and 68 well-known stocks did over different periods and in every big crash.
 - **Paper trading:** a pretend $10,000 in each of the 4 leading strategies and in SPY, from now on.
 
 It only watches. No broker is connected and no orders are placed.
@@ -15,6 +16,8 @@ It only watches. No broker is connected and no orders are placed.
 | Prices | Yahoo Finance's free feed | Saved about every 15 minutes in market hours. Some prices can be 15 minutes late or more |
 | Holdings | The rules in `stockbot/`, run on daily closing prices | Once a day, after 5 PM New York time |
 | Headlines | CNBC and Yahoo Finance news feeds | Each time the page is rebuilt |
+| Market history | [Kenneth French's library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), with SPY for the newest weeks. Failed companies are included | Once a day |
+| Stock history | Yahoo Finance. The list is hand-picked in `history.py`, and failed companies are missing | Once a day |
 | Outcomes | `RESULTS.md` and `results/` | When new results are pushed |
 
 A new strategy shows up on its own once results from `run.py` are pushed. Rules that pick from all S&P 500 stocks have no live holdings, because that needs a download of over 500 stocks. The page shows what the backtest last held instead.

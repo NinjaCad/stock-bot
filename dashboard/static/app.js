@@ -91,7 +91,7 @@ function drawLive() {
   } else { $('legend').replaceChildren(); $('today').replaceChildren(h('p', { class: 'empty' }, 'No prices for this session yet.')); }
   const n = live.leaders.length, best = Math.max(...live.leaders.map(l => l.t));
   $('livenote').textContent = !n ? 'No strategy beat holding SPY in the latest results.' :
-    `${n === 1 ? 'This one' : `These ${n}`} made more than holding SPY in the past test. ${best < 3 ? 'None is proven: we tried ' + live.tested + ' rules and mixes, and the gains are small enough to be luck.' : 'That is past data and may not repeat.'}`;
+    `${n === 1 ? 'This one' : `These ${n}`} made more than holding SPY in the past test. ${best < 3 ? 'None is proven: we tried ' + live.tested + ' things, and the gains are small enough to be luck.' : 'That is past data and may not repeat.'}`;
   $('leaders').replaceChildren(...live.leaders.map(leader));
   const g = live.signals;
   $('source').textContent = ('This page is saved by GitHub about every 15 minutes in market hours and about once an hour otherwise. GitHub sometimes runs late, so check the time at the top. ') +
@@ -126,16 +126,24 @@ function badge(r) {
   return h('span', { class: `verdict ${cls}` }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d })), words);
 }
 const title = r => r.kind === 'mix' ? `${r.name} + news` : r.name;
-const KIND = { price: 'Price rule', news: 'News rule', mix: 'With news' };
+const KIND = { price: 'Price rule', news: 'News rule', mix: 'With news', deriv: 'Futures or options' };
+// How real the prices behind each futures and options test are
+const DATA = {
+  'options index': ['Options, from a Cboe index', 'Uses real option prices, as a paper portfolio run by Cboe. It has no single trades to list, so trades counts how often the option was replaced.'],
+  'modelled futures': ['Futures, modelled', 'Worked out from fund returns minus the T-bill rate, not from real futures trades.'],
+  'real futures prices': ['Futures, real prices', 'Uses real daily settlement prices of VIX futures.'],
+  'real fund': ['Real fund', 'A real fund that could be bought. Holding it is one trade.'],
+};
+const about = r => r.kind === 'mix' ? `Only when ${r.newsRule}` : r.kind === 'deriv' ? DATA[r.data]?.[0] ?? r.data : KIND[r.kind];
 const COLS = [
-  ['name', 'Strategy', r => h('div', {}, h('button', { class: 'link', type: 'button' }, title(r)), h('small', {}, [r.kind === 'mix' ? `Only when ${r.newsRule}` : KIND[r.kind], r.leverage && h('span', { class: 'lev' }, ', uses leverage')]))],
+  ['name', 'Strategy', r => h('div', {}, h('button', { class: 'link', type: 'button' }, title(r)), h('small', {}, [about(r), r.kind === 'deriv' && r.from > '2017-01-31' && `, since ${r.from.slice(0, 4)}`, r.leverage && h('span', { class: 'lev' }, ', uses leverage')]))],
   ['outcome', 'Outcome', badge, 'l'],
   ['capital', 'Capital in', r => usd(r.capital)],
   ['profit', 'Profit', r => h('span', { class: 'profit' }, usd(r.profit))],
+  ['drop', 'Worst drop', r => pct(r.drop, 0)],
   ['gap', 'Versus holding SPY', gapCell],
   ['trades', 'Trades', r => num(r.trades)],
   ['win', 'Win rate', r => r.win == null ? 'n/a' : `${Math.round(r.win)}%`],
-  ['drop', 'Worst drop', r => pct(r.drop, 0)],
   ['swing', 'Yearly swing', r => r.swing == null ? 'n/a' : `${r.swing.toFixed(0)}%`],
   ['sharpe', 'Return for risk', r => r.sharpe.toFixed(2).replace('-', '−')],
 ];
@@ -157,12 +165,12 @@ function drawFilters() {
   $('filters').replaceChildren(
     seg('period', [['now', '2017 to now'], ['early', 'Before 2017']], 'Period'),
     seg('outcome', [['all', 'All outcomes'], ['worked', 'Beat SPY'], ['less', 'Made less'], ['lost', 'Lost money']], 'Outcome'),
-    seg('kind', [['all', 'All types'], ['price', 'Price rules'], ['news', 'News rules'], ['mix', 'With news']], 'Type'),
+    seg('kind', [['all', 'All types'], ['price', 'Price rules'], ['news', 'News rules'], ['mix', 'With news'], ['deriv', 'Futures and options']], 'Type'),
     h('input', { class: 'glass dark-glass', type: 'search', placeholder: 'Find a strategy', 'aria-label': 'Find a strategy', value: view.find, oninput: e => { view.find = e.target.value; drawTable(); } }));
 }
 function benchRow() {
   const b = all.now.find(r => r.kind !== 'mix' && r.from === all.now.reduce((a, r) => r.from < a ? r.from : a, '9')), k = all.spyRisk;
-  const cells = ['Holding SPY', '', usd(b.capital), usd(b.spy), '', '1', '', pct(k.drop, 0), k.swing == null ? 'n/a' : `${k.swing.toFixed(0)}%`, k.sharpe.toFixed(2)];
+  const cells = ['Holding SPY', '', usd(b.capital), usd(b.spy), pct(k.drop, 0), '', '1', '', k.swing == null ? 'n/a' : `${k.swing.toFixed(0)}%`, k.sharpe.toFixed(2)];
   return h('tr', { class: 'bench' }, cells.map(c => h('td', {}, c)));
 }
 function drawTable() {
@@ -188,23 +196,29 @@ function drawTable() {
     : h('p', { class: 'empty' }, mixEmpty ? 'Results before 2017 for news mixes are inside each mix. Choose "2017 to now" and open one.' : 'Nothing matches these filters.'));
 }
 function drawStrategies() {
-  const now = all.now, solo = now.filter(r => r.kind !== 'mix'), mixes = now.filter(r => r.kind === 'mix'), is = (l, o) => l.filter(r => r.outcome === o).length;
+  const now = all.now, solo = now.filter(r => r.kind !== 'mix' && r.kind !== 'deriv'), derivs = now.filter(r => r.kind === 'deriv'), mixes = now.filter(r => r.kind === 'mix'), is = (l, o) => l.filter(r => r.outcome === o).length;
   const first = solo.reduce((a, b) => a.from <= b.from ? a : b);
   $('range').textContent = `Tested on ${longDay(fromIso(first.from))} to ${longDay(fromIso(first.to))}`;
-  const split = o => h('p', { class: 'sub' }, `${many(is(solo, o), 'strategy', 'strategies')}, ${many(is(mixes, o), 'news mix', 'news mixes')}`);
+  const split = o => h('p', { class: 'sub' }, `${many(is(solo, o), 'strategy', 'strategies')}, ${many(is(mixes, o), 'news mix', 'news mixes')}${derivs.length ? `, ${is(derivs, o)} futures or options` : ''}`);
   setTiles($('counts'), [
-    tile('Tried', num(now.length), h('p', { class: 'sub' }, `${solo.length} strategies, ${mixes.length} news mixes`)),
+    tile('Tried', num(now.length), h('p', { class: 'sub' }, `${solo.length} strategies, ${mixes.length} news mixes${derivs.length ? `, ${derivs.length} futures or options` : ''}`)),
     tile('Beat holding SPY', num(is(now, 'worked')), split('worked')),
     tile('Made money, but less', num(is(now, 'less')), split('less')),
     tile('Lost money', num(is(now, 'lost')), split('lost')),
     tile('Just holding SPY', signed(first.spy), h('p', { class: 'sub' }, `Profit on ${usd(first.capital)}, one trade`)),
   ]);
-  const t = Math.max(...solo.map(r => r.t)), helped = mixes.filter(r => r.profit > r.noNews).length;
+  const t = Math.max(...solo.concat(derivs).map(r => r.t)), helped = mixes.filter(r => r.profit > r.noNews).length;
   const picks = mixes.filter(r => r.chosen).map(r => r.periods.find(p => p.label === '2022 onwards')).filter(Boolean), kept = picks.filter(p => p.profit > p.noNews).length;
   $('proof').textContent = (t < 3 ? `Beating SPY here is not proof. The best edge score is ${t.toFixed(1)}, and with ${now.length} things tried it should be near 3 before you rule out luck. `
     : `The best edge score is ${t.toFixed(1)}. Near 3 is the bar when this many things are tried, but past results may not repeat. `) +
-    (mixes.length ? `Adding news raised profit in ${helped} of ${mixes.length} mixes. Of the ${picks.length} mixes picked on 2017 to 2021, ${kept} still beat ${picks.length === 1 ? 'its' : 'their'} no-news version from 2022.` : '');
+    (mixes.length ? `Adding news raised profit in ${helped} of ${mixes.length} mixes. Of the ${picks.length} mixes picked on 2017 to 2021, ${kept} still beat ${picks.length === 1 ? 'its' : 'their'} no-news version from 2022.` : '') +
+    (derivs.some(r => r.outcome === 'worked') ? ` ${is(derivs, 'worked')} of ${derivs.length} futures and options tests beat SPY${derivs.filter(r => r.outcome === 'worked').every(r => r.leverage) ? ', using borrowed exposure that also makes crashes worse' : ''}.` : '');
   drawFilters(); drawTable();
+  $('borrowcard').hidden = !all.borrow.length;
+  if (all.borrow.length) $('borrow').replaceChildren(h('table', { class: 'data' },
+    h('thead', {}, h('tr', {}, ['Plan', 'Typical result', 'Worst result', 'Made money', 'Beat SPY', 'Margin call', 'Lost 90% or more'].map(x => h('th', { scope: 'col' }, x)))),
+    h('tbody', {}, all.borrow.map(b => h('tr', { class: /^Hold SPY/.test(b.plan) ? 'bench' : null }, h('td', {}, b.plan, /call/i.test(b.plan) && h('small', {}, 'Modelled option prices')), h('td', { class: 'profit' }, usd(b.typical_final)), h('td', {}, usd(b.worst_final)),
+      ...['made_money_pct', 'beat_spy_pct', 'margin_call_pct', 'wiped_out_pct'].map(k => h('td', {}, b[k] == null ? 'n/a' : `${Math.round(b[k])}%`)))))));
   $('broadcard').hidden = !all.broad.length;
   if (all.broad.length) $('broad').replaceChildren(h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, ['Portfolio', '2000 to 2016', '2017 onwards', 'Dot-com crash', '2008 crash'].map(x => h('th', { scope: 'col' }, x)))),
@@ -215,14 +229,14 @@ async function openDetail(r) {
   const link = /^https?:/.test(r.source ?? '');
   const chart = h('div', { class: 'chart' }), more = h('div', {}, h('p', { class: 'sub' }, 'Loading trades'));
   box.replaceChildren(
-    h('div', { class: 'top' }, h('div', {}, h('h2', { id: 'dname' }, title(r)), h('p', { class: 'sub' }, r.kind === 'mix' ? `Only when ${r.newsRule}` : KIND[r.kind])),
+    h('div', { class: 'top' }, h('div', {}, h('h2', { id: 'dname' }, title(r)), h('p', { class: 'sub' }, about(r))),
       h('button', { class: 'close', type: 'button', onclick: () => box.close() }, 'Close')),
-    r.rule ? h('p', {}, r.rule, ' ', h('span', { class: 'sub' }, `Trades: ${r.universe}. Source: `, link ? h('a', { href: r.source, target: '_blank', rel: 'noopener noreferrer' }, new URL(r.source).hostname.replace('www.', '')) : r.source, '.')) : '',
+    r.kind === 'deriv' ? h('p', {}, r.rule, ' ', h('span', { class: 'sub' }, DATA[r.data]?.[1] ?? '')) : r.rule ? h('p', {}, r.rule, ' ', h('span', { class: 'sub' }, `Trades: ${r.universe}. Source: `, link ? h('a', { href: r.source, target: '_blank', rel: 'noopener noreferrer' }, new URL(r.source).hostname.replace('www.', '')) : r.source, '.')) : '',
     h('p', {}, badge(r)),
     h('dl', { class: 'facts' }, fact('Capital in', usd(r.capital)), fact('Profit', usd(r.profit)), fact('Final value', usd(r.final)), fact('Holding SPY', usd(r.spy)),
       r.noNews != null && fact('Same without news', usd(r.noNews)), r.sameStocks != null && fact('Holding its stocks', usd(r.sameStocks)), fact('Trades', num(r.trades)),
       fact('Win rate', r.win == null ? 'n/a' : `${Math.round(r.win)}%`), r.yearly != null && fact('Per year', pct(r.yearly, 1)), fact('Worst drop', pct(r.drop, 0)), r.swing != null && fact('Yearly swing', `${r.swing.toFixed(0)}%`), fact('Return for risk', r.sharpe.toFixed(2).replace('-', '−')),
-      fact(r.kind === 'mix' ? 'Gain from news, t-stat' : 'Edge score, t-stat', r.t.toFixed(1))),
+      r.t != null && fact(r.kind === 'mix' ? 'Gain from news, t-stat' : 'Edge score, t-stat', r.t.toFixed(1))),
     h('p', { class: 'sub' }, `${longDay(fromIso(r.from))} to ${longDay(fromIso(r.to))}, after trading costs.${r.leverage ? ' This one uses leverage, so losses are magnified too.' : ''} Yearly swing is how much the value moves around in a typical year. Return for risk is the Sharpe ratio, and higher is better. A t-stat under about 3 could be luck, given how many we tried.`), chart, more);
   if (r.periods) chart.replaceWith(h('div', {}, h('h3', {}, 'Did it hold up in each period?'), h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, ['Period', 'Profit with news', 'Without news', 'Holding SPY'].map(x => h('th', {}, x)))),
@@ -244,10 +258,10 @@ async function openDetail(r) {
     }
     const p = d.position, t = d.trades;
     more.replaceChildren(
-      h('p', {}, h('b', {}, 'Holding now: '), p ? `${words(p.weights)}, since ${longDay(p.since)}.` : r.kind === 'mix' ? 'not worked out live for news mixes.' : d.lastHeld.length ? `not worked out live. On ${r.to} the backtest held ${d.lastHeld.join(', ')}.` : `not worked out live. The backtest held nothing on ${r.to}.`),
-      h('h3', { style: 'margin:18px 0 4px' }, t.total > t.rows.length ? `Newest ${t.rows.length} of ${num(t.total)} trades` : `${num(t.total)} ${t.total === 1 ? 'trade' : 'trades'}`),
-      h('div', { class: 'scroll' }, h('table', { class: 'data' }, h('thead', {}, h('tr', {}, ['Ticker', 'Bought', 'Sold', 'Capital in', 'Profit', 'Return'].map(x => h('th', { scope: 'col' }, x)))),
-        h('tbody', {}, t.rows.map(x => h('tr', {}, h('td', {}, x.ticker), h('td', {}, x.entry_date), h('td', {}, x.status === 'closed' ? x.exit_date : 'still open'), h('td', {}, usd(x.capital_in)),
+      r.kind === 'deriv' ? '' : h('p', {}, h('b', {}, 'Holding now: '), p ? `${words(p.weights)}, since ${longDay(p.since)}.` : r.kind === 'mix' ? 'not worked out live for news mixes.' : d.lastHeld.length ? `not worked out live. On ${r.to} the backtest held ${d.lastHeld.join(', ')}.` : `not worked out live. The backtest held nothing on ${r.to}.`),
+      !t.total ? '' : h('h3', { style: 'margin:18px 0 4px' }, t.total > t.rows.length ? `Newest ${t.rows.length} of ${num(t.total)} trades` : `${num(t.total)} ${t.total === 1 ? 'trade' : 'trades'}`),
+      !t.total ? '' : h('div', { class: 'scroll' }, h('table', { class: 'data' }, h('thead', {}, h('tr', {}, r.kind === 'deriv' ? ['Market', 'Opened', 'Closed', 'Capital in', 'Profit', 'Return'].map(x => h('th', { scope: 'col' }, x)) : ['Ticker', 'Bought', 'Sold', 'Capital in', 'Profit', 'Return'].map(x => h('th', { scope: 'col' }, x)))),
+        h('tbody', {}, t.rows.map(x => h('tr', {}, h('td', {}, x.ticker, x.direction && h('small', {}, x.direction === 'short' ? 'Bet on a fall' : 'Bet on a rise')), h('td', {}, x.entry_date), h('td', {}, x.status === 'closed' ? x.exit_date : 'still open'), h('td', {}, usd(x.capital_in)),
           h('td', { class: 'profit' }, usd(x.profit)), h('td', {}, pct(x.return_pct, 1))))))));
   } catch (e) { console.error(e); more.replaceChildren(h('p', {}, 'Could not load the trades. Close this and try again.')); }
 }
@@ -294,9 +308,97 @@ async function pollPaper() {
   setTimeout(pollPaper, 600000);
 }
 
+// ---------- history ----------
+let past;
+const seen = {}, look = { span: 'y10', stock: 'AAPL', sort: 'grew', down: true };
+const START = 10000, SPANS = [['y1', '1 year'], ['y5', '5 years'], ['y10', '10 years'], ['y20', '20 years'], ['y30', '30 years'], ['all', 'All']];
+const times = g => 100 * (g - 1);
+const big = v => v >= 1e6 ? `$${(v / 1e6).toLocaleString('en-US', { maximumFractionDigits: v < 1e7 ? 1 : 0 })} million` : usd(v);
+const short = v => v >= 1e6 ? `$${+(v / 1e6).toPrecision(3)}M` : v >= 1000 ? `$${+(v / 1000).toPrecision(3)}K` : usd(v);
+const growth = v => Math.abs(v) >= 1000 ? `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v)).toLocaleString('en-US')}%` : pct(v, 0);
+const prices = name => seen[name] ??= get('history', name).catch(e => { delete seen[name]; throw e; });
+const gapWords = (a, b) => { const n = Math.round((fromIso(b) - fromIso(a)) / 86400 / 30.44); return n < 1 ? 'under a month' : n < 24 ? many(n, 'month', 'months') : `${+(n / 12).toFixed(1)} years`; };
+function drawHistory() {
+  const crash = past.crashes.find(c => c.key === look.span), pick = past.stocks.find(x => x.key === look.stock) ?? past.stocks[0], mine = pick.spans[look.span];
+  const every = look.span === 'all', words = crash ? crash.name : every ? 'its whole history' : `the last ${SPANS.find(x => x[0] === look.span)[1].replace('1 year', 'year')}`;
+  $('histstatus').textContent = `Prices through ${longDay(fromIso(past.asOf))}. Dividends are counted as reinvested.`;
+  const select = h('select', { class: 'glass dark-glass', 'aria-label': 'Stock', onchange: e => { look.stock = e.target.value; drawHistory(); $('histfilters').querySelector('select').focus(); } },
+    [...past.stocks].sort((a, b) => a.name.localeCompare(b.name)).map(x => h('option', { value: x.key, selected: x === pick }, `${x.name} (${x.key})`)));
+  $('histfilters').replaceChildren(h('div', { class: 'seg glass dark-glass', role: 'group', 'aria-label': 'Period' }, SPANS.map(([k, text]) =>
+    h('button', { type: 'button', 'data-span': k, 'aria-pressed': String(look.span === k), onclick: () => { look.span = k; look.sort = 'grew'; look.down = true; drawHistory(); $('histfilters').querySelector(`[data-span=${k}]`).focus(); } }, text))), select);
+  const m = past.market[look.span], grown = every ? pick.spans.all.market : m.grew, y = past.years, year = v => v == null ? '' : `, ${pct(v, 1)} a year`;
+  const marketYearly = every ? 100 * (grown ** (365.25 * 86400 / (fromIso(past.asOf) - fromIso(pick.from))) - 1) : m.yearly;
+  setTiles($('histtiles'), [
+    tile(crash ? '$10,000 in the US market, at the low' : 'US market turned $10,000 into', big(START * grown), h('p', { class: 'sub' }, growth(times(grown)) + (crash ? '' : year(marketYearly)))),
+    mine ? tile(crash ? `$10,000 in ${pick.name}, same day` : `${pick.name} turned $10,000 into`, big(START * mine.grew), h('p', { class: 'sub' }, growth(times(mine.grew)) + (crash ? '' : year(mine.yearly))))
+      : tile(pick.name, 'n/a', h('p', { class: 'sub' }, `Price history starts ${longDay(fromIso(pick.from))}`)),
+    tile('Worst drop on the way', mine ? pct(mine.drop, 0) : 'n/a', h('p', { class: 'sub' }, `${mine ? pick.name : 'No prices then'}${every ? '' : `. US market ${pct(m.drop, 0)}`}`)),
+    tile(`Years the market rose since ${y.from}`, `${y.up} of ${y.n}`, h('p', { class: 'sub' }, `Best ${y.best[0]}, ${pct(y.best[1], 0)}. Worst ${y.worst[0]}, ${pct(y.worst[1], 0)}`)),
+  ]);
+  $('histtitle').textContent = crash ? `${crash.name}: what happened to $10,000` : `What $10,000 became over ${words}`;
+  drawPast(crash, pick, mine);
+  $('crashes').replaceChildren(h('table', { class: 'data' }, h('thead', {}, h('tr', {}, ['Crash', 'High', 'Low', 'US market', 'Time to fall', 'Back to its high', pick.name].map(x => h('th', { scope: 'col' }, x)))),
+    h('tbody', {}, [...past.crashes].reverse().map(c => h('tr', { 'data-key': c.key, class: c === crash ? 'bench' : null, onclick: () => { look.span = c.key; look.sort = 'grew'; look.down = true; drawHistory(); $('history').scrollIntoView(); } },
+      h('td', {}, h('button', { class: 'link', type: 'button', 'aria-pressed': String(c === crash) }, c.name)), h('td', {}, longDay(fromIso(c.peak))), h('td', {}, longDay(fromIso(c.low))), h('td', { class: 'profit' }, pct(c.fall, 0)),
+      h('td', {}, gapWords(c.peak, c.low)), h('td', {}, c.back ? `after ${gapWords(c.peak, c.back)}` : 'not yet'), h('td', {}, pick.spans[c.key] ? pct(times(pick.spans[c.key].grew), 0) : 'n/a'))))));
+  drawPastStocks(crash, words, every);
+}
+function drawPastStocks(crash, words, every) {
+  const rows = past.stocks.filter(x => x.spans[look.span]).map(x => ({ ...x, ...x.spans[look.span] })).map(x => ({ ...x, edge: x.grew - x.market })), none = past.stocks.length - rows.length;
+  const cols = [['name', 'Stock', r => h('button', { class: 'link', type: 'button' }, `${r.name} (${r.key})`)], every && ['from', 'Since', r => longDay(fromIso(r.from))], ['grew', '$10,000 became', r => h('span', { class: 'profit' }, big(START * r.grew))],
+    ['change', 'Change', r => growth(times(r.grew))], !crash && look.span !== 'y1' && ['yearly', 'Per year', r => pct(r.yearly, 1)], ['edge', 'US market, same days', r => big(START * r.market)], ['drop', 'Worst drop', r => pct(r.drop, 0)]].filter(Boolean);
+  const val = r => look.sort === 'change' ? r.grew : r[look.sort];
+  rows.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (look.down ? -1 : 1); });
+  const beat = rows.filter(r => r.edge > 0).length;
+  $('histlisttitle').textContent = crash ? `${crash.name}: how well-known stocks did` : `How ${rows.length} well-known stocks did over ${every ? 'their whole history' : words}`;
+  const s = past.survivors;
+  $('histlistnote').replaceChildren(h('b', {}, 'This list flatters stocks. '), `It has companies people still know today, so ones that failed, like Enron and Lehman Brothers, are missing. Free price feeds drop them. `,
+    s ? `Of the ${s.then} S&P 500 companies on file for the start of 2000, only ${s.still} have stayed in under the same ticker. Others were bought, shrank, changed ticker or failed. ` : '',
+    `Here ${beat} of ${rows.length} beat the US market, but that is not your chance of picking a winner.`, none ? ` ${many(none, 'stock is', 'stocks are')} left out because ${none === 1 ? 'its' : 'their'} prices start later.` : '');
+  $('histlistnote').hidden = !rows.length;
+  $('histstocks').replaceChildren(!rows.length ? h('p', { class: 'empty' }, 'Free stock prices only go back to 1970, so this crash has the whole market but no single stocks.') : h('table', { class: 'data' }, h('thead', {}, h('tr', {}, cols.map(([k, label]) => h('th', { scope: 'col', 'aria-sort': look.sort === k ? (look.down ? 'descending' : 'ascending') : null },
+    h('button', { type: 'button', 'data-past': k, onclick: () => { look.down = look.sort === k ? !look.down : !['name', 'from', 'drop'].includes(k); look.sort = k; drawPastStocks(crash, words, every); document.querySelector(`[data-past=${k}]`).focus(); } }, label + (look.sort === k ? (look.down ? ' ↓' : ' ↑') : '')))))),
+    h('tbody', {}, rows.map(r => h('tr', { 'data-key': r.key, class: r.key === look.stock ? 'bench' : null, onclick: () => { look.stock = r.key; drawHistory(); $('history').scrollIntoView(); } }, cols.map(([, , cell]) => h('td', {}, cell(r))))))));
+}
+async function drawPast(crash, pick, mine) {
+  const box = $('histchart'), ask = box.dataset.ask = `${look.span} ${pick.key}`;
+  try {
+    const [market, stock] = await Promise.all([prices('market'), mine ? prices(pick.key) : null]);
+    if (box.dataset.ask !== ask) return;
+    const D = market.dates, on = d => { const n = Date.parse(d + 'T00:00:00Z') / 864e5; let i = D.findIndex(x => x > n); return (i < 0 ? D.length : i) - 1; };
+    const end = D.length - 1, back = new Date(past.asOf + 'T00:00:00Z');
+    const a = crash ? on(crash.peak) : look.span === 'all' ? stock.from : (back.setUTCFullYear(back.getUTCFullYear() - +look.span.slice(1)), on(back.toISOString().slice(0, 10)));
+    const b = crash?.back ? on(crash.back) : end, step = Math.max(1, Math.ceil((b - a) / 900)), at = [];
+    for (let i = a; i < b; i += step) at.push(i);
+    at.push(b);
+    const line = f => at.map(i => [D[i] * 86400 + 43200, START * f.v[i - f.from] / f.v[a - f.from]]);
+    const lines = [mine && { name: pick.name, color: 'var(--s1)', points: line(stock) }, { name: 'Whole US market', color: 'var(--ink)', points: line(market) }].filter(Boolean);
+    const all = lines.flatMap(l => l.points.map(p => p[1])), log = Math.max(...all) / Math.min(...all) > 20, days = D[b] - D[a], ticks = [];
+    const from = new Date(D[a] * 864e5), months = days > 1500 ? 12 : days > 500 ? 6 : days > 150 ? 2 : 1;
+    for (let d = new Date(Date.UTC(from.getUTCFullYear(), Math.ceil((from.getUTCMonth() + 1) / months) * months, 1)); d / 864e5 <= D[b]; d.setUTCMonth(d.getUTCMonth() + months)) ticks.push(d / 1000 + 43200);
+    $('histsub').textContent = (crash ? `From the high on ${longDay(fromIso(crash.peak))} ${crash.back ? `until the market was back to it on ${longDay(fromIso(crash.back))}` : 'to now'}. ` : `From ${longDay(D[a] * 86400 + 43200)}. `) +
+      (log ? 'Each step up the side multiplies the money, so early years stay visible.' : '');
+    $('histlegend').replaceChildren(...lines.map(l => h('span', {}, h('i', { class: 'key', vars: { '--c': l.color } }), l.name, h('b', {}, big(l.points.at(-1)[1])))));
+    lineChart(box, lines, { zero: START, xTicks: ticks, log, height: 300, label: `What $10,000 became in ${lines.map(l => l.name).join(' and ')}. Use the arrow keys to read values.`,
+      fmtX: (t, full) => full ? longDay(t) : months === 12 ? new Date(t * 1000).getUTCFullYear() : new Date(t * 1000).toLocaleDateString([], { month: 'short', year: 'numeric' }), fmtY: short, fmtTip: v => usd(v) });
+  } catch (e) { console.error(e); if (box.dataset.ask === ask) { box.watch?.disconnect(); box.replaceChildren(h('p', { class: 'empty' }, 'Could not load this chart. Pick the period again to retry.')); } }
+}
+async function pollHistory() {
+  try {
+    const d = await get('history');
+    if (d.asOf !== past?.asOf || d.code !== past.code || d.stocks.length !== past.stocks.length) {
+      past = d; for (const k in seen) delete seen[k];
+      drawHistory();
+      $('histfine').textContent = `The US market line is every US-listed stock since ${d.marketFrom.slice(0, 4)}, including companies that failed, from Kenneth French's free data library. That file ends ${longDay(fromIso(d.joined))}, and later days follow SPY. ` +
+        `Its falls differ a little from the S&P 500 numbers you may have read, which leave dividends out. Stock prices come from Yahoo Finance and go back to 1970 at most. Not adjusted for inflation, taxes or trading costs. Past results may not repeat.`;
+    }
+  } catch (e) { console.error(e); if (!past) $('histstatus').textContent = 'Could not load past prices. Trying again.'; }
+  setTimeout(pollHistory, 600000);
+}
+
 // ---------- pages ----------
 function page() {
-  const pages = { live: 'Live', strategies: 'Strategies', paper: 'Paper trading' }, name = location.hash.slice(1) in pages ? location.hash.slice(1) : 'live';
+  const pages = { live: 'Live', strategies: 'Strategies', history: 'History', paper: 'Paper trading' }, name = location.hash.slice(1) in pages ? location.hash.slice(1) : 'live';
   for (const id in pages) $(id).hidden = id !== name;
   for (const a of document.querySelectorAll('.side a')) a.getAttribute('href') === `#${name}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   document.title = `${pages[name]} · Stock Bot`;
@@ -305,5 +407,5 @@ function page() {
 addEventListener('hashchange', page);
 $('detail').addEventListener('click', e => { if (e.target === $('detail')) $('detail').close(); });
 page(); lens(document.querySelector('.side'));
-pollLive(); pollNews(); pollStrategies(); pollPaper();
+pollLive(); pollNews(); pollStrategies(); pollPaper(); pollHistory();
 setInterval(drawStatus, 5000);

@@ -1,11 +1,16 @@
 """python3 -m unittest discover dashboard      (no internet needed)"""
 from datetime import datetime
+from pathlib import Path
+import shutil
 import sys
+import tempfile
 import unittest
 
 import numpy as np
 import pandas as pd
 
+import build_site
+import history
 import paper
 import results
 import signals
@@ -26,7 +31,15 @@ class Results(unittest.TestCase):
             s = shown.pop(r.key)
             self.assertEqual((s["profit"], s["noNews"], s["trades"]), (r.full_profit, r.full_no_news_profit, r.trades))
             self.assertEqual(results.trades(r.key)["total"], r.trades)
+        for r in pd.read_csv(results.OUT / "futures_options.csv").itertuples():
+            s = shown.pop(r.key)
+            self.assertEqual((s["profit"], s["drop"], s["data"]), (r.profit, r.max_drawdown_pct, r.kind))
+            self.assertEqual(s["outcome"] == results.WORKED, r.verdict == "Worked")
         self.assertFalse(shown)
+
+    def test_only_rules_with_live_signals_can_lead(self):
+        self.assertTrue(set(paper.KEYS) <= {r["key"] for r in results.load()["now"] if r["kind"] in snapshot.LIVE})
+        self.assertNotIn("deriv", snapshot.LIVE)
 
     def test_web_copy_uses_no_server_paths(self):
         for name in ("index.html", "app.js", "charts.js", "style.css"):
@@ -104,6 +117,43 @@ class Paper(unittest.TestCase):
     def test_a_recorded_day_is_never_written_again(self):
         lines = self.record([0, 1])
         self.assertIsNone(paper.next_line(lines, self.m.until(2), self.m.dates[1], {"X": None, "SPY": None}, 9e9, self.COST, self.SPREAD, self.MIN))
+
+
+class History(unittest.TestCase):
+    def setUp(self):
+        self.days = pd.date_range("2030-01-01", periods=8, freq="D")
+
+    def test_crash_runs_from_the_high_to_the_day_it_is_beaten(self):
+        v = pd.Series([90, 100, 85, 70, 95, 100, 101, 99.0], self.days)
+        got, = history.crashes(v)
+        self.assertEqual((got["peak"], got["low"], got["back"], got["fall"]), ("2030-01-02", "2030-01-04", "2030-01-06", -30.0))
+        self.assertIsNone(history.crashes(v.iloc[:5])[0]["back"])
+        self.assertEqual(history.crashes(pd.Series([100, 81, 101.0], self.days[:3])), [])
+
+    def test_span_compares_the_same_days(self):
+        v, m = pd.Series([1, 2, 1, 4, 4, 4, 4, 4.0], self.days), pd.Series(range(1, 9), self.days, dtype=float)
+        got = history.span(v, self.days[1], self.days[3], m)
+        self.assertEqual((got["grew"], got["drop"], got["market"], got["yearly"]), (2.0, -50.0, 2.0, None))
+
+    def test_market_follows_spy_only_after_the_file_ends(self):
+        french, spy = pd.Series([.1, -.5], self.days[:2]), pd.Series([1, 9, 18, 27.0], self.days[:4])
+        np.testing.assert_allclose(history.join_market(french, spy), [1, 1.1, .55, 1.1, 1.65])
+
+    def test_missed_split_is_fixed_once(self):
+        d = pd.to_datetime(["1986-06-05", "1986-06-06", "1986-06-09"])
+        p = history.fix_splits("TRV", pd.Series([20, 20, 10.0], d))
+        self.assertEqual(list(p), [10, 10, 10])
+        self.assertEqual(list(history.fix_splits("TRV", p)), [10, 10, 10])
+
+
+class Site(unittest.TestCase):
+    def test_page_files_carry_a_version(self):
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "site"
+            shutil.copytree(signals.HERE / "static", out)
+            build_site.stamp(out)
+            self.assertRegex((out / "index.html").read_text(), r'src="app\.js\?v=\w{10}"')
+            self.assertRegex((out / "app.js").read_text(), r"'\./charts\.js\?v=\w{10}'")
 
 
 if __name__ == "__main__":
