@@ -494,6 +494,50 @@ The same rule, but picking the best stock of the last 12 months at the start of 
 - From the 30 Dow stocks as they stood at the end of 2016, the same rule turned $10,000 into $114,278 since 2017.
 - Holding from one January to the next is often a few days short of the full year needed for the lower tax rate.
 
+## Choosing on 2000 to 2014, then testing on 2015 to 2025
+
+**The strategy that looked best in 2000 to 2014 went on to lose to SPY.** It turned $10,000 into $28,257 from 2015 to 2025, against $39,770.
+
+We let the 160 combinations in the two sections below compete using only 2000 to 2014. The winner was the one that ended behind SPY in the fewest five-year stretches, a rule fixed before looking at what came next. It chose "Best 5 stocks of the last 6 months, switch every 3, with safety switch", which had turned $10,000 into $160,458 against $18,267 for SPY.
+
+| Rule for choosing | It chose | 2000 to 2014 | 2015 to 2025 | After tax | Start months that beat SPY | Worst drop |
+|---|---:|---:|---:|---:|---:|---:|
+| Fewest five-year stretches behind SPY (the rule we fixed first) | Best 5 stocks of the last 6 months, switch every 3, with safety switch | $160,458 | **$28,257** | $23,393 | 1 of 3 | -53% |
+| Most money | Best 3 stocks of the last 6 months, switch every 3, with safety switch | $209,158 | **$27,868** | $23,317 | 1 of 3 | -66% |
+| Fewest ten-year stretches behind SPY | Best 3 stocks of the last 6 months, switch every 3, with safety switch | $209,158 | **$27,868** | $23,317 | 1 of 3 | -66% |
+| Best return for its risk | Best 10 stocks of the last 6 months, switch every 3, with safety switch | $162,483 | **$26,800** | $22,237 | 0 of 3 | -34% |
+
+SPY: $18,267 for 2000 to 2014, $39,770 for 2015 to 2025, $34,879 after tax, worst drop -34%.
+
+- **Its place:** first of 160 when choosing, 109 of 160 afterwards. 75 of the 160 beat SPY in the later period, but the earlier ranking did not point to them.
+- **Without the safety switch**, the same rule picks "Best 10 of the last 3 months, switch every month", which turned $10,000 into $33,234 in 2015 to 2025. That also trails SPY.
+- **"Best 5 of the last 6 months, switch every 3 months"**, which looked best when we judged on all years, was number 69 of 160 on 2000 to 2014. It ended 2015 to 2025 with $66,814, but only hindsight would have picked it.
+- **Its luck score** for 2015 to 2025 is 61%, counting this one choice only. The usual bar is 5%.
+- **Other cut years:** choosing with data up to the end of each year from 2009 to 2020 and then running to 2025, the choice beat SPY in 1 of 12.
+- **Not a fully clean test:** we had already seen 2015 to 2025 when we decided which combinations to try, which should help the later results, not hurt them.
+
+### Are crashed companies in our data?
+
+They are in the list of index members, so the rules know they existed. Their prices are not in the free Yahoo data, so the rules can never buy them:
+
+| Company | Left the S&P 500 | Prices in our data |
+|---|---:|---:|
+| Enron | 2001-11-30 | **No** |
+| WorldCom | 2002-05-15 | **No** |
+| Nortel Networks | 2002-07-22 | **No** |
+| Global Crossing | 2001-10-10 | **No** |
+| Kmart | 2002-01-17 | **No** |
+| Lehman Brothers | 2008-09-17 | **No** |
+| Washington Mutual | 2008-09-30 | **No** |
+| Bear Stearns | 2008-06-02 | **No** |
+| Countrywide | 2008-07-01 | **No** |
+| Fannie Mae | 2008-09-11 | **No** |
+| Eastman Kodak | 2010-12-20 | **No** |
+| Silicon Valley Bank | 2023-03-15 | **No** |
+| First Republic | 2023-05-04 | **No** |
+
+We have prices for 195 of 500 members at the end of 1999, 280 of 500 at the end of 2007, 347 of 502 at the end of 2014 and 490 of 503 at the end of 2025. Companies that were bought by others are missing too, so the gap is not only failures.
+
 ## Switching more often
 
 We tried 100 combinations: the best 3, 5, 10 or 20 S&P 500 stocks of the last 1, 3, 6, 9 or 12 months, switching every week, 2 weeks, month, 3 months or 6 months. Each started on 5 different days. Amounts are what $10,000 became from the middle start day.

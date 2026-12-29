@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import academic, borrow, combos, config, derivatives, engine, fast_switch, last_winner, luck as chance, single_stocks, steady, taxes
+from . import academic, borrow, combos, config, derivatives, engine, fast_switch, last_winner, luck as chance, single_stocks, split_test, steady, taxes
 from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -251,9 +251,15 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     steady.picks(markets["sp500"], (10, 6, 6, False)).to_csv(OUT / "steady_picks_top10_6months.csv", index=False)
     whole = hold(funds, fast_switch.FIRST, end, capital, cost).equity
     extra_leads = pd.concat([extra_leads, chance.leads(version_curves, whole)], axis=1, sort=True)
-    quick, _ = fast_switch.evaluate(markets["sp500"], funds, capital, cost, end, extra_leads)
+    quick, quick_curves = fast_switch.evaluate(markets["sp500"], funds, capital, cost, end, extra_leads)
     quick.round(2).to_csv(OUT / "fast_switch.csv")
     fast_switch.picks(markets["sp500"]).to_csv(OUT / "fast_switch_picks_top5_6months_2weeks.csv", index=False)
+    split, split_years, cuts, places = split_test.evaluate(markets["sp500"], funds, version_curves | quick_curves, pd.concat([versions.strategy, quick.strategy]).to_dict(), capital, cost)
+    members, crashed = split_test.coverage(markets["sp500"])
+    for name, t in {"split_test": split, "split_test_by_year": split_years, "split_test_all_combinations": places, "price_coverage": members}.items():
+        t.round(2).to_csv(OUT / f"{name}.csv")
+    cuts.round(2).to_csv(OUT / "split_test_other_cuts.csv", index=False)
+    crashed.to_csv(OUT / "crashed_companies.csv", index=False)
     broad = academic.table(refresh, capital, cost)
     have = coverage(markets["sp500"])
 
@@ -310,6 +316,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            *derivatives.other_section(deriv),
            *borrow.section(loans, luck, loan_facts),
            *last_winner.section(winner, picks, winner_facts, capital),
+           *split_test.section(split, split_years, cuts, places, members, crashed, capital),
            *fast_switch.section(quick, capital),
            *steady.section(versions, version_facts, broad, capital),
            *single_stocks.section(single, single_rules, joint, names, capital),

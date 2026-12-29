@@ -1,0 +1,14 @@
+company,ticker,left_index,in_index_list,prices_found
+Enron,ENE,2001-11-30,True,False
+WorldCom,WCOM,2002-05-15,True,False
+Nortel Networks,NT,2002-07-22,True,False
+Global Crossing,GX,2001-10-10,True,False
+Kmart,KM,2002-01-17,True,False
+Lehman Brothers,LEH,2008-09-17,True,False
+Washington Mutual,WM,2008-09-30,True,False
+Bear Stearns,BSC,2008-06-02,True,False
+Countrywide,CFC,2008-07-01,True,False
+Fannie Mae,FNM,2008-09-11,True,False
+Eastman Kodak,EK,2010-12-20,True,False
+Silicon Valley Bank,SIVB,2023-03-15,True,False
+First Republic,FRC,2023-05-04,True,False

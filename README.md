@@ -44,6 +44,8 @@ Tickers and other defaults are in `stockbot/config.py`.
 - `last_winner.csv`, `last_winner_by_year.csv`, `last_winner_daily.csv` and `last_winner_trades.csv`: buying last year's best S&P 500 stock each January, with variations
 - `steady.csv` and `steady_picks_top10_6months.csv`: 60 steadier versions of buying last year's best stock
 - `fast_switch.csv` and `fast_switch_picks_top5_6months_2weeks.csv`: 100 combinations that switch every week to every 6 months, with tax and long holds
+- `split_test*.csv`: choosing a strategy on 2000 to 2014 and testing it on 2015 to 2025
+- `price_coverage.csv` and `crashed_companies.csv`: how much of the S&P 500 we have prices for, and which collapsed companies are missing
 - `all_us_stocks.csv`: broader check on every US stock back to 2000
 - `daily_account_values.csv`: account value each day
 

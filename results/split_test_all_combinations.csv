@@ -1,0 +1,161 @@
+key,behind5,behind10,sharpe,strategy,choosing_final,test_final,place_when_choosing,place_in_test
+top1_look12_hold12,64.05,80.33,0.02,"Best stock of the last 12 months, switch every 12",1409.61,69341.37,158,20
+top1_look12_hold12_safe,38.43,25.0,0.28,"Best stock of the last 12 months, switch every 12, with safety switch",19481.73,18130.97,90,139
+top1_look6_hold12,53.93,50.55,0.24,"Best stock of the last 6 months, switch every 12",11362.85,19809.55,140,132
+top1_look6_hold12_safe,30.92,21.45,0.47,"Best stock of the last 6 months, switch every 12, with safety switch",61770.61,11829.24,63,154
+top1_look12_hold6,65.56,90.71,-0.03,"Best stock of the last 12 months, switch every 6",936.38,143971.5,159,2
+top1_look12_hold6_safe,25.48,2.19,0.44,"Best stock of the last 12 months, switch every 6, with safety switch",50728.0,38067.75,49,80
+top1_look6_hold6,54.68,44.26,0.28,"Best stock of the last 6 months, switch every 6",18097.23,12844.03,145,151
+top1_look6_hold6_safe,27.96,15.3,0.41,"Best stock of the last 6 months, switch every 6, with safety switch",48784.49,3284.67,54,160
+top1_look12_hold3,70.25,99.45,0.08,"Best stock of the last 12 months, switch every 3",2275.6,41318.49,160,69
+top1_look12_hold3_safe,14.33,0.0,0.53,"Best stock of the last 12 months, switch every 3, with safety switch",84683.06,17757.61,19,140
+top1_look6_hold3,41.6,32.79,0.2,"Best stock of the last 6 months, switch every 3",6955.38,14431.46,105,148
+top1_look6_hold3_safe,14.33,0.0,0.37,"Best stock of the last 6 months, switch every 3, with safety switch",33075.75,3955.03,20,159
+top3_look12_hold12,53.24,55.05,0.22,"Best 3 stocks of the last 12 months, switch every 12",14207.03,63352.98,138,29
+top3_look12_hold12_safe,27.96,6.69,0.65,"Best 3 stocks of the last 12 months, switch every 12, with safety switch",99453.78,18822.56,55,137
+top3_look6_hold12,42.22,26.09,0.33,"Best 3 stocks of the last 6 months, switch every 12",26821.88,95510.79,107,8
+top3_look6_hold12_safe,19.97,2.05,0.6,"Best 3 stocks of the last 6 months, switch every 12, with safety switch",89804.68,27829.08,35,113
+top3_look12_hold6,58.68,71.58,0.17,"Best 3 stocks of the last 12 months, switch every 6",10190.03,86034.49,156,12
+top3_look12_hold6_safe,16.94,0.0,0.66,"Best 3 stocks of the last 12 months, switch every 6, with safety switch",123583.51,28887.88,24,107
+top3_look6_hold6,35.95,15.3,0.42,"Best 3 stocks of the last 6 months, switch every 6",45702.17,122739.08,78,3
+top3_look6_hold6_safe,14.6,0.0,0.67,"Best 3 stocks of the last 6 months, switch every 6, with safety switch",132121.29,41279.66,21,70
+top3_look12_hold3,57.58,67.76,0.23,"Best 3 stocks of the last 12 months, switch every 3",15485.52,52414.35,154,43
+top3_look12_hold3_safe,10.19,0.0,0.7,"Best 3 stocks of the last 12 months, switch every 3, with safety switch",148884.8,21585.14,10,128
+top3_look6_hold3,34.16,1.09,0.55,"Best 3 stocks of the last 6 months, switch every 3",96513.7,79110.68,70,15
+top3_look6_hold3_safe,3.58,0.0,0.78,"Best 3 stocks of the last 6 months, switch every 3, with safety switch",209157.55,28092.82,2,112
+top5_look12_hold12,51.65,43.31,0.26,"Best 5 stocks of the last 12 months, switch every 12",19115.38,79604.37,135,14
+top5_look12_hold12_safe,23.28,1.78,0.61,"Best 5 stocks of the last 12 months, switch every 12, with safety switch",76478.39,27313.84,41,115
+top5_look6_hold12,45.94,28.14,0.32,"Best 5 stocks of the last 6 months, switch every 12",27595.52,92156.04,122,10
+top5_look6_hold12_safe,18.87,0.0,0.61,"Best 5 stocks of the last 6 months, switch every 12, with safety switch",84532.99,29215.96,30,104
+top5_look12_hold6,57.16,70.77,0.22,"Best 5 stocks of the last 12 months, switch every 6",15413.83,71550.82,152,18
+top5_look12_hold6_safe,17.36,0.0,0.66,"Best 5 stocks of the last 12 months, switch every 6, with safety switch",102232.99,27597.06,26,114
+top5_look6_hold6,40.36,15.03,0.36,"Best 5 stocks of the last 6 months, switch every 6",33012.24,111494.21,101,4
+top5_look6_hold6_safe,12.4,0.0,0.74,"Best 5 stocks of the last 6 months, switch every 6, with safety switch",150302.13,32697.43,14,96
+top5_look12_hold3,54.82,74.32,0.25,"Best 5 stocks of the last 12 months, switch every 3",19108.43,45990.36,147,58
+top5_look12_hold3_safe,7.44,0.0,0.76,"Best 5 stocks of the last 12 months, switch every 3, with safety switch",158735.75,16981.5,5,143
+top5_look6_hold3,34.71,4.37,0.51,"Best 5 stocks of the last 6 months, switch every 3",72818.46,65818.98,73,28
+top5_look6_hold3_safe,2.2,0.0,0.75,"Best 5 stocks of the last 6 months, switch every 3, with safety switch",160457.9,28440.57,1,109
+top10_look12_hold12,54.06,55.46,0.22,"Best 10 stocks of the last 12 months, switch every 12",16496.29,68712.0,142,21
+top10_look12_hold12_safe,23.9,2.46,0.58,"Best 10 stocks of the last 12 months, switch every 12, with safety switch",57964.98,23801.7,44,125
+top10_look6_hold12,41.6,19.26,0.36,"Best 10 stocks of the last 6 months, switch every 12",32160.43,68641.51,104,22
+top10_look6_hold12_safe,15.43,0.0,0.66,"Best 10 stocks of the last 6 months, switch every 12, with safety switch",78777.15,26887.83,23,117
+top10_look12_hold6,58.82,85.52,0.19,"Best 10 stocks of the last 12 months, switch every 6",14535.39,52846.91,157,42
+top10_look12_hold6_safe,18.18,0.0,0.59,"Best 10 stocks of the last 12 months, switch every 6, with safety switch",66201.66,20462.03,27,129
+top10_look6_hold6,38.02,20.77,0.38,"Best 10 stocks of the last 6 months, switch every 6",36622.37,68569.56,88,23
+top10_look6_hold6_safe,11.57,0.0,0.78,"Best 10 stocks of the last 6 months, switch every 6, with safety switch",130435.49,24878.4,12,122
+top10_look12_hold3,56.47,74.32,0.26,"Best 10 stocks of the last 12 months, switch every 3",20636.17,44158.14,150,62
+top10_look12_hold3_safe,12.12,0.0,0.63,"Best 10 stocks of the last 12 months, switch every 3, with safety switch",76360.18,18909.22,13,136
+top10_look6_hold3,36.09,3.83,0.48,"Best 10 stocks of the last 6 months, switch every 3",56096.75,61181.29,81,31
+top10_look6_hold3_safe,6.61,0.0,0.84,"Best 10 stocks of the last 6 months, switch every 3, with safety switch",162483.35,26974.17,4,116
+top20_look12_hold12,46.49,43.85,0.28,"Best 20 stocks of the last 12 months, switch every 12",22626.16,47463.51,127,51
+top20_look12_hold12_safe,19.97,2.05,0.64,"Best 20 stocks of the last 12 months, switch every 12, with safety switch",56597.82,18913.88,34,135
+top20_look6_hold12,37.95,21.45,0.34,"Best 20 stocks of the last 6 months, switch every 12",29877.92,46695.99,87,54
+top20_look6_hold12_safe,14.19,0.0,0.67,"Best 20 stocks of the last 6 months, switch every 12, with safety switch",63225.82,19029.13,18,134
+top20_look12_hold6,54.13,67.76,0.25,"Best 20 stocks of the last 12 months, switch every 6",20496.46,40818.65,143,73
+top20_look12_hold6_safe,15.01,0.0,0.56,"Best 20 stocks of the last 12 months, switch every 6, with safety switch",49971.65,18353.56,22,138
+top20_look6_hold6,35.95,17.21,0.43,"Best 20 stocks of the last 6 months, switch every 6",41852.63,44263.7,79,61
+top20_look6_hold6_safe,8.26,0.0,0.8,"Best 20 stocks of the last 6 months, switch every 6, with safety switch",102591.6,20225.5,9,131
+top20_look12_hold3,49.31,31.15,0.33,"Best 20 stocks of the last 12 months, switch every 3",27651.64,33919.73,131,87
+top20_look12_hold3_safe,12.95,0.0,0.62,"Best 20 stocks of the last 12 months, switch every 3, with safety switch",58862.94,15571.4,16,145
+top20_look6_hold3,44.9,15.85,0.42,"Best 20 stocks of the last 6 months, switch every 3",38886.67,45719.8,119,59
+top20_look6_hold3_safe,8.26,0.0,0.81,"Best 20 stocks of the last 6 months, switch every 3, with safety switch",106577.06,20227.52,8,130
+top3_look1_every5d,37.36,42.62,0.32,"Best 3 of the last 1 month, switch every week",23365.81,4212.04,85,158
+top3_look1_every10d,24.96,26.23,0.34,"Best 3 of the last 1 month, switch every 2 weeks",27903.67,12725.88,47,153
+top3_look1_every21d,21.16,5.57,0.43,"Best 3 of the last 1 month, switch every month",50668.92,14098.58,37,149
+top3_look1_every63d,35.21,15.08,0.5,"Best 3 of the last 1 month, switch every 3 months",74825.5,25009.83,75,121
+top3_look1_every126d,30.91,0.98,0.48,"Best 3 of the last 1 month, switch every 6 months",65321.26,35257.15,62,85
+top3_look3_every5d,55.37,60.66,0.31,"Best 3 of the last 3 months, switch every week",22921.85,10692.32,149,155
+top3_look3_every10d,32.56,15.08,0.39,"Best 3 of the last 3 months, switch every 2 weeks",36592.12,15486.48,66,146
+top3_look3_every21d,19.01,3.61,0.45,"Best 3 of the last 3 months, switch every month",53978.52,26356.72,31,118
+top3_look3_every63d,24.3,12.46,0.5,"Best 3 of the last 3 months, switch every 3 months",74625.88,38752.62,46,78
+top3_look3_every126d,25.29,21.31,0.5,"Best 3 of the last 3 months, switch every 6 months",72848.57,67430.06,48,24
+top3_look6_every5d,42.98,28.2,0.26,"Best 3 of the last 6 months, switch every week",17848.4,78116.51,113,17
+top3_look6_every10d,39.34,19.02,0.31,"Best 3 of the last 6 months, switch every 2 weeks",24394.29,47294.33,95,53
+top3_look6_every21d,38.84,0.33,0.42,"Best 3 of the last 6 months, switch every month",45210.21,58922.49,92,35
+top3_look6_every63d,37.19,2.95,0.42,"Best 3 of the last 6 months, switch every 3 months",48899.38,106212.85,84,6
+top3_look6_every126d,49.59,29.84,0.34,"Best 3 of the last 6 months, switch every 6 months",28815.2,145470.6,133,1
+top3_look9_every5d,32.07,0.0,0.53,"Best 3 of the last 9 months, switch every week",83648.18,71456.26,65,19
+top3_look9_every10d,33.55,0.66,0.52,"Best 3 of the last 9 months, switch every 2 weeks",80626.62,81369.56,68,13
+top3_look9_every21d,33.06,3.61,0.54,"Best 3 of the last 9 months, switch every month",89284.36,66577.6,67,27
+top3_look9_every63d,42.48,31.15,0.43,"Best 3 of the last 9 months, switch every 3 months",47270.28,111298.31,108,5
+top3_look9_every126d,48.43,35.41,0.31,"Best 3 of the last 9 months, switch every 6 months",23820.25,100338.14,130,7
+top3_look12_every5d,42.64,16.39,0.33,"Best 3 of the last 12 months, switch every week",27239.67,46422.06,111,56
+top3_look12_every10d,47.11,29.51,0.36,"Best 3 of the last 12 months, switch every 2 weeks",31690.41,55755.82,128,39
+top3_look12_every21d,54.71,55.08,0.29,"Best 3 of the last 12 months, switch every month",21993.87,59555.99,146,33
+top3_look12_every63d,57.85,82.95,0.2,"Best 3 of the last 12 months, switch every 3 months",12679.45,62923.72,155,30
+top3_look12_every126d,54.05,58.36,0.22,"Best 3 of the last 12 months, switch every 6 months",13831.91,78597.19,141,16
+top5_look1_every5d,44.3,45.57,0.19,"Best 5 of the last 1 month, switch every week",12712.59,7549.75,118,157
+top5_look1_every10d,25.95,7.21,0.29,"Best 5 of the last 1 month, switch every 2 weeks",21932.38,13178.86,50,150
+top5_look1_every21d,19.17,4.92,0.39,"Best 5 of the last 1 month, switch every month",40778.69,23289.1,32,126
+top5_look1_every63d,30.25,20.66,0.5,"Best 5 of the last 1 month, switch every 3 months",69633.47,29247.19,60,103
+top5_look1_every126d,22.48,2.62,0.47,"Best 5 of the last 1 month, switch every 6 months",65594.21,50126.87,39,47
+top5_look3_every5d,57.36,71.8,0.2,"Best 5 of the last 3 months, switch every week",13535.57,15582.63,153,144
+top5_look3_every10d,23.31,7.54,0.4,"Best 5 of the last 3 months, switch every 2 weeks",40433.86,24285.88,42,123
+top5_look3_every21d,12.56,1.97,0.55,"Best 5 of the last 3 months, switch every month",91494.16,43157.57,15,66
+top5_look3_every63d,20.0,7.54,0.46,"Best 5 of the last 3 months, switch every 3 months",56342.86,47589.34,36,50
+top5_look3_every126d,28.1,18.69,0.48,"Best 5 of the last 3 months, switch every 6 months",68491.91,58481.2,56,36
+top5_look6_every5d,42.48,16.07,0.33,"Best 5 of the last 6 months, switch every week",28686.2,52124.37,110,44
+top5_look6_every10d,39.5,8.85,0.45,"Best 5 of the last 6 months, switch every 2 weeks",51726.86,56162.46,97,38
+top5_look6_every21d,35.37,0.98,0.46,"Best 5 of the last 6 months, switch every month",53986.96,37494.97,76,83
+top5_look6_every63d,33.55,0.0,0.45,"Best 5 of the last 6 months, switch every 3 months",52377.35,66813.6,69,25
+top5_look6_every126d,43.47,10.82,0.41,"Best 5 of the last 6 months, switch every 6 months",42312.54,89993.92,115,11
+top5_look9_every5d,27.6,0.0,0.56,"Best 5 of the last 9 months, switch every week",86961.72,46346.18,53,57
+top5_look9_every10d,27.6,0.0,0.56,"Best 5 of the last 9 months, switch every 2 weeks",87187.9,50225.25,52,46
+top5_look9_every21d,31.57,5.25,0.5,"Best 5 of the last 9 months, switch every month",64995.92,53733.84,64,41
+top5_look9_every63d,38.84,13.11,0.42,"Best 5 of the last 9 months, switch every 3 months",45572.29,93295.05,91,9
+top5_look9_every126d,49.59,25.9,0.35,"Best 5 of the last 9 months, switch every 6 months",32069.84,66656.94,134,26
+top5_look12_every5d,45.45,13.11,0.31,"Best 5 of the last 12 months, switch every week",25656.9,33449.28,120,90
+top5_look12_every10d,47.27,5.9,0.32,"Best 5 of the last 12 months, switch every 2 weeks",25960.49,29720.81,129,101
+top5_look12_every21d,49.42,16.07,0.34,"Best 5 of the last 12 months, switch every month",29244.26,43986.06,132,63
+top5_look12_every63d,53.06,55.41,0.29,"Best 5 of the last 12 months, switch every 3 months",22360.18,44820.54,137,60
+top5_look12_every126d,53.88,65.25,0.16,"Best 5 of the last 12 months, switch every 6 months",11442.28,53760.9,139,40
+top10_look1_every5d,37.69,31.48,0.22,"Best 10 of the last 1 month, switch every week",16850.8,10448.49,86,156
+top10_look1_every10d,19.17,13.11,0.35,"Best 10 of the last 1 month, switch every 2 weeks",31216.89,14860.67,33,147
+top10_look1_every21d,10.25,0.0,0.39,"Best 10 of the last 1 month, switch every month",38088.51,28551.45,11,108
+top10_look1_every63d,23.97,2.3,0.49,"Best 10 of the last 1 month, switch every 3 months",59470.22,25591.92,45,120
+top10_look1_every126d,17.19,0.0,0.54,"Best 10 of the last 1 month, switch every 6 months",71561.22,38969.58,25,76
+top10_look3_every5d,45.95,52.46,0.26,"Best 10 of the last 3 months, switch every week",21041.81,17145.84,123,142
+top10_look3_every10d,18.35,0.0,0.4,"Best 10 of the last 3 months, switch every 2 weeks",38878.06,19253.42,29,133
+top10_look3_every21d,5.45,0.0,0.55,"Best 10 of the last 3 months, switch every month",78841.3,33233.97,3,92
+top10_look3_every63d,28.6,11.48,0.51,"Best 10 of the last 3 months, switch every 3 months",62195.49,40773.69,57,74
+top10_look3_every126d,29.26,14.75,0.49,"Best 10 of the last 3 months, switch every 6 months",58428.64,47459.15,59,52
+top10_look6_every5d,43.14,2.62,0.39,"Best 10 of the last 6 months, switch every week",35778.89,29344.38,114,102
+top10_look6_every10d,39.5,6.56,0.45,"Best 10 of the last 6 months, switch every 2 weeks",47396.95,30721.24,98,99
+top10_look6_every21d,39.01,2.95,0.44,"Best 10 of the last 6 months, switch every month",44541.45,37698.81,93,81
+top10_look6_every63d,39.17,1.64,0.43,"Best 10 of the last 6 months, switch every 3 months",43332.37,51694.52,94,45
+top10_look6_every126d,40.99,24.59,0.33,"Best 10 of the last 6 months, switch every 6 months",28807.83,56789.29,102,37
+top10_look9_every5d,38.18,0.0,0.45,"Best 10 of the last 9 months, switch every week",47236.17,32889.17,89,95
+top10_look9_every10d,34.71,0.0,0.49,"Best 10 of the last 9 months, switch every 2 weeks",56865.54,42883.83,74,67
+top10_look9_every21d,30.74,0.0,0.5,"Best 10 of the last 9 months, switch every month",59043.08,48621.31,61,48
+top10_look9_every63d,36.53,16.72,0.5,"Best 10 of the last 9 months, switch every 3 months",60555.77,48245.02,82,49
+top10_look9_every126d,43.97,40.0,0.31,"Best 10 of the last 9 months, switch every 6 months",25806.75,60967.47,116,32
+top10_look12_every5d,42.48,17.05,0.35,"Best 10 of the last 12 months, switch every week",30562.98,33380.49,109,91
+top10_look12_every10d,41.82,4.92,0.37,"Best 10 of the last 12 months, switch every 2 weeks",34007.12,32133.15,106,97
+top10_look12_every21d,46.28,10.82,0.38,"Best 10 of the last 12 months, switch every month",35198.91,41072.45,125,71
+top10_look12_every63d,54.55,69.18,0.26,"Best 10 of the last 12 months, switch every 3 months",20388.86,46655.03,144,55
+top10_look12_every126d,57.02,76.07,0.21,"Best 10 of the last 12 months, switch every 6 months",16389.98,59470.06,151,34
+top20_look1_every5d,28.93,16.07,0.26,"Best 20 of the last 1 month, switch every week",20803.81,12775.61,58,152
+top20_look1_every10d,23.14,3.28,0.38,"Best 20 of the last 1 month, switch every 2 weeks",34496.42,17438.36,40,141
+top20_look1_every21d,7.77,0.0,0.4,"Best 20 of the last 1 month, switch every month",38244.48,29196.55,7,105
+top20_look1_every63d,18.35,0.98,0.43,"Best 20 of the last 1 month, switch every 3 months",40605.12,28166.06,28,111
+top20_look1_every126d,23.47,1.31,0.5,"Best 20 of the last 1 month, switch every 6 months",53219.48,33177.81,43,94
+top20_look3_every5d,44.3,51.15,0.29,"Best 20 of the last 3 months, switch every week",23650.01,21752.71,117,127
+top20_look3_every10d,22.15,2.62,0.39,"Best 20 of the last 3 months, switch every 2 weeks",34573.59,23892.38,38,124
+top20_look3_every21d,7.6,0.33,0.51,"Best 20 of the last 3 months, switch every month",54368.06,33767.68,6,88
+top20_look3_every63d,13.39,0.33,0.5,"Best 20 of the last 3 months, switch every 3 months",55515.14,41622.99,17,68
+top20_look3_every126d,27.27,11.8,0.51,"Best 20 of the last 3 months, switch every 6 months",54122.05,41060.05,51,72
+top20_look6_every5d,42.81,13.11,0.38,"Best 20 of the last 6 months, switch every week",32832.15,25715.63,112,119
+top20_look6_every10d,39.67,15.08,0.39,"Best 20 of the last 6 months, switch every 2 weeks",34193.99,28211.11,99,110
+top20_look6_every21d,36.69,0.0,0.46,"Best 20 of the last 6 months, switch every month",44400.3,34318.66,83,86
+top20_look6_every63d,39.34,0.98,0.48,"Best 20 of the last 6 months, switch every 3 months",47919.57,40371.14,96,75
+top20_look6_every126d,34.38,12.46,0.38,"Best 20 of the last 6 months, switch every 6 months",33782.59,43353.92,71,64
+top20_look9_every5d,36.03,0.0,0.43,"Best 20 of the last 9 months, switch every week",39873.37,31563.41,80,98
+top20_look9_every10d,34.55,0.0,0.46,"Best 20 of the last 9 months, switch every 2 weeks",44416.69,37217.1,72,84
+top20_look9_every21d,35.37,2.3,0.46,"Best 20 of the last 9 months, switch every month",44080.08,33228.04,77,93
+top20_look9_every63d,40.17,13.44,0.45,"Best 20 of the last 9 months, switch every 3 months",43557.96,38546.24,100,79
+top20_look9_every126d,41.49,26.23,0.38,"Best 20 of the last 9 months, switch every 6 months",34680.83,43234.66,103,65
+top20_look12_every5d,45.62,19.67,0.33,"Best 20 of the last 12 months, switch every week",27031.86,29105.27,121,106
+top20_look12_every10d,46.12,21.97,0.36,"Best 20 of the last 12 months, switch every 2 weeks",29917.41,30309.53,124,100
+top20_look12_every21d,46.45,16.39,0.35,"Best 20 of the last 12 months, switch every month",29284.19,33681.4,126,89
+top20_look12_every63d,51.74,48.2,0.3,"Best 20 of the last 12 months, switch every 3 months",24117.04,38799.59,136,77
+top20_look12_every126d,54.88,62.3,0.22,"Best 20 of the last 12 months, switch every 6 months",18500.47,37499.71,148,82
