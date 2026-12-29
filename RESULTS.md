@@ -494,6 +494,86 @@ The same rule, but picking the best stock of the last 12 months at the start of 
 - From the 30 Dow stocks as they stood at the end of 2016, the same rule turned $10,000 into $114,278 since 2017.
 - Holding from one January to the next is often a few days short of the full year needed for the lower tax rate.
 
+## Skipping stocks past their peak, and leaving on warning signs
+
+**The full set of rules made things worse.** With everything together, the middle strategy turned $10,000 into $18,975 from 2019 to 2026, against $60,627 without the rules and $32,781 for SPY.
+
+We added seven rules to 36 recent-winner strategies. The rules and the split were fixed first. We chose on 2011 to 2018 and tested on 2019 to 2026, because free sales data starts around 2011 and that gives two equal halves.
+
+### What each rule did
+
+| Rule added | Change in money, 2011 to 2018 | Change in money, 2019 to 2026 | Strategies it helped, 2019 to 2026 | Middle result, 2019 to 2026 | Worst drop, 2019 to 2026 |
+|---|---:|---:|---:|---:|---:|
+| No extra rules |  |  |  | $60,627 | -49% |
+| No new all-time high in 3 years | +14% | -23% | 1 of 36 | $47,289 | -56% |
+| Price over 3 times its 5-year average | +1% | +1% | 19 of 36 | $60,097 | -41% |
+| Sales down on a year ago, two reports running | +11% | +5% | 24 of 36 | $63,814 | -49% |
+| Lost money, two reports running | +2% | -5% | 11 of 36 | $56,763 | -53% |
+| Late report, unreliable accounts or bankruptcy notice in the past year | +0% | +2% | 29 of 36 | $62,578 | -49% |
+| Fell 15% more than SPY in one day in the past 3 months | -2% | -19% | 2 of 36 | $48,109 | -50% |
+| SPY under its 10-month average while news mood is below normal | -11% | -66% | 0 of 36 | $20,159 | -50% |
+| All four past-its-peak rules | +6% | -21% | 3 of 36 | $46,992 | -41% |
+| All three warning rules | -12% | -67% | 0 of 36 | $19,255 | -50% |
+| Everything together | -9% | -70% | 0 of 36 | $18,975 | -39% |
+
+SPY: $23,364 for 2011 to 2018 and $32,781 since 2019, worst drop -34%.
+
+- **Helped in both halves:** price over 3 times its 5-year average; sales down on a year ago, two reports running; late report, unreliable accounts or bankruptcy notice in the past year. The gains were small.
+- **The market warning cost the most.** It sold after falls and missed the rebounds. It did work from 2000 to 2010, cutting the middle worst drop from -68% to -39%.
+
+### Choosing one strategy, then testing it
+
+Out of all 396 versions, the one behind SPY in the fewest three-year stretches of 2011 to 2018 was "Best 10 of the last 9 months, switch every month" with the rule "price over 3 times its 5-year average".
+
+| Choice | Extra rules | 2011 to 2018 | 2019 to 2026 | After tax | Three-year stretches behind SPY | Worst drop |
+|---|---:|---:|---:|---:|---:|---:|
+| Best 10 of the last 9 months, switch every month | Price over 3 times its 5-year average | $36,669 | **$53,561** | $40,475 | 54% | -36% |
+| Best 10 of the last 9 months, switch every month | No extra rules | $36,645 | **$51,852** | $40,952 | 61% | -44% |
+| Best 3 of the last 6 months, switch every 3 months | Everything together | $35,258 | **$21,576** | $18,647 | 66% | -49% |
+
+SPY: $32,781, $29,647 after tax. The first row is the best of everything, the second the best with no extra rules, the third the best with all rules.
+
+- **All of its lead came late.** At the end of 2023 it had $16,396 against $20,637 for SPY.
+- **Chance of luck** in the test years is 13%, counting this one choice only. The usual bar is 5%.
+- **Choosing again every year** turned $10,000 into $112,162 from 2016 to 2026, against $42,641. It beat SPY in 5 of 11 years and was still behind at the end of 2024.
+
+### Winners the rules skipped
+
+Each month we took the 20 strongest S&P 500 stocks of the last 6 months and checked how the skipped ones did over the next year:
+
+| Rule | Skipped | Average next year, skipped | Average next year, kept | Skipped ones that lost over 20% | Kept ones that lost over 20% |
+|---|---:|---:|---:|---:|---:|
+| No new all-time high in 3 years | 1211 of 3580 | 18% | 19% | 14% | 13% |
+| Price over 3 times its 5-year average | 165 of 3580 | 13% | 19% | 34% | 13% |
+| Sales down on a year ago, two reports running | 502 of 3580 | 22% | 18% | 10% | 14% |
+| Lost money, two reports running | 174 of 3580 | 18% | 19% | 15% | 14% |
+| Late report, unreliable accounts or bankruptcy notice in the past year | 32 of 3580 | 3% | 19% | 25% | 14% |
+| Fell 15% more than SPY in one day in the past 3 months | 33 of 3580 | 25% | 18% | 36% | 13% |
+
+| Company | Rule that skipped it | Months skipped | Between | Average gain over the next year |
+|---|---:|---:|---:|---:|
+| Nvidia | No new all-time high in 3 years | 13 of 74 | 2011-01-31 and 2016-04-29 | 116% |
+| Nvidia | Price over 3 times its 5-year average | 39 of 74 | 2016-09-30 and 2025-10-31 | 51% |
+| Nvidia | Sales down on a year ago, two reports running | 6 of 74 | 2011-03-31 and 2020-01-31 | 51% |
+| AMD | No new all-time high in 3 years | 21 of 46 | 2012-04-30 and 2019-12-31 | 58% |
+| AMD | Price over 3 times its 5-year average | 16 of 46 | 2017-03-31 and 2021-12-31 | 35% |
+| AMD | Sales down on a year ago, two reports running | 5 of 46 | 2013-05-31 and 2019-08-30 | 44% |
+| AMD | Lost money, two reports running | 6 of 46 | 2013-05-31 and 2017-04-28 | -3% |
+| AMD | Fell 15% more than SPY in one day in the past 3 months | 3 of 46 | 2018-10-31 and 2018-12-31 | 108% |
+| Tesla | No new all-time high in 3 years | 1 of 15 | 2024-11-29 and 2024-11-29 | 29% |
+| Tesla | Price over 3 times its 5-year average | 6 of 15 | 2020-12-31 and 2022-01-31 | -24% |
+| Tesla | Sales down on a year ago, two reports running | 1 of 15 | 2025-09-30 and 2025-09-30 | -20% |
+| Palantir | No new all-time high in 3 years | 1 of 13 | 2024-09-30 and 2024-09-30 | 403% |
+| Palantir | Price over 3 times its 5-year average | 11 of 13 | 2024-11-29 and 2025-09-30 | 51% |
+| Netflix | Price over 3 times its 5-year average | 7 of 58 | 2011-01-31 and 2018-06-29 | -26% |
+
+### Limits
+
+- Sales and profit come from company reports filed with the SEC. They start in 2009, so those rules do nothing before then. A company whose figures we could not read is never skipped.
+- News means late-report notices, notices that old accounts cannot be trusted, bankruptcy notices, and the San Francisco Fed's daily news mood. Free headlines about single companies do not go back far enough.
+- The rules were new, but we had already seen how the strategies under them did in the later years, so this is not a fully clean test.
+- Companies that failed are still missing from the free prices, so the warning rules cannot show how well they avoid a collapse like Enron.
+
 ## Choosing on 2000 to 2014, then testing on 2015 to 2025
 
 **The strategy that looked best in 2000 to 2014 went on to lose to SPY.** It turned $10,000 into $28,257 from 2015 to 2025, against $39,770.

@@ -1,0 +1,7 @@
+rule,skipped,of,skipped_next_year_avg_pct,kept_next_year_avg_pct,skipped_next_year_middle_pct,kept_next_year_middle_pct,skipped_lost_over_20_pct,kept_lost_over_20_pct
+old_peak,1211,3580,18.34,18.62,10.38,12.52,14.12,13.34
+stretched,165,3580,13.09,18.79,0.32,12.22,33.94,12.62
+sales,502,3580,22.0,17.96,14.99,11.55,10.16,14.17
+losses,174,3580,18.24,18.54,6.19,12.23,14.94,13.53
+filing,32,3580,3.01,18.67,-0.03,12.15,25.0,13.5
+crash,33,3580,25.04,18.47,7.53,12.08,36.36,13.39

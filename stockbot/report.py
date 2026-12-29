@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import academic, borrow, combos, config, derivatives, engine, fast_switch, last_winner, luck as chance, single_stocks, split_test, steady, taxes
+from . import academic, borrow, combos, config, derivatives, company, engine, fast_switch, last_winner, luck as chance, single_stocks, split_test, steady, taxes, warning_signs
 from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -260,6 +260,15 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
         t.round(2).to_csv(OUT / f"{name}.csv")
     cuts.round(2).to_csv(OUT / "split_test_other_cuts.csv", index=False)
     crashed.to_csv(OUT / "crashed_companies.csv", index=False)
+    stocks = markets["sp500"]
+    names_in = [t for t in stocks.close if t != config.MARKET and stocks.member[t].any()]
+    flag = warning_signs.flags(stocks, *(get(names_in, refresh) for get in (company.long_prices, company.reports, company.warnings)))
+    signs, layers, sign_luck, sign_steps, sign_bench, sign_curves = warning_signs.evaluate(stocks, funds, flag, capital, cost, end)
+    skipped, missed, long = warning_signs.missed(stocks, flag)
+    known = warning_signs.famous(long)
+    for name, t in {"warning_signs": signs, "warning_signs_each_rule": layers, "warning_signs_by_year": sign_steps, "warning_signs_skipped": skipped}.items():
+        t.round(2).to_csv(OUT / f"{name}.csv")
+    known.round(2).to_csv(OUT / "warning_signs_famous.csv", index=False)
     broad = academic.table(refresh, capital, cost)
     have = coverage(markets["sp500"])
 
@@ -316,6 +325,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            *derivatives.other_section(deriv),
            *borrow.section(loans, luck, loan_facts),
            *last_winner.section(winner, picks, winner_facts, capital),
+           *warning_signs.section(signs, layers, sign_luck, sign_steps, sign_bench, sign_curves, skipped, missed, known, whole, capital),
            *split_test.section(split, split_years, cuts, places, members, crashed, capital),
            *fast_switch.section(quick, capital),
            *steady.section(versions, version_facts, broad, capital),
