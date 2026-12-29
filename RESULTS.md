@@ -494,6 +494,76 @@ The same rule, but picking the best stock of the last 12 months at the start of 
 - From the 30 Dow stocks as they stood at the end of 2016, the same rule turned $10,000 into $114,278 since 2017.
 - Holding from one January to the next is often a few days short of the full year needed for the lower tax rate.
 
+## The short list
+
+**None of them passes all four tests.** We fixed five candidates and the tests before looking at any result: a strategy has to beat SPY after tax, beat it in most five-year stretches, stay ahead without its two best years, and have under a 5% chance of luck counting everything we have tried.
+
+| $10,000 from 2016 to 2026 | Before tax | After tax | End of 2023 | Without its two best years | SPY without those years | Worst drop |
+|---|---:|---:|---:|---:|---:|---:|
+| Yearly pick | $128,213 | **$86,680** | $27,935 | $37,342 (2025 and 2026) | $34,074 | -50% |
+| Blend of all 36 | $94,075 | **$65,626** | $30,450 | $41,925 (2025 and 2026) | $34,074 | -48% |
+| MTUM fund | $41,965 | **$36,900** | $24,108 | $23,503 (2017 and 2020) | $30,093 | -34% |
+| SPMO fund | $56,094 | **$48,748** | $28,145 | $30,101 (2020 and 2024) | $29,326 | -31% |
+| PDP fund | $32,876 | **$29,390** | $21,516 | $21,518 (2020 and 2026) | $33,897 | -35% |
+
+SPY: $43,338, $37,929 after tax, $27,284 at the end of 2023, worst drop -34%.
+
+| Candidate | Beats SPY after tax | Beats SPY in most five-year stretches | Still ahead without its two best years | Under 5% chance of luck, counting everything tried | Luck: this one alone | Luck: every version of this idea | Luck: everything tried |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Yearly pick | Yes | Yes, 82% | Yes | **No** | 3% | 87% | over 99% |
+| Blend of all 36 | Yes | Yes, 82% | Yes | **No** | 4% | 92% | over 99% |
+| MTUM fund | **No** | **No**, 26% | **No** | **No** | 49% | over 99% | over 99% |
+| SPMO fund | Yes | Yes, 86% | Yes | **No** | 16% | over 99% | over 99% |
+| PDP fund | **No** | **No**, 8% | **No** | **No** | 80% | over 99% | over 99% |
+
+Everything tried is 4,166 tests, including timing rules on single stocks that have little to do with these. Counting only the 3,095 versions of buying recent winners is kinder, and none pass that way either.
+
+| Year | Yearly pick | Blend of all 36 | MTUM fund | SPMO fund | PDP fund | SPY |
+|---|---:|---:|---:|---:|---:|---:|
+| 2016 | 13% | 22% | 7% | 7% | 4% | 14% |
+| 2017 | 45% | 29% | 37% | 28% | 23% | 22% |
+| 2018 | -18% | -10% | -2% | -1% | -6% | -5% |
+| 2019 | 27% | 30% | 27% | 26% | 33% | 31% |
+| 2020 | 42% | 26% | 30% | 28% | 37% | 18% |
+| 2021 | 6% | 19% | 13% | 23% | 8% | 29% |
+| 2022 | 6% | -4% | -18% | -10% | -24% | -18% |
+| 2023 | 4% | 16% | 9% | 18% | 21% | 26% |
+| 2024 | 34% | 38% | 33% | 46% | 26% | 25% |
+| 2025 | 63% | 36% | 22% | 27% | 8% | 18% |
+| 2026 | 111% | 65% | 7% | 8% | 12% | 8% |
+
+- **The blend** holds about 89 stocks and places about 682 orders a year. At 0.20% a trade instead of 0.05% it ends with $88,249.
+- **The yearly pick** ended between $86,532 and $164,533 depending on its start day. Its strategy list was made after seeing these years, and so was the blend's.
+- **Real funds** cannot benefit from hindsight in our rules or from missing companies. But we could only choose from funds that are still open, and one of three doing well is not proof. Chance of luck for SPMO alone is 16%.
+
+### Full records
+
+| Candidate | Since | Grew to | SPY | After tax | SPY after tax | Five-year stretches that beat SPY | Worst drop |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| MTUM fund | 2013-04-19 | $61,421 | $59,438 | $53,135 | $51,169 | 49% | -34% |
+| SPMO fund | 2015-10-13 | $57,654 | $43,561 | $50,041 | $38,091 | 87% | -31% |
+| PDP fund | 2007-03-02 | $57,869 | $74,788 | $50,426 | $62,942 | 23% | -59% |
+| Blend of all 36 | 2000-01-03 | $335,934 | $78,855 | $191,994 | $65,357 | 75% | -66% |
+
+The blend's record before 2016 is flattered by failed companies missing from free prices.
+
+### Does buying recent winners work at all?
+
+Kenneth French's library goes back to 1927 and keeps companies that failed. After trading costs, before tax:
+
+| Stocks held | Years | Yearly return | Whole market | Five-year stretches ahead | Worst drop |
+|---|---:|---:|---:|---:|---:|
+| Momentum, top 10% | 1927 to 1999 | 18.7% | 11.0% | 91% | -76% |
+| Momentum, top 10% | 2000 to 2015 | 5.3% | 4.4% | 56% | -51% |
+| Momentum, top 10% | 2016 to 2026 | 16.7% | 14.6% | 51% | -31% |
+| Momentum, top 10% | 1927 to 2026 | 16.2% | 10.3% | 85% | -76% |
+| Momentum, large stocks only | 1927 to 1999 | 14.9% | 11.0% | 88% | -77% |
+| Momentum, large stocks only | 2000 to 2015 | 5.2% | 4.4% | 75% | -48% |
+| Momentum, large stocks only | 2016 to 2026 | 13.4% | 14.6% | 10% | -24% |
+| Momentum, large stocks only | 1927 to 2026 | 13.1% | 10.3% | 81% | -77% |
+
+The idea has a long record: the strongest 10% of stocks returned 16.2% a year against 10.3%. Most of that came before 2000. Since 2016 the large-stock version returned 13.4% against 14.6%.
+
 ## Picking a new strategy every year
 
 **Choosing again every January turned $10,000 into $128,213 from 2016 to 2026, against $43,338 for SPY, or $86,680 against $37,929 after tax.** Its worst drop was -50%, against -34%.
