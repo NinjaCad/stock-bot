@@ -494,6 +494,39 @@ The same rule, but picking the best stock of the last 12 months at the start of 
 - From the 30 Dow stocks as they stood at the end of 2016, the same rule turned $10,000 into $114,278 since 2017.
 - Holding from one January to the next is often a few days short of the full year needed for the lower tax rate.
 
+## A steadier version of last year's best stock
+
+We tried 60 versions: the best 1, 3, 5, 10 or 20 stocks, ranked on the last 12 or 6 months, switching every 12, 6 or 3 months, with and without a safety switch that sits in cash while SPY is under its 10-month average. Each ran from every possible start month, 420 runs in all. Amounts are what $10,000 became in the middle start month.
+
+| Version | 2000 to 2016 | Since 2017 | Start months that beat SPY in both | Ten-year stretches that beat SPY | Worst drop | Chance of luck |
+|---|---:|---:|---:|---:|---:|---:|
+| Best stock of the last 12 months, switch every 12 | $1,491 | $23,585 | 0 of 12 | 29% | -98% | 100% |
+| Best 3 stocks of the last 12 months, switch every 12 | $16,674 | $56,798 | 3 of 12 | 51% | -79% | 97% |
+| Best 3 stocks of the last 12 months, switch every 6 | $15,889 | $74,272 | 1 of 6 | 46% | -80% | 92% |
+| Best 3 stocks of the last 6 months, switch every 6 | $68,633 | $176,667 | 5 of 6 | 76% | -75% | 27% |
+| Best 5 stocks of the last 6 months, switch every 6 | $45,402 | $147,622 | 6 of 6 | 80% | -76% | 39% |
+| Best 10 stocks of the last 6 months, switch every 6 | $40,926 | $79,508 | 6 of 6 | 81% | -68% | 45% |
+| Best 20 stocks of the last 6 months, switch every 6 | $47,376 | $60,491 | 6 of 6 | 77% | -61% | 62% |
+
+SPY: $20,711 for 2000 to 2016, $38,073 since 2017, worst drop -55%.
+
+**Versions that beat SPY in both periods from every start month, switching every 6 or 12 months:** Best 20 stocks of the last 6 months, switch every 6; Best 10 stocks of the last 6 months, switch every 6; Best 5 stocks of the last 6 months, switch every 6.
+
+### What made a difference
+
+- **Ranking on 6 months beat ranking on 12.** Without the safety switch, 90 of 105 runs beat SPY since 2017 against 74 of 105. In both periods it was 78 against 33.
+- **The safety switch cut drops but cost profit.** With it, 32 of 210 runs beat SPY since 2017. Without it, 164 of 210 did.
+- **More stocks meant smaller drops**, but every version that beat SPY in both periods still fell further than SPY at its worst.
+
+### Why this is not proven
+
+- **Choosing on the past failed.** Picking the version with the best risk-adjusted return in 2000 to 2016 gives "Best 10 stocks of the last 6 months, switch every 3, with safety switch". Since 2017 it turned $10,000 into $31,020, and 0 of its 3 start months beat SPY. Picking the one with the most money gives "Best 3 stocks of the last 6 months, switch every 3, with safety switch", which turned it into $38,003, with 1 of 3 ahead.
+- **The early years are flattered by missing companies.** Simply holding every stock we have prices for turned $10,000 into $57,439 in 2000 to 2016, against $20,711 for SPY, because many failed companies are missing. The version with the best 10 stocks over 6 months ended with $40,926, which is less than that. Since 2017 the gap is not there: holding them all ended with $31,251.
+- **A library that includes dead companies shows a much smaller gain.** Its top 10% of stocks by past return turned $10,000 into $24,272 from 2000 to 2016 against $22,719 for the whole market, and $50,382 against $38,585 since 2017.
+- **Chance of luck** counts all 420 runs over the full history. The lowest is 9%, for "Best 5 stocks of the last 6 months, switch every 3". The usual bar is 5%. Since 2017, counting all 1,491 tests in this project, the lowest is 95%.
+
+All versions are in `results/steady.csv`.
+
 ## Trading one stock at a time
 
 **The rules beat simply holding the same stock in 194 of 952 (20%) tests.** We ran 14 published timing rules on each of 68 well-known stocks, since 2017 or about 14 months after the stock listed.

@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import academic, borrow, combos, config, derivatives, engine, last_winner, luck as chance, single_stocks, taxes
+from . import academic, borrow, combos, config, derivatives, engine, last_winner, luck as chance, single_stocks, steady, taxes
 from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -245,6 +245,10 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     picks.round(2).to_csv(OUT / "last_winner_by_year.csv")
     winner_curves.round(2).to_csv(OUT / "last_winner_daily.csv", index_label="date")
     winner_trades.assign(entry_date=pd.to_datetime(winner_trades.entry_date).dt.date, exit_date=pd.to_datetime(winner_trades.exit_date).dt.date).round(4).to_csv(OUT / "last_winner_trades.csv", index=False)
+    extra_leads = pd.concat([every_lead, chance.leads(winner_curves, market)], axis=1, sort=True)
+    versions, _, version_facts = steady.evaluate(markets["sp500"], funds, capital, cost, end, extra_leads)
+    versions.round(2).to_csv(OUT / "steady.csv")
+    steady.picks(markets["sp500"], (10, 6, 6, False)).to_csv(OUT / "steady_picks_top10_6months.csv", index=False)
     broad = academic.table(refresh, capital, cost)
     have = coverage(markets["sp500"])
 
@@ -301,6 +305,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            *derivatives.other_section(deriv),
            *borrow.section(loans, luck, loan_facts),
            *last_winner.section(winner, picks, winner_facts, capital),
+           *steady.section(versions, version_facts, broad, capital),
            *single_stocks.section(single, single_rules, joint, names, capital),
            *taxes.section(taxed, odds, names, capital),
            "## Could the winners be luck?", "",
