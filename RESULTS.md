@@ -415,6 +415,85 @@ One test for each starting month since 2000 (264 starts). They overlap, so treat
 - For call plans, the account is checked once a month at expiry, so their real worst drops were deeper than shown.
 - Taxes are not included. Monthly options are normally taxed every year.
 
+## Buying last year's best stock
+
+**Since 2017 it turned $10,000 into $3,970,377, against $37,799 for SPY. From 2000 to 2016 the same rule turned $10,000 into $313, against $20,711.**
+
+The rule: on the first trading day of January, put everything in the S&P 500 stock that rose most the year before, hold it all year, then pick again.
+
+| Year | Bought | Its gain the year before | Its gain while held | SPY | Account | SPY account |
+|---|---:|---:|---:|---:|---:|---:|
+| 2000 | QCOM | 2619% | **-59%** | -11% | $4,123 | $8,938 |
+| 2001 | EOG | 213% | **-28%** | -12% | $2,960 | $7,887 |
+| 2002 | NVDA | 308% | **-83%** | -22% | $495 | $6,184 |
+| 2003 | BSX | 76% | **79%** | 28% | $887 | $7,927 |
+| 2004 | WMB | 266% | **68%** | 11% | $1,487 | $8,775 |
+| 2005 | ADSK | 210% | **12%** | 5% | $1,661 | $9,199 |
+| 2006 | VLO | 128% | **-2%** | 16% | $1,625 | $10,657 |
+| 2007 | ATI | 153% | **-5%** | 5% | $1,546 | $11,205 |
+| 2008 | NOV | 140% | **-67%** | -37% | $507 | $7,082 |
+| 2009 | HRB | 26% | **2%** | 26% | $518 | $8,948 |
+| 2010 | THC | 369% | **23%** | 15% | $638 | $10,296 |
+| 2011 | NFLX | 219% | **-60%** | 2% | $255 | $10,491 |
+| 2012 | ISRG | 80% | **6%** | 16% | $269 | $12,168 |
+| 2013 | PHM | 188% | **12%** | 32% | $302 | $16,100 |
+| 2014 | NFLX | 298% | **-8%** | 13% | $279 | $18,267 |
+| 2015 | LUV | 126% | **2%** | 1% | $285 | $18,493 |
+| 2016 | NFLX | 134% | **10%** | 12% | $313 | $20,711 |
+| 2017 | NVDA | 227% | **88%** | 22% | $588 | $25,207 |
+| 2018 | NRG | 134% | **41%** | -5% | $826 | $24,055 |
+| 2019 | AMD | 80% | **151%** | 31% | $2,076 | $31,566 |
+| 2020 | AMD | 148% | **100%** | 18% | $4,151 | $37,353 |
+| 2021 | TSLA | 743% | **47%** | 29% | $6,118 | $48,084 |
+| 2022 | DVN | 196% | **63%** | -18% | $9,994 | $39,344 |
+| 2023 | OXY | 119% | **-4%** | 26% | $9,560 | $49,643 |
+| 2024 | NVDA | 239% | **175%** | 25% | $26,258 | $61,998 |
+| 2025 | PLTR | 340% | **136%** | 18% | $61,969 | $72,983 |
+| 2026 | WDC | 284% | **102%** | 8% | $125,452 | $78,855 |
+
+Started in 2000, the account was still behind SPY at the end of 2025.
+
+### More than one stock
+
+| Plan | 2000 to 2016 | Since 2017 | 2000 to now | After tax, 2000 to now | Worst drop since 2000 | Chance of luck since 2000, alone |
+|---|---:|---:|---:|---:|---:|---:|
+| Last year's best stock | $313 | $3,970,377 | **$125,452** | $97,462 | -98% | 7% |
+| Last year's best 3 stocks | $27,408 | $641,307 | **$1,741,838** | $945,121 | -76% | under 1% |
+| Last year's best 5 stocks | $16,361 | $172,513 | **$280,531** | $175,007 | -74% | 3% |
+| Last year's best 10 stocks | $17,628 | $88,331 | **$155,741** | $106,258 | -71% | 8% |
+| Last year's best 50 stocks | $26,521 | $44,534 | **$118,618** | $83,297 | -61% | 12% |
+
+SPY over the same dates: $20,711, $37,799 and $78,855, or $65,357 after tax. Its worst drop was -55%.
+
+### Does it have to be January?
+
+The same rule, but picking the best stock of the last 12 months at the start of a different month:
+
+| Picked each | Since 2017 | Worst drop since 2017 | 2000 to now |
+|---|---:|---:|---:|
+| February | $329,443 | -65% | $29,242 |
+| March | $240,786 | -75% | $33,364 |
+| April | $1,236 | -97% | $202 |
+| May | $782 | -95% | $153 |
+| June | $11,271 | -75% | $2,936 |
+| July | $36,932 | -84% | $2,053 |
+| August | $9,979 | -87% | $2,642 |
+| September | $9,225 | -90% | $684 |
+| October | $9,325 | -83% | $630 |
+| November | $41,959 | -68% | $11,379 |
+| December | $209,698 | -59% | $257,638 |
+
+4 of the 11 other months beat SPY since 2017, and 1 of 11 since 2000.
+
+### How far to trust it
+
+- It beat SPY in 14 of 27 calendar years, and in 8 of 18 ten-year stretches.
+- Its worst drop was -65% since 2017 and -98% since 2000.
+- Chance of luck since 2017 is 22.4% after counting all 1,071 tests, but that only looks at the good stretch. Over the full history it is 7% even before allowing for the other tests.
+- **How stocks were chosen:** only companies in the S&P 500 at each year end, and listed for that whole year. Our free prices cover 194 of about 500 companies for the first pick and 488 for the latest. Missing ones mostly failed or were bought, so early results are less certain and may name the wrong winner. The winners for 2015 to 2024 match [a published list](https://finviz.com/news/266652/the-sp-500s-best-stock-in-2025-may-soar-in-2026-as-the-artificial-intelligence-ai-boom-continues-hint-not-palantir). That list names Sandisk for 2025. It is left out here because it only began trading in February 2025.
+- From the 30 Dow stocks as they stood at the end of 2016, the same rule turned $10,000 into $114,278 since 2017.
+- Holding from one January to the next is often a few days short of the full year needed for the lower tax rate.
+
 ## Trading one stock at a time
 
 **The rules beat simply holding the same stock in 194 of 952 (20%) tests.** We ran 14 published timing rules on each of 68 well-known stocks, since 2017 or about 14 months after the stock listed.

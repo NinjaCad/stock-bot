@@ -90,7 +90,7 @@ def evaluate(base, capital=config.CAPITAL, cost=config.COST_BPS, end=None, refre
                     "early_stocks": len(e), "early_beat_hold": int((e.early_beat_hold == True).sum()),  # noqa: E712
                     "winners_with_early": len(both), "winners_that_also_won_early": int((both.early_beat_hold == True).sum()),  # noqa: E712
                     "edge_t": rule_odds.edge_t[rule], "luck_pct": rule_odds.luck_pct[rule], "luck_all_rules_pct": rule_odds.luck_all_tests_pct[rule]})
-    return d, pd.DataFrame(out).set_index("rule"), joint.drop(index=gaps.columns)
+    return d, pd.DataFrame(out).set_index("rule"), joint.drop(index=gaps.columns), every
 
 
 def section(d, rules, joint, names, capital):
