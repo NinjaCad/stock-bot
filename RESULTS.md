@@ -494,6 +494,62 @@ The same rule, but picking the best stock of the last 12 months at the start of 
 - From the 30 Dow stocks as they stood at the end of 2016, the same rule turned $10,000 into $114,278 since 2017.
 - Holding from one January to the next is often a few days short of the full year needed for the lower tax rate.
 
+## Switching more often
+
+We tried 100 combinations: the best 3, 5, 10 or 20 S&P 500 stocks of the last 1, 3, 6, 9 or 12 months, switching every week, 2 weeks, month, 3 months or 6 months. Each started on 5 different days. Amounts are what $10,000 became from the middle start day.
+
+**Best 5 of the last 6 months, switch every 2 weeks** turned $10,000 into $103,722 since 2017, or $70,320 after tax, against $38,073 and $33,339 for SPY. It never lost money over 10 years, but it ended behind SPY in 41% of ten-year stretches, and its worst drop was -70%.
+
+### How often to switch, for the best 5 of the last 6 months
+
+| Combination | 2000 to 2016 | Since 2017 | Since 2017, after tax | Lost money over 10 years | Behind SPY after 10 years | Worst drop |
+|---|---:|---:|---:|---:|---:|---:|
+| Best 5 of the last 6 months, switch every week | $46,022 | $87,687 | $61,013 | 3% | 44% | -71% |
+| Best 5 of the last 6 months, switch every 2 weeks | $71,871 | $103,722 | $70,320 | 0% | 41% | -70% |
+| Best 5 of the last 6 months, switch every month | $83,786 | $80,810 | $58,181 | under 1% | 34% | -67% |
+| Best 5 of the last 6 months, switch every 3 months | $76,505 | $113,118 | $74,693 | 0% | 6% | -75% |
+| Best 5 of the last 6 months, switch every 6 months | $43,614 | $116,566 | $80,659 | 4% | 23% | -73% |
+
+### How far back to look, for the best 5 switched every 2 weeks
+
+| Combination | 2000 to 2016 | Since 2017 | Since 2017, after tax | Lost money over 10 years | Behind SPY after 10 years | Worst drop |
+|---|---:|---:|---:|---:|---:|---:|
+| Best 5 of the last 1 month, switch every 2 weeks | $27,734 | $21,108 | $17,969 | 10% | 53% | -76% |
+| Best 5 of the last 3 months, switch every 2 weeks | $59,848 | $34,048 | $27,730 | under 1% | 49% | -68% |
+| Best 5 of the last 6 months, switch every 2 weeks | $71,871 | $103,722 | $70,320 | 0% | 41% | -70% |
+| Best 5 of the last 9 months, switch every 2 weeks | $117,805 | $86,488 | $60,852 | 0% | 10% | -66% |
+| Best 5 of the last 12 months, switch every 2 weeks | $31,934 | $53,995 | $40,806 | 3% | 55% | -74% |
+
+SPY: $20,711, $38,073 and $33,339 after tax. It lost money in 5% of ten-year stretches, and its worst drop was -55%.
+
+### Best for a long-term investor
+
+15 of 100 combinations beat SPY in both periods and after tax since 2017 from every start day, and never lost money over any ten years. These ended behind SPY least often:
+
+| Combination | 2000 to 2016 | Since 2017 | Since 2017, after tax | Lost money over 10 years | Behind SPY after 10 years | Worst drop |
+|---|---:|---:|---:|---:|---:|---:|
+| Best 5 of the last 6 months, switch every 3 months | $76,505 | $113,118 | $74,693 | 0% | 6% | -75% |
+| Best 10 of the last 9 months, switch every month | $79,120 | $64,463 | $47,138 | 0% | 8% | -62% |
+| Best 5 of the last 9 months, switch every 2 weeks | $117,805 | $86,488 | $60,852 | 0% | 10% | -66% |
+| Best 5 of the last 9 months, switch every week | $116,920 | $85,623 | $61,075 | 0% | 11% | -66% |
+| Best 5 of the last 9 months, switch every month | $90,479 | $95,255 | $65,980 | 0% | 11% | -66% |
+| Best 3 of the last 9 months, switch every 2 weeks | $134,440 | $145,401 | $99,980 | 0% | 15% | -70% |
+| Best 3 of the last 9 months, switch every week | $147,385 | $103,441 | $73,785 | 0% | 17% | -68% |
+| Best 10 of the last 6 months, switch every 3 months | $55,521 | $72,968 | $52,106 | 0% | 22% | -69% |
+
+Looking back 9 months was the most dependable: on average those combinations ended ten years behind SPY 22% of the time, against 35% for 6 months and 63% for 12.
+
+### How far to trust it
+
+- **Trading costs matter.** At 0.20% a trade instead of 0.05%, best 5 of the last 6 months, switch every 2 weeks ends with $78,032 since 2017 instead of $103,722. It places about 165 orders a year.
+- **Drops are deep.** The smallest worst drop of any combination is -58%, against -55% for SPY.
+- **The early years are flattered**, because many failed companies are missing from free data. Against simply holding every stock we have, best 5 of the last 6 months, switch every 2 weeks ended ten years behind 54% of the time.
+- **Choosing on the past.** The combination with the most money in 2000 to 2016 was "Best 3 of the last 9 months, switch every month". Since 2017 it turned $10,000 into $139,218. Across all 100, the link between the two periods' rankings is 0.40, where 1 is a perfect match and 0 is none.
+- **Chance of luck** counts all 1,991 tests in this project. It is 95% for best 5 of the last 6 months, switch every 2 weeks. The lowest is 64%, for "Best 3 of the last 9 months, switch every 2 weeks". The usual bar is 5%.
+- Ten-year stretches overlap, one starting each month, so they are far fewer independent tests than they look. They are before tax.
+
+All combinations are in `results/fast_switch.csv`.
+
 ## A steadier version of last year's best stock
 
 We tried 60 versions: the best 1, 3, 5, 10 or 20 stocks, ranked on the last 12 or 6 months, switching every 12, 6 or 3 months, with and without a safety switch that sits in cash while SPY is under its 10-month average. Each ran from every possible start month, 420 runs in all. Amounts are what $10,000 became in the middle start month.
