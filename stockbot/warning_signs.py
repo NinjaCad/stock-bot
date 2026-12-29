@@ -128,11 +128,12 @@ def missed(m, flag, look=126, ahead=252):
 
 def _judge(curves, spy, start, end):
     """Each combination over one period: how often behind SPY after three years, money made, worst drop."""
-    bench = fast_switch.stretches(spy.loc[start:end], 3)
+    rebase = lambda e: e.loc[start:end] / (growth(e.loc[:end]) / growth(e.loc[:end], start)) if len(e.loc[:pd.Timestamp(start) - pd.Timedelta(days=1)]) else e.loc[start:end]
+    bench = fast_switch.stretches(rebase(spy), 3)                              # each period starts from the same amount
     rows = []
     for name, e in curves.items():
         x = e.loc[start:end]
-        rows.append({"key": name.split("@")[0], "money": growth(e.loc[:end], start), "drop": drop(x), "behind3": 100 * (fast_switch.stretches(x, 3) < bench).mean()})
+        rows.append({"key": name.split("@")[0], "money": growth(e.loc[:end], start), "drop": drop(x), "behind3": 100 * (fast_switch.stretches(rebase(e), 3) < bench).mean()})
     d = pd.DataFrame(rows).groupby("key", sort=False)
     return d[["money", "drop"]].median().join(d[["behind3"]].mean())
 
@@ -233,9 +234,10 @@ def section(d, layers, luck, steps, bench, curves, skipped, worst, known, spy, c
             table(pd.DataFrame({"a": x, "b": plain, "c": both}).T, ["Choice", "Extra rules", "2011 to 2018", f"2019 to {end}", "After tax", "Three-year stretches behind SPY", "Worst drop"],
                   lambda k, r: [r.strategy, r.extra_rules, money(r.choosing_final), f"**{money(r.test_final)}**", money(r.test_after_tax), pct(r.test_behind_spy_3y_pct), pct(r.test_drawdown_pct)]), "",
             f"SPY: {money(bench['test'])}, {money(bench['after_tax'])} after tax. The first row is the best of everything, the second the best with no extra rules, the third the best with all rules.", "",
-            f"- **All of its lead came late.** At the end of 2023 it had {money(by_2023)} against {money(spy_2023)} for SPY.",
+            f"- **Much of its lead came late.** At the end of 2023 it had {money(by_2023)} against {money(spy_2023)} for SPY.",
+            f"- **A narrow choice.** {int((d.choosing_behind_spy_3y_pct == x.choosing_behind_spy_3y_pct).sum())} versions tied on the rule when choosing, and the tie went to the one with the most money. The tied ones ended the test between {money(d.test_final[d.choosing_behind_spy_3y_pct == x.choosing_behind_spy_3y_pct].min())} and {money(d.test_final[d.choosing_behind_spy_3y_pct == x.choosing_behind_spy_3y_pct].max())}.",
             f"- **Chance of luck** in the test years is {pct(luck['all']['luck_pct'])}, counting this one choice only. The usual bar is 5%.",
-            f"- **Choosing again every year** turned {money(capital)} into {money(steps.account.iloc[-1])} from {steps.index[0]} to {end}, against {money(steps.spy_account.iloc[-1])}. It beat SPY in {int((steps.return_pct > steps.spy_return_pct).sum())} of {len(steps)} years and was still behind at the end of {max([y for y in steps.index if steps.account[y] < steps.spy_account[y]], default='no year')}.", "",
+            "- **Choosing again every year** is tested in the section above.", "",
             "### Winners the rules skipped", "",
             "Each month we took the 20 strongest S&P 500 stocks of the last 6 months and checked how the skipped ones did over the next year:", "",
             table(skipped, ["Rule", "Skipped", "Average next year, skipped", "Average next year, kept", "Skipped ones that lost over 20%", "Kept ones that lost over 20%"],

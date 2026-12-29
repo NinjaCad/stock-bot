@@ -1,12 +1,12 @@
 year,strategy,extra_rules,return_pct,spy_return_pct,account,spy_account
 2016,"Best 3 of the last 9 months, switch every 3 months",All four past-its-peak rules,6.15,12.0,10615.33,11199.79
-2017,"Best 3 of the last 9 months, switch every month","Sales down on a year ago, two reports running",7.98,21.71,11462.25,13630.75
-2018,"Best 5 of the last 6 months, switch every 3 months","Sales down on a year ago, two reports running",-7.4,-4.57,10614.18,13007.96
-2019,"Best 10 of the last 9 months, switch every month",Price over 3 times its 5-year average,23.51,31.22,13109.34,17069.55
-2020,"Best 5 of the last 6 months, switch every 6 months","Sales down on a year ago, two reports running",30.89,18.33,17159.35,20198.67
-2021,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",22.18,28.73,20964.81,26001.5
-2022,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",-13.85,-18.18,18061.04,21275.64
-2023,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",12.88,26.18,20387.75,26844.7
-2024,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",61.79,24.89,32986.06,33525.4
-2025,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",58.83,17.72,52392.48,39465.79
-2026,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",114.08,8.05,112161.54,42641.13
+2017,"Best 3 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",38.81,21.71,14734.81,13630.75
+2018,"Best 3 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",-10.07,-4.57,13251.22,13007.96
+2019,"Best 3 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",39.49,31.22,18484.16,17069.55
+2020,"Best 5 of the last 6 months, switch every 6 months","Sales down on a year ago, two reports running",30.89,18.33,24194.66,20198.67
+2021,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",22.18,28.73,29560.36,26001.5
+2022,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",-13.85,-18.18,25466.04,21275.64
+2023,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",12.88,26.18,28746.69,26844.7
+2024,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",61.79,24.89,46510.3,33525.4
+2025,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",58.83,17.72,73873.32,39465.79
+2026,"Best 5 of the last 9 months, switch every 3 months","Sales down on a year ago, two reports running",114.08,8.05,158147.62,42641.13

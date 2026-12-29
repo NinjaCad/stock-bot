@@ -494,6 +494,64 @@ The same rule, but picking the best stock of the last 12 months at the start of 
 - From the 30 Dow stocks as they stood at the end of 2016, the same rule turned $10,000 into $114,278 since 2017.
 - Holding from one January to the next is often a few days short of the full year needed for the lower tax rate.
 
+## Picking a new strategy every year
+
+**Choosing again every January turned $10,000 into $128,213 from 2016 to 2026, against $43,338 for SPY, or $86,680 against $37,929 after tax.** Its worst drop was -50%, against -34%.
+
+Each January it judges all 396 versions from the next section on the years since 2011, takes the one that ended behind SPY in the fewest three-year stretches, and holds it for that year. It never sees the year it is about to trade.
+
+| Year | Strategy chosen | Return | SPY | Account | SPY account | Share of all versions it beat that year |
+|---|---:|---:|---:|---:|---:|---:|
+| 2016 | Best 3 of the last 9 months, switch every 3 months (rule: all four past-its-peak rules) | **13%** | 14% | $11,300 | $11,383 | 33% |
+| 2017 | Best 3 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **45%** | 22% | $16,424 | $13,854 | 92% |
+| 2018 | Best 3 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **-18%** | -5% | $13,422 | $13,221 | 43% |
+| 2019 | Best 3 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **27%** | 31% | $17,013 | $17,349 | 96% |
+| 2020 | Best 5 of the last 6 months, switch every 6 months (rule: sales down on a year ago, two reports running) | **42%** | 18% | $24,112 | $20,529 | 91% |
+| 2021 | Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **6%** | 29% | $25,459 | $26,427 | 76% |
+| 2022 | Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **6%** | -18% | $26,954 | $21,624 | 38% |
+| 2023 | Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **4%** | 26% | $27,935 | $27,284 | 27% |
+| 2024 | Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **34%** | 25% | $37,342 | $34,074 | 78% |
+| 2025 | Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **63%** | 18% | $60,804 | $40,111 | 90% |
+| 2026 | Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running) | **111%** | 8% | $128,213 | $43,338 | 89% |
+
+It beat SPY in 6 of 11 years and was last behind at the end of 2021.
+
+### How solid is it?
+
+| Leaving out its best years against SPY | This plan | SPY |
+|---|---:|---:|
+| All years | $128,213 | $43,338 |
+| Without 2026 | $60,804 | $40,111 |
+| Without 2025, 2026 | $37,342 | $34,074 |
+| Without 2022, 2025, 2026 | $35,271 | $41,642 |
+
+- **Chance of luck:** 3% counting this one plan, 34% counting all 38 ways of choosing below. The usual bar is 5%.
+- **Against random picks:** drawing one of the 396 versions at random each January gave $55,508 in the middle case, and 1% of random draws did as well as this plan. But 71% of random draws also beat SPY, so much of the lead comes from which strategies are on the list, and we made that list after seeing these years.
+- **The ten years before**, 2006 to 2015, choosing on everything since 2000: $33,561 against $19,984 for SPY, with a worst drop of -64% against -55%. Free prices miss many failed companies in those years, which flatters this.
+
+### Other ways of choosing
+
+What the same yearly plan ended with if it judged differently:
+
+| How it chooses | From | Since 2011 | Since 2000 | Last 3 years | Last 5 years | Last 10 years |
+|---|---:|---:|---:|---:|---:|---:|
+| Fewest three-year stretches behind SPY | All 396 | $128,213 | $35,039 |  | $53,639 | $100,772 |
+| Fewest three-year stretches behind SPY | Only the 36 without extra rules | $90,570 | $116,454 |  | $66,188 | $128,597 |
+| Fewest one-year stretches behind SPY | All 396 | $146,196 | $62,667 | $71,446 | $72,528 | $69,218 |
+| Fewest one-year stretches behind SPY | Only the 36 without extra rules | $82,870 | $73,918 | $68,746 | $118,285 | $166,609 |
+| Most money | All 396 | $175,204 | $126,848 | $65,566 | $113,681 | $109,840 |
+| Most money | Only the 36 without extra rules | $168,806 | $196,847 | $110,218 | $178,277 | $92,432 |
+| Best return for its risk | All 396 | $140,128 | $44,995 | $33,095 | $90,002 | $53,097 |
+| Best return for its risk | Only the 36 without extra rules | $102,174 | $42,129 | $124,358 | $68,751 | $112,925 |
+
+35 of 38 ways beat SPY's $43,338 by 2026, but only 6 of 38 were ahead at the end of 2023. Results ran from $33,095 to $196,847.
+
+### What it would choose next
+
+For 2027, the main plan picks "Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)". The 38 ways of choosing name 16 different strategies, so the choice is not clear-cut. This is what the test would do next, not advice.
+
+All ways of choosing are in `results/yearly_choice.csv`.
+
 ## Skipping stocks past their peak, and leaving on warning signs
 
 **The full set of rules made things worse.** With everything together, the middle strategy turned $10,000 into $18,975 from 2019 to 2026, against $60,627 without the rules and $32,781 for SPY.
@@ -523,19 +581,20 @@ SPY: $23,364 for 2011 to 2018 and $32,781 since 2019, worst drop -34%.
 
 ### Choosing one strategy, then testing it
 
-Out of all 396 versions, the one behind SPY in the fewest three-year stretches of 2011 to 2018 was "Best 10 of the last 9 months, switch every month" with the rule "price over 3 times its 5-year average".
+Out of all 396 versions, the one behind SPY in the fewest three-year stretches of 2011 to 2018 was "Best 3 of the last 9 months, switch every 3 months" with the rule "sales down on a year ago, two reports running".
 
 | Choice | Extra rules | 2011 to 2018 | 2019 to 2026 | After tax | Three-year stretches behind SPY | Worst drop |
 |---|---:|---:|---:|---:|---:|---:|
-| Best 10 of the last 9 months, switch every month | Price over 3 times its 5-year average | $36,669 | **$53,561** | $40,475 | 54% | -36% |
-| Best 10 of the last 9 months, switch every month | No extra rules | $36,645 | **$51,852** | $40,952 | 61% | -44% |
-| Best 3 of the last 6 months, switch every 3 months | Everything together | $35,258 | **$21,576** | $18,647 | 66% | -49% |
+| Best 3 of the last 9 months, switch every 3 months | Sales down on a year ago, two reports running | $61,961 | **$168,697** | $113,441 | 22% | -55% |
+| Best 10 of the last 9 months, switch every month | No extra rules | $36,645 | **$51,852** | $40,952 | 62% | -44% |
+| Best 3 of the last 6 months, switch every 3 months | Everything together | $35,258 | **$21,576** | $18,647 | 67% | -49% |
 
 SPY: $32,781, $29,647 after tax. The first row is the best of everything, the second the best with no extra rules, the third the best with all rules.
 
-- **All of its lead came late.** At the end of 2023 it had $16,396 against $20,637 for SPY.
-- **Chance of luck** in the test years is 13%, counting this one choice only. The usual bar is 5%.
-- **Choosing again every year** turned $10,000 into $112,162 from 2016 to 2026, against $42,641. It beat SPY in 5 of 11 years and was still behind at the end of 2024.
+- **Much of its lead came late.** At the end of 2023 it had $25,487 against $20,637 for SPY.
+- **A narrow choice.** 4 versions tied on the rule when choosing, and the tie went to the one with the most money. The tied ones ended the test between $37,076 and $168,697.
+- **Chance of luck** in the test years is 1%, counting this one choice only. The usual bar is 5%.
+- **Choosing again every year** is tested in the section above.
 
 ### Winners the rules skipped
 

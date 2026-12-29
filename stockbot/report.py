@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import academic, borrow, combos, config, derivatives, company, engine, fast_switch, last_winner, luck as chance, single_stocks, split_test, steady, taxes, warning_signs
+from . import academic, borrow, combos, config, derivatives, company, engine, fast_switch, last_winner, luck as chance, single_stocks, split_test, steady, taxes, warning_signs, yearly_choice
 from .strategies import STRATEGIES, buy_and_hold
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -269,6 +269,9 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
     for name, t in {"warning_signs": signs, "warning_signs_each_rule": layers, "warning_signs_by_year": sign_steps, "warning_signs_skipped": skipped}.items():
         t.round(2).to_csv(OUT / f"{name}.csv")
     known.round(2).to_csv(OUT / "warning_signs_famous.csv", index=False)
+    ways, record, way_facts, _ = yearly_choice.evaluate(stocks, funds, flag, sign_curves, capital, cost, end)
+    ways.round(2).to_csv(OUT / "yearly_choice.csv", index=False)
+    record.round(2).to_csv(OUT / "yearly_choice_by_year.csv")
     broad = academic.table(refresh, capital, cost)
     have = coverage(markets["sp500"])
 
@@ -325,6 +328,7 @@ def build(markets, capital=config.CAPITAL, cost=config.COST_BPS, start=None, end
            *derivatives.other_section(deriv),
            *borrow.section(loans, luck, loan_facts),
            *last_winner.section(winner, picks, winner_facts, capital),
+           *yearly_choice.section(ways, record, way_facts, capital),
            *warning_signs.section(signs, layers, sign_luck, sign_steps, sign_bench, sign_curves, skipped, missed, known, whole, capital),
            *split_test.section(split, split_years, cuts, places, members, crashed, capital),
            *fast_switch.section(quick, capital),

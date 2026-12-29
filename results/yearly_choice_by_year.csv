@@ -1,0 +1,12 @@
+year,strategy,return_pct,spy_return_pct,account,spy_account,better_than_pct_of_strategies
+2016,"Best 3 of the last 9 months, switch every 3 months (rule: all four past-its-peak rules)",13.0,13.83,11299.81,11382.91,33.33
+2017,"Best 3 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",45.35,21.71,16423.89,13853.62,91.92
+2018,"Best 3 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",-18.28,-4.57,13422.17,13220.65,42.93
+2019,"Best 3 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",26.76,31.22,17013.43,17348.64,96.46
+2020,"Best 5 of the last 6 months, switch every 6 months (rule: sales down on a year ago, two reports running)",41.72,18.33,24111.73,20528.93,91.16
+2021,"Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",5.59,28.73,25458.96,26426.64,76.01
+2022,"Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",5.87,-18.18,26953.9,21623.5,37.63
+2023,"Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",3.64,26.18,27935.13,27283.62,26.77
+2024,"Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",33.67,24.89,37342.09,34073.55,78.03
+2025,"Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",62.83,17.72,60803.93,40111.06,89.9
+2026,"Best 5 of the last 9 months, switch every 3 months (rule: sales down on a year ago, two reports running)",110.86,8.05,128212.58,43338.32,88.64
